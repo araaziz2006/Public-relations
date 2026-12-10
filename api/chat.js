@@ -50,10 +50,10 @@ module.exports = async (req, res) => {
   const body = req.body || {};
   const { messages = [], action = 'chat', prompt = '' } = body;
 
-  // ١. دروستکردنی وێنە (وەرگێڕانی داواکارییەکە بۆ ئینگلیزی و دروستکردنی وێنە بە خێرایی)
+  // ١. دروستکردنی وێنە
   if (action === 'image' || (prompt && /وێنە|پۆستەر|دیزاین|image|draw/i.test(prompt))) {
     try {
-      const transRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent`, {
+      const transRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
         body: JSON.stringify({
@@ -110,7 +110,7 @@ ${liveSiteInfo}`;
   }));
 
   try {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:streamGenerateContent?alt=sse`, {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:streamGenerateContent?alt=sse`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -136,7 +136,6 @@ ${liveSiteInfo}`;
     res.setHeader('Cache-Control', 'no-cache');
     res.setHeader('Connection', 'keep-alive');
 
-    // خوێندنەوەی Stream بە شێوەیەک کە لەگەڵ هەموو وەشانەکانی Node.js لە Vercel بگونجێت
     const decoder = new TextDecoder();
     for await (const chunk of r.body) {
       const textChunk = decoder.decode(chunk, { stream: true });
