@@ -50,10 +50,14 @@ module.exports = async (req, res) => {
   const body = req.body || {};
   const { messages = [], action = 'chat', prompt = '' } = body;
 
-  // ١. دروستکردنی وێنەی ڕاستەقینە بە مۆدێلی فەرمی گووگڵ
+  // ١. دروستکردنی وێنە بە Hugging Face FLUX.1-schnell
   if (action === 'image' || (prompt && /وێنە|پۆستەر|دیزاین|image|draw/i.test(prompt))) {
+    const hfToken = process.env.HF_TOKEN;
+    if (!hfToken) {
+      return res.status(500).json({ error: 'تکایە کلیلی HF_TOKEN لە Vercel زیاد بکە بۆ دروستکردنی وێنە.' });
+    }
+
     try {
-      // سەرەتا داواکارییەکە وەردەگێڕین بۆ وەسفێکی وردی ئینگلیزی و ئەگەر دەقی کوردی داواکرابێت جیای دەکەینەوە
       const prepRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
@@ -62,7 +66,7 @@ module.exports = async (req, res) => {
             parts: [{
               text: `Analyze this Kurdish image generation request: "${prompt}".
 Return ONLY a valid JSON object (no markdown, no explanation) with two fields:
-1. "visualPrompt": A highly detailed, photorealistic English prompt describing ONLY the visual scene/background (do NOT include any text or words inside the visualPrompt, leave clean space if text is requested).
+1. "visualPrompt": A highly detailed, photorealistic English prompt describing ONLY the visual scene/background (do NOT include any text or words inside the visualPrompt).
 2. "kurdishText": The exact Kurdish text the user asked to write on the image (or empty string "" if none was requested).`
             }]
           }]
@@ -81,32 +85,25 @@ Return ONLY a valid JSON object (no markdown, no explanation) with two fields:
         if (parsed.kurdishText) kurdishText = parsed.kurdishText;
       } catch (e) {}
 
-      // دروستکردنی وێنەکە بە مۆدێلی فەرمی gemini-2.5-flash-image
-      const imgRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent`, {
+      const imgRes = await fetch('https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: visualPrompt }] }],
-          generationConfig: {
-            responseModalities: ["IMAGE"]
-          }
-        })
+        headers: {
+          'Authorization': `Bearer ${hfToken}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ inputs: visualPrompt })
       });
 
-      const imgData = await imgRes.json();
-      const parts = imgData.candidates?.[0]?.content?.parts || [];
-      const inlineImg = parts.find(p => p.inlineData && p.inlineData.data);
-
-      if (!imgRes.ok || !inlineImg) {
-        const errMsg = imgData.error?.message || 'نەتوانرا وێنەکە دروست بکرێت';
-        return res.status(502).json({ error: errMsg });
+      if (!imgRes.ok) {
+        const errText = await imgRes.text();
+        return res.status(502).json({ error: 'هەڵە لە سێرڤەری وێنە: ' + errText });
       }
 
-      const mimeType = inlineImg.inlineData.mimeType || 'image/png';
-      const base64Data = inlineImg.inlineData.data;
+      const arrayBuffer = await imgRes.arrayBuffer();
+      const base64Data = Buffer.from(arrayBuffer).toString('base64');
 
       return res.status(200).json({
-        image: `data:${mimeType};base64,${base64Data}`,
+        image: `data:image/jpeg;base64,${base64Data}`,
         overlayText: kurdishText
       });
     } catch (e) {
