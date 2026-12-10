@@ -28,7 +28,6 @@ body{
   border-left:1px solid var(--line); border-right:1px solid var(--line);
 }
 
-/* Header */
 header{
   background:var(--paper); padding:10px 14px; border-bottom:2px solid var(--gold);
   display:flex; justify-content:space-between; align-items:center; gap:8px; flex-shrink:0;
@@ -44,7 +43,6 @@ header{
   font-family:inherit; flex-shrink:0;
 }
 
-/* لیستی چاتە کۆنەکان */
 #sidebar{
   position:fixed; top:0; right:0; bottom:0; width:275px;
   background:var(--paper-2); border-left:2px solid var(--gold); z-index:100;
@@ -70,7 +68,6 @@ header{
 .h-item span{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:195px;}
 .del-btn{background:none; border:none; color:var(--red); cursor:pointer; padding:2px 6px; font-size:14px; font-weight:700;}
 
-/* ناوچەی نامەکان */
 #log{
   flex:1; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:12px;
   scroll-behavior:smooth; -webkit-overflow-scrolling:touch;
@@ -89,7 +86,6 @@ header{
   border-bottom-left-radius:3px;
 }
 
-/* کارتی فایلەکان (Word & PowerPoint & PDF) */
 .doc-card{
   background:var(--paper); border:1.5px solid var(--gold); border-radius:10px;
   padding:12px; margin-top:4px;
@@ -131,16 +127,14 @@ header{
 .preview-box.open{display:block;}
 .preview-box h4{color:var(--red); margin-top:8px; margin-bottom:2px; font-size:13.5px;}
 
-/* وێنە و دوگمەی خەزنکردن */
 .img-wrap{display:flex; flex-direction:column; gap:8px; margin-top:4px;}
-.m img{max-width:100%; width:280px; border-radius:10px; display:block; border:1.5px solid var(--gold);}
+.m img{max-width:100%; width:290px; border-radius:10px; display:block; border:1.5px solid var(--gold);}
 .btn-save-img{
   background:var(--green); color:#fff; border:none; border-radius:8px;
   padding:9px 14px; font-family:inherit; font-size:12.5px; font-weight:700;
-  cursor:pointer; text-align:center; width:100%; max-width:280px;
+  cursor:pointer; text-align:center; width:100%; max-width:290px;
 }
 
-/* بەشی خوارەوە */
 .bottom-dock{
   background:var(--paper-2); border-top:1px solid var(--line);
   padding-bottom:env(safe-area-inset-bottom, 6px); flex-shrink:0;
@@ -267,7 +261,14 @@ function saveSessions() {
   const item = { id: currentId, title, messages: history };
   if (idx > -1) sessions[idx] = item;
   else sessions.unshift(item);
-  localStorage.setItem('pr_chats', JSON.stringify(sessions));
+  // وێنە گەورەکان لە localStorage خەزن ناکەین تا پڕ نەبێت
+  const slimSessions = sessions.map(s => ({
+    ...s,
+    messages: s.messages.map(m => m.image ? { role: m.role, text: '[وێنەی دروستکراو]' } : m)
+  }));
+  try {
+    localStorage.setItem('pr_chats', JSON.stringify(slimSessions));
+  } catch (e) {}
   renderSidebar();
 }
 
@@ -326,7 +327,47 @@ function add(role, text) {
   return d;
 }
 
-// دروستکردنی Blobـی فایلی Word
+// نووسینی دەقی کوردی پاک لەسەر وێنە بە Canvas
+async function applyKurdishTextToImage(base64Url, kurdishText) {
+  if (!kurdishText || !kurdishText.trim()) return base64Url;
+
+  await document.fonts.ready;
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = img.width;
+      canvas.height = img.height;
+      const ctx = canvas.getContext('2d');
+
+      ctx.drawImage(img, 0, 0);
+
+      // دروستکردنی شریتێکی تاریکی نیمچە ڕوون لە خوارەوەی وێنەکە تا نووسینەکە زۆر دیار بێت
+      const bannerHeight = Math.max(90, Math.round(canvas.height * 0.16));
+      const grad = ctx.createLinearGradient(0, canvas.height - bannerHeight * 1.4, 0, canvas.height);
+      grad.addColorStop(0, 'rgba(0,0,0,0)');
+      grad.addColorStop(0.4, 'rgba(0,0,0,0.65)');
+      grad.addColorStop(1, 'rgba(0,0,0,0.88)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, canvas.height - bannerHeight * 1.4, canvas.width, bannerHeight * 1.4);
+
+      const fontSize = Math.max(28, Math.round(canvas.width * 0.052));
+      ctx.font = `bold ${fontSize}px "Noto Kufi Arabic", sans-serif`;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.shadowColor = 'rgba(0,0,0,0.9)';
+      ctx.shadowBlur = 10;
+
+      ctx.fillText(kurdishText.trim(), canvas.width / 2, canvas.height - bannerHeight * 0.52, canvas.width - 48);
+
+      resolve(canvas.toDataURL('image/png'));
+    };
+    img.onerror = () => resolve(base64Url);
+    img.src = base64Url;
+  });
+}
+
 async function buildWordBlob(data) {
   const { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType } = docx;
   const children = [
@@ -342,7 +383,6 @@ async function buildWordBlob(data) {
   return await Packer.toBlob(doc);
 }
 
-// دروستکردنی Blobـی فایلی PowerPoint
 async function buildPptBlob(data) {
   let pptx = new PptxGenJS();
   pptx.rtlMode = true;
@@ -357,7 +397,6 @@ async function buildPptBlob(data) {
   return await pptx.write({ outputType: 'blob' });
 }
 
-// دروستکردنی Blobـی فایلی PDF بە فۆنتی کوردی پاک
 async function buildPdfBlob(data) {
   const container = document.createElement('div');
   container.dir = 'rtl';
@@ -383,7 +422,6 @@ async function buildPdfBlob(data) {
   return await html2pdf().set(opt).from(container).outputPdf('blob');
 }
 
-// کردنەوە یان هاوبەشکردنی فایل (Word, PowerPoint, PDF)
 async function openOrDownloadFile(fileId, btn) {
   const data = generatedFiles[fileId];
   if (!data) return;
@@ -439,7 +477,6 @@ async function openOrDownloadFile(fileId, btn) {
   btn.disabled = false;
 }
 
-// پیشاندانی کارتی ڕاپۆرت، سیمینار و PDF لەناو چاتەکەدا
 function renderFileCard(container, data) {
   const fileId = 'file_' + Math.random().toString(36).slice(2, 9);
   generatedFiles[fileId] = data;
@@ -485,8 +522,11 @@ function renderFileCard(container, data) {
   `;
 }
 
-// خەزنکردنی وێنە لە مۆبایلدا
-async function saveImageToPhone(imageUrl, btn) {
+async function saveImageToPhone(imgId, btn) {
+  const imgEl = document.getElementById(imgId);
+  if (!imgEl) return;
+  const imageUrl = imgEl.src;
+
   const oldText = btn.textContent;
   btn.textContent = 'خەریکی ئامادەکردنم...';
   try {
@@ -503,14 +543,12 @@ async function saveImageToPhone(imageUrl, btn) {
       return;
     }
 
-    const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    a.href = url;
+    a.href = imageUrl;
     a.download = 'zana-image.png';
     document.body.appendChild(a);
     a.click();
     a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 5000);
   } catch (e) {
     window.open(imageUrl, '_blank');
   }
@@ -518,11 +556,12 @@ async function saveImageToPhone(imageUrl, btn) {
 }
 
 function renderImageCard(container, imageUrl) {
+  const imgId = 'img_' + Math.random().toString(36).slice(2, 9);
   container.innerHTML = `
     <div class="img-wrap">
       <div>وێنەکە ئامادەیە:</div>
-      <img src="${imageUrl}" alt="AI Image">
-      <button type="button" class="btn-save-img" onclick="saveImageToPhone('${imageUrl}', this)">📥 خەزنکردنی وێنە لە مۆبایلدا</button>
+      <img id="${imgId}" src="${imageUrl}" alt="AI Image">
+      <button type="button" class="btn-save-img" onclick="saveImageToPhone('${imgId}', this)">📥 خەزنکردنی وێنە لە مۆبایلدا</button>
     </div>
   `;
 }
@@ -552,8 +591,11 @@ f.onsubmit = async e => {
       });
       const data = await r.json();
       if (!r.ok || !data.image) throw new Error(data.error || 'هەڵە لە دروستکردنی وێنە');
-      renderImageCard(box, data.image);
-      history.push({ role: 'model', text: 'وێنەیەک دروستکرا', image: data.image });
+      
+      // زیادکردنی دەقە کوردییەکە بە فۆنتی پاک ئەگەر داوا کرابوو
+      const finalImage = await applyKurdishTextToImage(data.image, data.overlayText);
+      renderImageCard(box, finalImage);
+      history.push({ role: 'model', text: 'وێنەیەک دروستکرا', image: finalImage });
       saveSessions();
       b.disabled = false;
       return;
