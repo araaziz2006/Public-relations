@@ -50,7 +50,7 @@ module.exports = async (req, res) => {
   const body = req.body || {};
   const { messages = [], action = 'chat', prompt = '' } = body;
 
-  // ١. دروستکردنی وێنە بە Hugging Face FLUX.1-schnell
+  // ١. دروستکردنی وێنە بە ڕاوتەری نوێی Hugging Face (FLUX.1-schnell)
   if (action === 'image' || (prompt && /وێنە|پۆستەر|دیزاین|image|draw/i.test(prompt))) {
     const hfToken = process.env.HF_TOKEN;
     if (!hfToken) {
@@ -85,25 +85,69 @@ Return ONLY a valid JSON object (no markdown, no explanation) with two fields:
         if (parsed.kurdishText) kurdishText = parsed.kurdishText;
       } catch (e) {}
 
-      const imgRes = await fetch('https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${hfToken}`,
-          'Content-Type': 'application/json'
+      // تاقیکردنەوەی دابینکەرە چالاکەکانی Hugging Face Router
+      const endpoints = [
+        {
+          url: 'https://router.huggingface.co/fal-ai/fal-ai/flux/schnell',
+          payload: { prompt: visualPrompt, image_size: 'square_hd' }
         },
-        body: JSON.stringify({ inputs: visualPrompt })
-      });
+        {
+          url: 'https://router.huggingface.co/together/v1/images/generations',
+          payload: { model: 'black-forest-labs/FLUX.1-schnell', prompt: visualPrompt, width: 1024, height: 1024, response_format: 'b64_json' }
+        },
+        {
+          url: 'https://router.huggingface.co/nebius/v1/images/generations',
+          payload: { model: 'black-forest-labs/flux-schnell', prompt: visualPrompt, response_format: 'b64_json' }
+        }
+      ];
 
-      if (!imgRes.ok) {
-        const errText = await imgRes.text();
-        return res.status(502).json({ error: 'هەڵە لە سێرڤەری وێنە: ' + errText });
+      let finalBase64 = null;
+      let lastError = '';
+
+      for (const ep of endpoints) {
+        try {
+          const imgRes = await fetch(ep.url, {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${hfToken}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(ep.payload)
+          });
+
+          if (!imgRes.ok) {
+            lastError = await imgRes.text();
+            continue;
+          }
+
+          const contentType = imgRes.headers.get('content-type') || '';
+          if (contentType.includes('image/')) {
+            const arrayBuffer = await imgRes.arrayBuffer();
+            finalBase64 = Buffer.from(arrayBuffer).toString('base64');
+            break;
+          } else {
+            const json = await imgRes.json();
+            if (json.data?.[0]?.b64_json) {
+              finalBase64 = json.data[0].b64_json;
+              break;
+            } else if (json.images?.[0]?.url) {
+              const dl = await fetch(json.images[0].url);
+              const ab = await dl.arrayBuffer();
+              finalBase64 = Buffer.from(ab).toString('base64');
+              break;
+            }
+          }
+        } catch (err) {
+          lastError = err.message;
+        }
       }
 
-      const arrayBuffer = await imgRes.arrayBuffer();
-      const base64Data = Buffer.from(arrayBuffer).toString('base64');
+      if (!finalBase64) {
+        return res.status(502).json({ error: 'هەڵە لە دروستکردنی وێنە: ' + lastError.slice(0, 200) });
+      }
 
       return res.status(200).json({
-        image: `data:image/jpeg;base64,${base64Data}`,
+        image: `data:image/jpeg;base64,${finalBase64}`,
         overlayText: kurdishText
       });
     } catch (e) {
