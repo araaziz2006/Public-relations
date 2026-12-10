@@ -1,4 +1,4 @@
-// ١. ئەو لاپەڕانەی سایتەکەت کە دەتەوێت AI بیانconst SITE_PAGES = [
+const SITE_PAGES = [
   'https://publicrelationsdep.com',
   'https://publicrelationsdep.com/teachers',
   'https://publicrelationsdep.com/about'
@@ -38,41 +38,41 @@ async function getLiveSiteContent() {
 }
 
 module.exports = async (req, res) => {
-  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
-
-  if (!process.env.GEMINI_API_KEY) {
-    return res.status(500).json({ error: 'کلیلی GEMINI_API_KEY لە Vercel دانەنراوە.' });
+  if (req.method !== 'POST') {
+    return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const { messages = [], action = 'chat', prompt = '' } = req.body || {};
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    return res.status(500).json({ error: 'GEMINI_API_KEY لە Vercel دانەنراوە' });
+  }
 
-  // بەشی دروستکردنی وێنە
+  const body = req.body || {};
+  const { messages = [], action = 'chat', prompt = '' } = body;
+
+  // ١. دروستکردنی وێنە (وەرگێڕانی داواکارییەکە بۆ ئینگلیزی و دروستکردنی وێنە بە خێرایی)
   if (action === 'image' || (prompt && /وێنە|پۆستەر|دیزاین|image|draw/i.test(prompt))) {
     try {
-      const imgRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict`, {
+      const transRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': process.env.GEMINI_API_KEY
-        },
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
         body: JSON.stringify({
-          instances: [{ prompt: prompt }],
-          parameters: { sampleCount: 1, aspectRatio: "1:1" }
+          contents: [{ parts: [{ text: `Translate this image request into a detailed English image generation prompt (output ONLY the English prompt, nothing else): ${prompt}` }] }]
         })
       });
-      const imgData = await imgRes.json();
-      const base64Image = imgData.predictions?.[0]?.bytesBase64Encoded;
-      if (!imgRes.ok || !base64Image) {
-        return res.status(502).json({ error: imgData.error?.message || 'کێشەیەک لە دروستکردنی وێنەکەدا هەیە' });
-      }
-      return res.status(200).json({ image: `data:image/png;base64,${base64Image}` });
+      const transData = await transRes.json();
+      const engPrompt = transData.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || prompt;
+      const imageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(engPrompt)}?width=768&height=768&nologo=true`;
+      return res.status(200).json({ image: imageUrl });
     } catch (e) {
-      return res.status(500).json({ error: e.message });
+      return res.status(500).json({ error: 'هەڵە لە دروستکردنی وێنە: ' + e.message });
     }
   }
 
   const recentMessages = Array.isArray(messages) ? messages.slice(-10) : [];
-  if (!recentMessages.length) return res.status(400).json({ error: 'پەیامەکە بەتاڵە' });
+  if (!recentMessages.length) {
+    return res.status(400).json({ error: 'پەیامەکە بەتاڵە' });
+  }
 
   const liveSiteInfo = await getLiveSiteContent();
 
@@ -114,7 +114,7 @@ ${liveSiteInfo}`;
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'x-goog-api-key': process.env.GEMINI_API_KEY
+        'x-goog-api-key': apiKey
       },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: SYSTEM }] },
@@ -136,14 +136,11 @@ ${liveSiteInfo}`;
     res.setHeader('Cache-Control', 'no-cache');
     res.setHeader('Connection', 'keep-alive');
 
-    const reader = r.body.getReader();
+    // خوێندنەوەی Stream بە شێوەیەک کە لەگەڵ هەموو وەشانەکانی Node.js لە Vercel بگونجێت
     const decoder = new TextDecoder();
-
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      const chunk = decoder.decode(value, { stream: true });
-      const lines = chunk.split('\n');
+    for await (const chunk of r.body) {
+      const textChunk = decoder.decode(chunk, { stream: true });
+      const lines = textChunk.split('\n');
       for (const line of lines) {
         if (line.startsWith('data: ')) {
           try {
@@ -161,4 +158,4 @@ ${liveSiteInfo}`;
   } catch (e) {
     res.status(500).json({ error: e.message });
   }
-};};
+};
