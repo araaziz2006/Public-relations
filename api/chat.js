@@ -50,20 +50,65 @@ module.exports = async (req, res) => {
   const body = req.body || {};
   const { messages = [], action = 'chat', prompt = '' } = body;
 
-  // ١. دروستکردنی وێنە
+  // ١. دروستکردنی وێنەی ڕاستەقینە بە مۆدێلی فەرمی گووگڵ
   if (action === 'image' || (prompt && /وێنە|پۆستەر|دیزاین|image|draw/i.test(prompt))) {
     try {
-      const transRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent`, {
+      // سەرەتا داواکارییەکە وەردەگێڕین بۆ وەسفێکی وردی ئینگلیزی و ئەگەر دەقی کوردی داواکرابێت جیای دەکەینەوە
+      const prepRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
         body: JSON.stringify({
-          contents: [{ parts: [{ text: `Translate this image request into a detailed English image generation prompt (output ONLY the English prompt, nothing else): ${prompt}` }] }]
+          contents: [{
+            parts: [{
+              text: `Analyze this Kurdish image generation request: "${prompt}".
+Return ONLY a valid JSON object (no markdown, no explanation) with two fields:
+1. "visualPrompt": A highly detailed, photorealistic English prompt describing ONLY the visual scene/background (do NOT include any text or words inside the visualPrompt, leave clean space if text is requested).
+2. "kurdishText": The exact Kurdish text the user asked to write on the image (or empty string "" if none was requested).`
+            }]
+          }]
         })
       });
-      const transData = await transRes.json();
-      const engPrompt = transData.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || prompt;
-      const imageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(engPrompt)}?width=768&height=768&nologo=true`;
-      return res.status(200).json({ image: imageUrl });
+
+      const prepData = await prepRes.json();
+      const rawJson = prepData.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+      let visualPrompt = prompt;
+      let kurdishText = '';
+
+      try {
+        const cleaned = rawJson.replace(/```json|```/g, '').trim();
+        const parsed = JSON.parse(cleaned);
+        if (parsed.visualPrompt) visualPrompt = parsed.visualPrompt;
+        if (parsed.kurdishText) kurdishText = parsed.kurdishText;
+      } catch (e) {}
+
+      // دروستکردنی وێنەکە بە مۆدێلی فەرمی gemini-2.5-flash-image
+      const imgRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: visualPrompt }] }],
+          generationConfig: {
+            responseModalities: ["IMAGE"]
+          }
+        })
+      });
+
+      const imgData = await imgRes.json();
+      const parts = imgData.candidates?.[0]?.content?.parts || [];
+      const inlineImg = parts.find(p => p.inlineData && p.inlineData.data);
+
+      if (!imgRes.ok || !inlineImg) {
+        const errMsg = imgData.error?.message || 'نەتوانرا وێنەکە دروست بکرێت';
+        return res.status(502).json({ error: errMsg });
+      }
+
+      const mimeType = inlineImg.inlineData.mimeType || 'image/png';
+      const base64Data = inlineImg.inlineData.data;
+
+      return res.status(200).json({
+        image: `data:${mimeType};base64,${base64Data}`,
+        overlayText: kurdishText
+      });
     } catch (e) {
       return res.status(500).json({ error: 'هەڵە لە دروستکردنی وێنە: ' + e.message });
     }
