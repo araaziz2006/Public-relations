@@ -3,8 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>پرسیار لە بەشی پەیوەندییە گشتییەکان</title>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;700&display=swap" rel="stylesheet">
+<title>یاریدەدەری ژیریی دەستکرد | بەشی پەیوەندییە گشتییەکان</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Noto+Kufi+Arabic:wght@400;500;600;700;900&display=swap" rel="stylesheet">
 
 <!-- کتێبخانەکانی دروستکردنی فایلی Word و PowerPoint -->
 <script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
@@ -12,61 +13,145 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
 
 <style>
-*{box-sizing:border-box;margin:0}
-body{height:100dvh;display:flex;flex-direction:column;max-width:750px;margin:auto;background:#121014;color:#f1ece0;font-family:'Noto Kufi Arabic',sans-serif;line-height:1.9;position:relative;overflow:hidden}
-header{padding:12px 16px;border-bottom:3px solid #c9a227;display:flex;justify-content:space-between;align-items:center}
-.header-title{font-weight:700;font-size:15px}
-header a{color:#c9a227;font-weight:400;font-size:12px;display:block;text-decoration:none}
-.menu-btn{background:transparent;border:1px solid #c9a227;color:#c9a227;padding:6px 10px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:700}
+:root{
+  --red:#A82823; --black:#181410; --green:#1C6B45; --gold:#B8892B;
+  --paper:#F6F1E6; --paper-2:#EFE7D6; --ink:#2A241C; --ink-soft:#5C5346; --line:rgba(24,20,16,0.14);
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+body{
+  height:100dvh; display:flex; flex-direction:column; max-width:900px; margin:auto;
+  background:var(--paper); color:var(--ink); font-family:'Noto Kufi Arabic','Inter',sans-serif;
+  line-height:1.85; position:relative; overflow:hidden; border-left:1px solid var(--line); border-right:1px solid var(--line);
+}
 
-/* لیستی چاتە کۆنەکان */
-#sidebar{position:absolute;top:0;right:0;bottom:0;width:270px;background:#18151b;border-left:2px solid #c9a227;z-index:50;transform:translateX(100%);transition:transform 0.3s ease;display:flex;flex-direction:column;padding:12px}
-#sidebar.open{transform:translateX(0)}
-.sidebar-top{display:flex;gap:8px;margin-bottom:12px}
-.new-btn{flex:1;background:#c9a227;color:#121014;border:none;padding:8px;border-radius:8px;font-weight:700;cursor:pointer;font-size:13px}
-.close-btn{background:#7a1f24;color:#f1ece0;border:none;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:700}
-#historyList{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
-.h-item{background:#231f27;padding:8px 10px;border-radius:8px;font-size:12.5px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;border:1px solid transparent}
-.h-item.active{border-color:#c9a227}
-.h-item span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:195px}
-.del-btn{background:none;border:none;color:#e05252;cursor:pointer;padding:2px 6px;font-size:14px}
+/* Header وەک پەڕە سەرەکییەکەت */
+header{
+  background:rgba(246,241,230,0.95); backdrop-filter:blur(10px);
+  padding:12px 18px; border-bottom:2px solid var(--gold);
+  display:flex; justify-content:space-between; align-items:center; gap:10px;
+}
+.brand{display:flex; align-items:center; gap:10px;}
+.dept-logo{width:40px; height:40px; border-radius:50%; object-fit:cover; border:1.5px solid var(--red); background:#fff;}
+.header-title{font-weight:800; font-size:15px; color:var(--black); line-height:1.4;}
+.header-sub{display:flex; gap:10px; align-items:center; font-size:12px;}
+.header-sub a{color:var(--red); font-weight:700; text-decoration:none;}
+.header-sub a:hover{text-decoration:underline;}
 
-#log{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth}
-.m{padding:10px 14px;border-radius:14px;max-width:85%;white-space:pre-wrap;overflow-wrap:anywhere;unicode-bidi:plaintext}
-.user{align-self:flex-start;background:#7a1f24}
-.model{align-self:flex-end;background:#1f3a2e}
-.m img{max-width:100%;width:280px;border-radius:10px;margin-top:8px;display:block;border:1px solid #c9a227}
-.file-box{background:#121014;border:1px solid #c9a227;color:#c9a227;padding:8px 12px;border-radius:8px;margin-top:6px;font-size:13px;font-weight:700}
+.menu-btn{
+  background:var(--black); color:var(--paper); border:1px solid var(--black);
+  padding:7px 14px; border-radius:6px; cursor:pointer; font-size:12.5px; font-weight:700;
+  font-family:inherit; transition:all 0.2s;
+}
+.menu-btn:hover{background:var(--red); border-color:var(--red); color:#fff;}
 
-.tools{display:flex;gap:6px;padding:8px 12px 0;overflow-x:auto}
-.chip{background:#1d1a20;color:#c9a227;border:1px solid #c9a227;padding:4px 10px;border-radius:20px;font-size:11.5px;cursor:pointer;white-space:nowrap;font-family:inherit}
-.chip:hover{background:#c9a227;color:#121014;font-weight:700}
+/* لیستی چاتە کۆنەکان (Sidebar) بە ڕەنگی سایتەکە */
+#sidebar{
+  position:absolute; top:0; right:0; bottom:0; width:280px;
+  background:var(--paper-2); border-left:2px solid var(--gold); z-index:50;
+  transform:translateX(100%); transition:transform 0.3s ease;
+  display:flex; flex-direction:column; padding:14px; box-shadow:-6px 0 20px rgba(24,20,16,0.12);
+}
+#sidebar.open{transform:translateX(0);}
+.sidebar-top{display:flex; gap:8px; margin-bottom:14px;}
+.new-btn{
+  flex:1; background:var(--black); color:var(--paper); border:1px solid var(--black);
+  padding:9px; border-radius:6px; font-weight:700; cursor:pointer; font-size:13px; font-family:inherit;
+}
+.new-btn:hover{background:var(--green); border-color:var(--green);}
+.close-btn{
+  background:var(--red); color:#fff; border:none; padding:8px 12px; border-radius:6px; cursor:pointer; font-weight:700;
+}
+.sidebar-label{font-size:12px; font-weight:700; color:var(--ink-soft); margin-bottom:8px; padding-right:4px;}
+#historyList{flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:8px;}
+.h-item{
+  background:#fff; padding:9px 12px; border-radius:8px; font-size:12.5px; color:var(--ink);
+  display:flex; justify-content:space-between; align-items:center; cursor:pointer; border:1px solid var(--line);
+}
+.h-item.active{border-color:var(--red); background:#fcf8ee; font-weight:700;}
+.h-item span{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:200px;}
+.del-btn{background:none; border:none; color:var(--red); cursor:pointer; padding:2px 6px; font-size:14px; font-weight:700;}
 
-form{display:flex;gap:8px;padding:10px 12px}
-input,button.send{font:inherit;border-radius:10px;border:1px solid #c9a227;padding:10px 14px}
-input{flex:1;min-width:0;background:#1d1a20;color:inherit;outline:none}
-button.send{background:#c9a227;color:#121014;font-weight:700;cursor:pointer}
-button.send:disabled{opacity:.5;cursor:not-allowed}
-small{text-align:center;opacity:.7;padding:0 12px 8px;font-size:11px}
+/* ناوچەی نامەکان */
+#log{flex:1; overflow-y:auto; padding:18px; display:flex; flex-direction:column; gap:14px; scroll-behavior:smooth;}
+.m{
+  padding:12px 16px; border-radius:12px; max-width:85%; font-size:14px;
+  white-space:pre-wrap; overflow-wrap:anywhere; unicode-bidi:plaintext;
+}
+.user{
+  align-self:flex-start; background:var(--red); color:#fff;
+  border-bottom-right-radius:3px; box-shadow:0 2px 8px rgba(168,40,35,0.18);
+}
+.model{
+  align-self:flex-end; background:#fff; color:var(--ink);
+  border:1px solid var(--line); border-right:3px solid var(--green);
+  border-bottom-left-radius:3px; box-shadow:0 2px 8px rgba(24,20,16,0.04);
+}
+.m img{max-width:100%; width:290px; border-radius:10px; margin-top:8px; display:block; border:1.5px solid var(--gold);}
+.file-box{
+  background:var(--paper-2); border:1.5px solid var(--green); color:var(--green);
+  padding:10px 14px; border-radius:8px; margin-top:6px; font-size:13px; font-weight:700;
+}
+
+/* دوگمە خێراکان */
+.tools{
+  display:flex; gap:8px; padding:10px 14px 4px; overflow-x:auto;
+  background:var(--paper-2); border-top:1px solid var(--line);
+}
+.chip{
+  background:#fff; color:var(--black); border:1px solid var(--gold);
+  padding:5px 12px; border-radius:50px; font-size:12px; font-weight:700;
+  cursor:pointer; white-space:nowrap; font-family:inherit; transition:all 0.2s;
+}
+.chip:hover{background:var(--black); color:var(--paper); border-color:var(--black);}
+
+/* فۆڕمی نووسین */
+form{display:flex; gap:8px; padding:10px 14px; background:var(--paper-2);}
+input, button.send{font:inherit; border-radius:8px; padding:10px 14px;}
+input{
+  flex:1; min-width:0; background:#fff; color:var(--ink);
+  border:1.5px solid var(--line); outline:none; font-size:14px;
+}
+input:focus{border-color:var(--black);}
+button.send{
+  background:var(--black); color:#fff; border:1px solid var(--black);
+  font-weight:700; cursor:pointer; transition:background 0.2s;
+}
+button.send:hover{background:var(--red); border-color:var(--red);}
+button.send:disabled{opacity:.5; cursor:not-allowed;}
+
+.footer-note{
+  text-align:center; background:var(--paper-2); color:var(--ink-soft);
+  padding:0 12px 10px; font-size:11px;
+}
+.footer-note strong{color:var(--black);}
 </style>
 </head>
 <body>
 
 <div id="sidebar">
   <div class="sidebar-top">
-    <button class="new-btn" onclick="newChat()">+ چاتی نوێ</button>
+    <button class="new-btn" onclick="newChat()">+ گفتوگۆی نوێ</button>
     <button class="close-btn" onclick="toggleMenu()">✕</button>
   </div>
+  <div class="sidebar-label">گفتوگۆ کۆنەکان</div>
   <div id="historyList"></div>
 </div>
 
 <header>
-  <div class="header-title">یاریدەدەری پەیوەندییە گشتییەکان<a href="/">گەڕانەوە بۆ سایتی بەش</a></div>
+  <div class="brand">
+    <img src="IMG_5496.jpeg" alt="لۆگۆی بەش" class="dept-logo">
+    <div>
+      <div class="header-title">یاریدەدەری پەیوەندییە گشتییەکان</div>
+      <div class="header-sub">
+        <a href="index.html">⬅ گەڕانەوە بۆ سەرەکی</a>
+      </div>
+    </div>
+  </div>
   <button class="menu-btn" onclick="toggleMenu()">☰ چاتە کۆنەکان</button>
 </header>
 
 <div id="log" aria-live="polite">
-  <div class="m model">سڵاو! هەر پرسیارێکت هەیە لەسەر پەیوەندییە گشتییەکان، مامۆستایان، یان دروستکردنی ڕاپۆرت و سیمینار و وێنە، بیکە.</div>
+  <div class="m model">سڵاو! من یاریدەدەری ژیریی دەستکردی بەشی پەیوەندییە گشتییەکانی زانکۆی سلێمانیم. هەر پرسیارێکت هەیە لەسەر بەش، مامۆستایان، یان دروستکردنی ڕاپۆرتی Word و سیمیناری PowerPoint و وێنە، لێرە بینووسە.</div>
 </div>
 
 <div class="tools">
@@ -77,10 +162,10 @@ small{text-align:center;opacity:.7;padding:0 12px 8px;font-size:11px}
 </div>
 
 <form id="f">
-  <input id="q" placeholder="پرسیارەکەت بنووسە" maxlength="2000" autocomplete="off" required>
+  <input id="q" placeholder="پرسیارەکەت بنووسە..." maxlength="2000" autocomplete="off" required>
   <button id="b" class="send">ناردن</button>
 </form>
-<small>وەڵامەکان لە ژیریی دەستکردەوەن و لەوانەیە هەڵە بن.</small>
+<div class="footer-note">پەرەپێدراوە لەلایەن <strong>ئارا عەزیز</strong> — خوێندکاری قۆناغی دووەم • وەڵامەکان لە ژیریی دەستکردەوەن</div>
 
 <script>
 let sessions = JSON.parse(localStorage.getItem('pr_chats') || '[]');
@@ -120,7 +205,7 @@ function renderSidebar() {
 function newChat() {
   currentId = Date.now();
   history = [];
-  log.innerHTML = '<div class="m model">سڵاو! هەر پرسیارێکت هەیە لەسەر پەیوەندییە گشتییەکان، بیکە.</div>';
+  log.innerHTML = '<div class="m model">سڵاو! من یاریدەدەری ژیریی دەستکردی بەشی پەیوەندییە گشتییەکانی زانکۆی سلێمانیم. هەر پرسیارێکت هەیە بیکە.</div>';
   renderSidebar();
   sidebar.classList.remove('open');
 }
@@ -176,10 +261,10 @@ function makePpt(data) {
   let pptx = new PptxGenJS();
   pptx.rtlMode = true;
   let s1 = pptx.addSlide();
-  s1.addText(data.title, { x: 1, y: 2, w: 8, h: 1.5, fontSize: 30, bold: true, align: 'center', color: 'c9a227' });
+  s1.addText(data.title, { x: 1, y: 2, w: 8, h: 1.5, fontSize: 30, bold: true, align: 'center', color: 'A82823' });
   data.slides.forEach(sl => {
     let slide = pptx.addSlide();
-    slide.addText(sl.title, { x: 0.5, y: 0.5, w: 9, h: 0.8, fontSize: 22, bold: true, align: 'right' });
+    slide.addText(sl.title, { x: 0.5, y: 0.5, w: 9, h: 0.8, fontSize: 22, bold: true, align: 'right', color: '181410' });
     const bullets = sl.bullets.map(b => ({ text: b, options: { bullet: true, align: 'right', fontSize: 18 } }));
     slide.addText(bullets, { x: 0.5, y: 1.5, w: 9, h: 4.5, align: 'right' });
   });
