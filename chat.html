@@ -5,38 +5,190 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>پرسیار لە بەشی پەیوەندییە گشتییەکان</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;700&display=swap" rel="stylesheet">
+
+<!-- کتێبخانەکانی دروستکردنی فایلی Word و PowerPoint -->
+<script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+
 <style>
 *{box-sizing:border-box;margin:0}
-body{height:100dvh;display:flex;flex-direction:column;max-width:700px;margin:auto;background:#121014;color:#f1ece0;font-family:'Noto Kufi Arabic',sans-serif;line-height:1.9}
-header{padding:12px 16px;border-bottom:3px solid #c9a227;font-weight:700}
-header a{color:#c9a227;font-weight:400;font-size:13px;display:block}
-#log{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+body{height:100dvh;display:flex;flex-direction:column;max-width:750px;margin:auto;background:#121014;color:#f1ece0;font-family:'Noto Kufi Arabic',sans-serif;line-height:1.9;position:relative;overflow:hidden}
+header{padding:12px 16px;border-bottom:3px solid #c9a227;display:flex;justify-content:space-between;align-items:center}
+.header-title{font-weight:700;font-size:15px}
+header a{color:#c9a227;font-weight:400;font-size:12px;display:block;text-decoration:none}
+.menu-btn{background:transparent;border:1px solid #c9a227;color:#c9a227;padding:6px 10px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:700}
+
+/* لیستی چاتە کۆنەکان (Sidebar) بە هەمان ڕەنگی سایتەکە */
+#sidebar{position:absolute;top:0;right:0;bottom:0;width:270px;background:#18151b;border-left:2px solid #c9a227;z-index:50;transform:translateX(100%);transition:transform 0.3s ease;display:flex;flex-direction:column;padding:12px}
+#sidebar.open{transform:translateX(0)}
+.sidebar-top{display:flex;gap:8px;margin-bottom:12px}
+.new-btn{flex:1;background:#c9a227;color:#121014;border:none;padding:8px;border-radius:8px;font-weight:700;cursor:pointer;font-size:13px}
+.close-btn{background:#7a1f24;color:#f1ece0;border:none;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:700}
+#historyList{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.h-item{background:#231f27;padding:8px 10px;border-radius:8px;font-size:12.5px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;border:1px solid transparent}
+.h-item.active{border-color:#c9a227}
+.h-item span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:195px}
+.del-btn{background:none;border:none;color:#e05252;cursor:pointer;padding:2px 6px;font-size:14px}
+
+#log{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth}
 .m{padding:10px 14px;border-radius:14px;max-width:85%;white-space:pre-wrap;overflow-wrap:anywhere;unicode-bidi:plaintext}
 .user{align-self:flex-start;background:#7a1f24}
 .model{align-self:flex-end;background:#1f3a2e}
-form{display:flex;gap:8px;padding:12px}
-input,button{font:inherit;border-radius:10px;border:1px solid #c9a227;padding:10px 14px}
-input{flex:1;min-width:0;background:#1d1a20;color:inherit}
-button{background:#c9a227;color:#121014;font-weight:700}
-button:disabled{opacity:.5}
-small{text-align:center;opacity:.7;padding:0 12px 8px}
+.m img{max-width:100%;width:280px;border-radius:10px;margin-top:8px;display:block;border:1px solid #c9a227}
+.file-box{background:#121014;border:1px solid #c9a227;color:#c9a227;padding:8px 12px;border-radius:8px;margin-top:6px;font-size:13px;font-weight:700}
+
+/* دوگمە خێراکان بۆ وۆرد و پاوەرپۆینت و وێنە */
+.tools{display:flex;gap:6px;padding:8px 12px 0;overflow-x:auto}
+.chip{background:#1d1a20;color:#c9a227;border:1px solid #c9a227;padding:4px 10px;border-radius:20px;font-size:11.5px;cursor:pointer;white-space:nowrap;font-family:inherit}
+.chip:hover{background:#c9a227;color:#121014;font-weight:700}
+
+form{display:flex;gap:8px;padding:10px 12px}
+input,button.send{font:inherit;border-radius:10px;border:1px solid #c9a227;padding:10px 14px}
+input{flex:1;min-width:0;background:#1d1a20;color:inherit;outline:none}
+button.send{background:#c9a227;color:#121014;font-weight:700;cursor:pointer}
+button.send:disabled{opacity:.5;cursor:not-allowed}
+small{text-align:center;opacity:.7;padding:0 12px 8px;font-size:11px}
 </style>
 </head>
 <body>
-<header>یاریدەدەری پەیوەندییە گشتییەکان<a href="/">گەڕانەوە بۆ سایتی بەش</a></header>
-<div id="log" aria-live="polite"><div class="m model">سڵاو! هەر پرسیارێکت هەیە لەسەر پەیوەندییە گشتییەکان، بیکە.</div></div>
-<form id="f"><input id="q" placeholder="پرسیارەکەت بنووسە" maxlength="1000" autocomplete="off" required><button id="b">ناردن</button></form>
+
+<!-- لیستی چاتە کۆنەکان -->
+<div id="sidebar">
+  <div class="sidebar-top">
+    <button class="new-btn" onclick="newChat()">+ چاتی نوێ</button>
+    <button class="close-btn" onclick="toggleMenu()">✕</button>
+  </div>
+  <div id="historyList"></div>
+</div>
+
+<header>
+  <div class="header-title">یاریدەدەری پەیوەندییە گشتییەکان<a href="/">گەڕانەوە بۆ سایتی بەش</a></div>
+  <button class="menu-btn" onclick="toggleMenu()">☰ چاتە کۆنەکان</button>
+</header>
+
+<div id="log" aria-live="polite">
+  <div class="m model">سڵاو! هەر پرسیارێکت هەیە لەسەر پەیوەندییە گشتییەکان، مامۆستایان، یان دروستکردنی ڕاپۆرت و سیمینار و وێنە، بیکە.</div>
+</div>
+
+<!-- دوگمەی ئامادەکراو -->
+<div class="tools">
+  <button type="button" class="chip" onclick="useTemplate('ڕاپۆرتێکم بۆ بکە بە فایلی وۆرد لەسەر: ')">📄 ڕاپۆرتی Word</button>
+  <button type="button" class="chip" onclick="useTemplate('سیمینارێکی ٦ سلایدیم بۆ بکە بە فایلی پاوەرپۆینت لەسەر: ')">📊 سیمیناری PPT</button>
+  <button type="button" class="chip" onclick="useTemplate('وێنەیەکم بۆ دروست بکە لەسەر: ')">🎨 دروستکردنی وێنە</button>
+  <button type="button" class="chip" onclick="useTemplate('مامۆستاکانی بەشی پەیوەندییە گشتییەکان کێن؟')">👨‍🏫 مامۆستاکان</button>
+</div>
+
+<form id="f">
+  <input id="q" placeholder="پرسیارەکەت بنووسە" maxlength="2000" autocomplete="off" required>
+  <button id="b" class="send">ناردن</button>
+</form>
 <small>وەڵامەکان لە ژیریی دەستکردەوەن و لەوانەیە هەڵە بن.</small>
+
 <script>
-const history = [];
-function add(role, text) {
+let sessions = JSON.parse(localStorage.getItem('pr_chats') || '[]');
+let currentId = Date.now();
+let history = [];
+
+function toggleMenu() {
+  sidebar.classList.toggle('open');
+}
+
+function useTemplate(txt) {
+  q.value = txt;
+  q.focus();
+}
+
+function saveSessions() {
+  if (!history.length) return;
+  const idx = sessions.findIndex(s => s.id === currentId);
+  const title = history[0].text.slice(0, 28) + (history[0].text.length > 28 ? '...' : '');
+  const item = { id: currentId, title, messages: history };
+  if (idx > -1) sessions[idx] = item;
+  else sessions.unshift(item);
+  localStorage.setItem('pr_chats', JSON.stringify(sessions));
+  renderSidebar();
+}
+
+function renderSidebar() {
+  historyList.innerHTML = '';
+  sessions.forEach(s => {
+    const div = document.createElement('div');
+    div.className = 'h-item' + (s.id === currentId ? ' active' : '');
+    div.innerHTML = `<span onclick="loadChat(${s.id})">${s.title}</span><button class="del-btn" onclick="delChat(${s.id})">✕</button>`;
+    historyList.append(div);
+  });
+}
+
+function newChat() {
+  currentId = Date.now();
+  history = [];
+  log.innerHTML = '<div class="m model">سڵاو! هەر پرسیارێکت هەیە لەسەر پەیوەندییە گشتییەکان، بیکە.</div>';
+  renderSidebar();
+  sidebar.classList.remove('open');
+}
+
+function loadChat(id) {
+  const s = sessions.find(x => x.id === id);
+  if (!s) return;
+  currentId = s.id;
+  history = [...s.messages];
+  log.innerHTML = '';
+  history.forEach(m => add(m.role, m.text, m.image));
+  renderSidebar();
+  sidebar.classList.remove('open');
+}
+
+function delChat(id) {
+  sessions = sessions.filter(x => x.id !== id);
+  localStorage.setItem('pr_chats', JSON.stringify(sessions));
+  if (id === currentId) newChat();
+  else renderSidebar();
+}
+
+function add(role, text, imgUrl = null) {
   const d = document.createElement('div');
   d.className = 'm ' + role;
-  d.textContent = text;
+  if (imgUrl) {
+    d.innerHTML = `وێنەکە ئامادەیە:<img src="${imgUrl}" alt="AI">`;
+  } else {
+    d.textContent = text;
+  }
   log.append(d);
   log.scrollTop = log.scrollHeight;
   return d;
 }
+
+async function makeWord(data) {
+  const { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType } = docx;
+  const children = [
+    new Paragraph({ text: data.title, heading: HeadingLevel.HEADING_1, alignment: AlignmentType.RIGHT, bidirectional: true })
+  ];
+  data.sections.forEach(sec => {
+    children.push(
+      new Paragraph({ text: sec.heading, heading: HeadingLevel.HEADING_2, alignment: AlignmentType.RIGHT, bidirectional: true }),
+      new Paragraph({ children: [new TextRun({ text: sec.content, size: 24 })], alignment: AlignmentType.RIGHT, bidirectional: true })
+    );
+  });
+  const doc = new Document({ sections: [{ children }] });
+  const blob = await Packer.toBlob(doc);
+  saveAs(blob, `${data.title}.docx`);
+}
+
+function makePpt(data) {
+  let pptx = new PptxGenJS();
+  pptx.rtlMode = true;
+  let s1 = pptx.addSlide();
+  s1.addText(data.title, { x: 1, y: 2, w: 8, h: 1.5, fontSize: 30, bold: true, align: 'center', color: 'c9a227' });
+  data.slides.forEach(sl => {
+    let slide = pptx.addSlide();
+    slide.addText(sl.title, { x: 0.5, y: 0.5, w: 9, h: 0.8, fontSize: 22, bold: true, align: 'right' });
+    const bullets = sl.bullets.map(b => ({ text: b, options: { bullet: true, align: 'right', fontSize: 18 } }));
+    slide.addText(bullets, { x: 0.5, y: 1.5, w: 9, h: 4.5, align: 'right' });
+  });
+  pptx.writeFile({ fileName: `${data.title}.pptx` });
+}
+
 f.onsubmit = async e => {
   e.preventDefault();
   const text = q.value.trim();
@@ -45,23 +197,87 @@ f.onsubmit = async e => {
   b.disabled = true;
   add('user', text);
   history.push({ role: 'user', text });
+  saveSessions();
+
   const box = add('model', '...');
   try {
+    // ١. دروستکردنی وێنە
+    if (/وێنە|پۆستەر|دیزاین|image|draw/i.test(text)) {
+      box.textContent = 'خەریکی دروستکردنی وێنەکەم...';
+      const r = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'image', prompt: text })
+      });
+      const data = await r.json();
+      if (!r.ok || !data.image) throw new Error();
+      box.innerHTML = `وێنەکە ئامادەیە:<img src="${data.image}" alt="AI">`;
+      history.push({ role: 'model', text: 'وێنەیەک دروستکرا', image: data.image });
+      saveSessions();
+      b.disabled = false;
+      return;
+    }
+
+    // ٢. وەڵامدانەوەی خێرا (Streaming)
     const r = await fetch('/api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ messages: history.slice(-9) })
+      body: JSON.stringify({ messages: history.slice(-10) })
     });
     if (!r.ok) throw new Error();
-    const { reply } = await r.json();
-    box.textContent = reply.replace(/\*\*/g, '');
-    history.push({ role: 'model', text: reply });
+
+    const reader = r.body.getReader();
+    const decoder = new TextDecoder();
+    let fullReply = '';
+    box.textContent = '';
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const chunk = decoder.decode(value);
+      for (const line of chunk.split('\n')) {
+        if (line.startsWith('data: ') && line !== 'data: [DONE]') {
+          try {
+            const { text: t } = JSON.parse(line.slice(6));
+            fullReply += t;
+            if (fullReply.trim().startsWith('```json')) {
+              box.textContent = 'خەریکی ئامادەکردنی فایلەکەم...';
+            } else {
+              box.textContent = fullReply.replace(/\*\*/g, '');
+            }
+            log.scrollTop = log.scrollHeight;
+          } catch {}
+        }
+      }
+    }
+
+    // ٣. دروستکردنی فایلی Word یان PowerPoint
+    const jsonMatch = fullReply.match(/```json\s*([\s\S]*?)\s*```/);
+    if (jsonMatch) {
+      const fileData = JSON.parse(jsonMatch[1]);
+      if (fileData.fileType === 'word') {
+        await makeWord(fileData);
+        const msg = `فایلی وۆرد (${fileData.title}.docx) دابەزی.`;
+        box.innerHTML = `<div class="file-box">📄 ${msg}</div>`;
+        fullReply = msg;
+      } else if (fileData.fileType === 'ppt') {
+        makePpt(fileData);
+        const msg = `فایلی پاوەرپۆینت (${fileData.title}.pptx) دابەزی.`;
+        box.innerHTML = `<div class="file-box">📊 ${msg}</div>`;
+        fullReply = msg;
+      }
+    }
+
+    history.push({ role: 'model', text: fullReply });
+    saveSessions();
   } catch {
     box.textContent = 'وەڵام نەگەیشت. کەمێک تر دووبارە هەوڵ بدە.';
     history.pop();
   }
   b.disabled = false;
 };
+
+renderSidebar();
 </script>
 </body>
 </html>
