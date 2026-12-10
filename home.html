@@ -23,12 +23,61 @@
   html{scroll-behavior:smooth;}
   body{ font-family:'Noto Kufi Arabic','Inter',Arial,sans-serif; background:var(--paper); color:var(--ink); overflow-x:hidden; }
   header{ position:sticky; top:0; z-index:50; background:rgba(246,241,230,0.92); backdrop-filter:blur(10px); border-bottom:1px solid var(--line); }
-  nav{ max-width:1180px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; padding:16px 24px; }
+  nav{ max-width:1180px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; padding:14px 24px; }
   .brand{ font-size:17px; font-weight:700; color:var(--black); display:flex; align-items:center; gap:10px; }
   .dept-logo { width: 48px; height: 48px; border-radius: 50%; border: 1.5px solid var(--red); object-fit: contain; background-color: #fff; }
-  .hero-wrap{max-width:1180px; margin:0 auto; padding:80px 24px 40px; text-align:center;}
+  
+  /* دوگمەی هاوبەشیکردن */
+  .share-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: var(--black);
+    color: var(--paper);
+    border: 1.5px solid var(--gold);
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .share-btn:hover {
+    background-color: var(--red);
+    border-color: var(--red);
+    color: #fff;
+  }
+  .share-btn svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+  }
+
+  .hero-wrap{max-width:1180px; margin:0 auto; padding:70px 24px 40px; text-align:center;}
   .hero h1{ font-size:42px; font-weight:900; color:var(--black); margin-bottom:15px; }
-  .hero p.lede{ font-size:17px; color:var(--ink-soft); max-width:750px; line-height:1.9; margin:0 auto 40px; }
+  .hero p.lede{ font-size:17px; color:var(--ink-soft); max-width:750px; line-height:1.9; margin:0 auto 24px; }
+  
+  /* نیشانەی دروستکەری سایت لە پەیجی هۆم */
+  .creator-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: var(--paper-2);
+    border: 1.5px solid var(--gold);
+    color: var(--black);
+    padding: 8px 20px;
+    border-radius: 50px;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 12px rgba(24,20,16,0.05);
+  }
+  .creator-pill span {
+    color: var(--red);
+    font-weight: 800;
+  }
+
   .ridge{width:100%; height:70px; display:block; margin-top:20px;}
   .ridge path{fill:none; stroke:var(--black); stroke-width:1.4; opacity:.55;}
   .ridge .fill{fill:var(--red); opacity:.08; stroke:none;}
@@ -54,8 +103,33 @@
   .main-footer .creator { color: #ffffff; font-size: 16px; font-weight: 800; margin-bottom: 15px; line-height: 1.6; }
   .main-footer .acknowledgement { max-width: 700px; margin: 0 auto; color: #7a7a7a; text-align: justify; text-align-last: center; }
 
+  /* پەیامی کۆپیکردنی لینک */
+  #toast {
+    visibility: hidden;
+    min-width: 240px;
+    background-color: var(--green);
+    color: #fff;
+    text-align: center;
+    border-radius: 8px;
+    padding: 12px 18px;
+    position: fixed;
+    z-index: 100;
+    left: 50%;
+    bottom: 30px;
+    transform: translateX(-50%);
+    font-size: 14px;
+    font-weight: 700;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+  }
+  #toast.show { visibility: visible; }
+
   @media (max-width:860px){ .grid2{grid-template-columns: 1fr;} }
-  @media (max-width: 600px) { .contact-buttons { grid-template-columns: 1fr; } .btn-instagram, .btn-map { grid-column: span 1; } }
+  @media (max-width: 600px) {
+    .contact-buttons { grid-template-columns: 1fr; }
+    .btn-instagram, .btn-map { grid-column: span 1; }
+    .hero h1 { font-size: 32px; }
+    .creator-pill { font-size: 12.5px; padding: 7px 14px; }
+  }
 </style>
 </head>
 <body>
@@ -65,16 +139,27 @@
       <img src="IMG_5496.jpeg" alt="University Logo" class="dept-logo">
       <span>بەشی پەیوەندییە گشتییەکان</span>
     </div>
+    <button type="button" class="share-btn" onclick="shareSite()" aria-label="هاوبەشیکردنی سایت">
+      <svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg>
+      <span>هاوبەشیکردن</span>
+    </button>
   </nav>
 </header>
+
 <div class="hero-wrap hero">
   <h1>بەخێربێیت بۆ بەشی <span style="color:var(--red);">پەیوەندییە گشتییەکان</span></h1>
   <p class="lede">کۆلێژی زانستە مرۆڤایەتییەکان — زانکۆی سلێمانی. لێرەدا دەتوانیت ئاشنای ستافی مامۆستایان و نوێترین چالاکییەکانی بەشەکەمان ببیت.</p>
+  
+  <div class="creator-pill">
+    💻 دروستکەری سایت: <span>ئارا عەزیز — خوێندکاری قۆناغی دووەم</span>
+  </div>
+
   <svg class="ridge" viewBox="0 0 1180 70" preserveAspectRatio="none">
     <path class="fill" d="M0,70 L0,42 L120,16 L220,38 L340,8 L460,34 L600,4 L740,32 L860,14 L980,40 L1080,20 L1180,42 L1180,70 Z"></path>
     <path d="M0,42 L120,16 L220,38 L340,8 L460,34 L600,4 L740,32 L860,14 L980,40 L1080,20 L1180,42"></path>
   </svg>
 </div>
+
 <section class="content">
   <div class="grid2">
     <a href="activities.html" class="nav-card">
@@ -101,10 +186,38 @@
     <a href="https://maps.app.goo.gl/HHUUC1P5Eyx3yBMi6" target="_blank" rel="noopener" class="btn-map">📍 کلیک لێرە بکە بۆ بینینی نەخشەی زانکۆ</a>
   </div>
 </section>
+
 <footer class="main-footer">
   <p class="copyright">© ٢٠٢٦ بەشی پەیوەندییە گشتییەکان — زانکۆی سلێمانی</p>
   <h3 class="creator">دروستکراوە لە لایەن ئارا عەزیز، خوێندکاری قۆناغی دووەمی بەشی پەیوەندییە گشتییەکان</h3>
   <p class="acknowledgement">شایەنی باسە دەمەوێ پێزانین و دەستخۆشی خۆم ئاراستەی تەواوی ستافی بەش و مامۆستا ماندوونەناسەکانمان بە گشتی، و دکتۆرە لانەی سەرۆک بەش و مامۆستا شۆخان بڕیاردەری بەشەکەمان و مامۆستا ئاڤێستا مامۆستا لە بەشەکەمان بە تایبەتی بکەم. هەروەها دەستخۆشی لە دڵسۆز عادل هاوڕێ و نوێنەری قۆناغی دووەم و تەواوی ئەو خوێندکارانەی کە فیدباکیان ئەنجام دا بۆ سایتەکەمان بکەم، کە هاوکاری تەواویان کردم لە باشترکردنی ئەم سایتە بۆ خوێندکاران.</p>
 </footer>
+
+<div id="toast">لینکی سایتەکە کۆپی کرا!</div>
+
+<script>
+async function shareSite() {
+  const shareData = {
+    title: 'بەشی پەیوەندییە گشتییەکان | زانکۆی سلێمانی',
+    text: 'سایتی فەرمی بەشی پەیوەندییە گشتییەکان لە زانکۆی سلێمانی',
+    url: window.location.href
+  };
+
+  if (navigator.share) {
+    try {
+      await navigator.share(shareData);
+    } catch (err) {}
+  } else {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      const toast = document.getElementById('toast');
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    } catch (err) {
+      alert('لینکی سایتەکە: ' + window.location.href);
+    }
+  }
+}
+</script>
 </body>
 </html>
