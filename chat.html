@@ -7,7 +7,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Noto+Kufi+Arabic:wght@400;500;600;700;900&display=swap" rel="stylesheet">
 
-<!-- کتێبخانەکانی دروستکردنی فایلی Word و PowerPoint و PDF -->
 <script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
@@ -104,28 +103,31 @@ header{
 .doc-sub{font-size:11.5px; color:var(--ink-soft);}
 
 .doc-actions{
-  display:flex; gap:8px; flex-wrap:wrap;
+  display:flex; gap:6px; flex-wrap:wrap;
 }
 .btn-open-app{
-  flex:1; min-width:140px; padding:9px 12px; border-radius:8px; border:none;
-  font-family:inherit; font-size:12.5px; font-weight:700; cursor:pointer;
-  color:#fff; display:flex; align-items:center; justify-content:center; gap:6px;
+  flex:1; min-width:130px; padding:9px 10px; border-radius:8px; border:none;
+  font-family:inherit; font-size:12px; font-weight:700; cursor:pointer;
+  color:#fff; display:flex; align-items:center; justify-content:center; gap:5px;
 }
 .btn-open-app.word{background:#185ABD;}
 .btn-open-app.ppt{background:#C43E1C;}
 .btn-open-app.pdf{background:#B30B00;}
-.btn-preview{
-  padding:9px 12px; border-radius:8px; border:1px solid var(--black);
+.btn-preview, .btn-copy{
+  padding:9px 11px; border-radius:8px; border:1px solid var(--black);
   background:#fff; color:var(--black); font-family:inherit; font-size:12px;
   font-weight:700; cursor:pointer;
 }
+.btn-copy{
+  border-color:var(--green); color:var(--green);
+}
 .preview-box{
-  display:none; margin-top:10px; padding:10px; background:#fff;
-  border-radius:8px; border:1px dashed var(--line); font-size:13px;
-  max-height:260px; overflow-y:auto; color:var(--ink);
+  display:none; margin-top:10px; padding:12px; background:#fff;
+  border-radius:8px; border:1px dashed var(--line); font-size:13.5px;
+  max-height:280px; overflow-y:auto; color:var(--ink); line-height:1.85;
 }
 .preview-box.open{display:block;}
-.preview-box h4{color:var(--red); margin-top:8px; margin-bottom:2px; font-size:13.5px;}
+.preview-box h4{color:var(--red); margin-top:10px; margin-bottom:4px; font-size:14px;}
 
 .img-wrap{display:flex; flex-direction:column; gap:8px; margin-top:4px;}
 .m img{max-width:100%; width:290px; border-radius:10px; display:block; border:1.5px solid var(--gold);}
@@ -199,8 +201,8 @@ button.send:disabled{opacity:.5;}
 
 <div class="bottom-dock">
   <div class="tools">
-    <button type="button" class="chip" onclick="useTemplate('ڕاپۆرتێکم بۆ بکە بە فایلی وۆرد لەسەر: ')">📄 ڕاپۆرتی Word</button>
-    <button type="button" class="chip" onclick="useTemplate('ڕاپۆرتێکم بۆ بکە بە فایلی PDF لەسەر: ')">📕 فایلی PDF</button>
+    <button type="button" class="chip" onclick="useTemplate('ڕاپۆرتێکی ئەکادیمیم بۆ بکە بە فایلی وۆرد لەسەر: ')">📄 ڕاپۆرتی Word</button>
+    <button type="button" class="chip" onclick="useTemplate('ڕاپۆرتێکی ئەکادیمیم بۆ بکە بە فایلی PDF لەسەر: ')">📕 فایلی PDF</button>
     <button type="button" class="chip" onclick="useTemplate('سیمینارێکی ٦ سلایدیم بۆ بکە بە فایلی پاوەرپۆینت لەسەر: ')">📊 سیمیناری PPT</button>
     <button type="button" class="chip" onclick="useTemplate('وێنەیەکم بۆ دروست بکە لەسەر: ')">🎨 دروستکردنی وێنە</button>
     <button type="button" class="chip" onclick="useTemplate('مامۆستاکانی بەشی پەیوەندییە گشتییەکان کێن؟')">👨‍🏫 مامۆستاکان</button>
@@ -261,7 +263,6 @@ function saveSessions() {
   const item = { id: currentId, title, messages: history };
   if (idx > -1) sessions[idx] = item;
   else sessions.unshift(item);
-  // وێنە گەورەکان لە localStorage خەزن ناکەین تا پڕ نەبێت
   const slimSessions = sessions.map(s => ({
     ...s,
     messages: s.messages.map(m => m.image ? { role: m.role, text: '[وێنەی دروستکراو]' } : m)
@@ -327,7 +328,6 @@ function add(role, text) {
   return d;
 }
 
-// نووسینی دەقی کوردی پاک لەسەر وێنە بە Canvas
 async function applyKurdishTextToImage(base64Url, kurdishText) {
   if (!kurdishText || !kurdishText.trim()) return base64Url;
 
@@ -342,7 +342,6 @@ async function applyKurdishTextToImage(base64Url, kurdishText) {
 
       ctx.drawImage(img, 0, 0);
 
-      // دروستکردنی شریتێکی تاریکی نیمچە ڕوون لە خوارەوەی وێنەکە تا نووسینەکە زۆر دیار بێت
       const bannerHeight = Math.max(90, Math.round(canvas.height * 0.16));
       const grad = ctx.createLinearGradient(0, canvas.height - bannerHeight * 1.4, 0, canvas.height);
       grad.addColorStop(0, 'rgba(0,0,0,0)');
@@ -368,51 +367,70 @@ async function applyKurdishTextToImage(base64Url, kurdishText) {
   });
 }
 
+// فایلی Word بە فۆرماتی پاک و ئەکادیمی بێ هیچ ئاماژەیەک بە AI
 async function buildWordBlob(data) {
   const { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType } = docx;
   const children = [
-    new Paragraph({ text: data.title, heading: HeadingLevel.HEADING_1, alignment: AlignmentType.RIGHT, bidirectional: true })
+    new Paragraph({
+      text: data.title,
+      heading: HeadingLevel.HEADING_1,
+      alignment: AlignmentType.CENTER,
+      bidirectional: true,
+      spacing: { after: 300 }
+    })
   ];
   data.sections.forEach(sec => {
     children.push(
-      new Paragraph({ text: sec.heading, heading: HeadingLevel.HEADING_2, alignment: AlignmentType.RIGHT, bidirectional: true }),
-      new Paragraph({ children: [new TextRun({ text: sec.content, size: 24 })], alignment: AlignmentType.RIGHT, bidirectional: true })
+      new Paragraph({
+        text: sec.heading,
+        heading: HeadingLevel.HEADING_2,
+        alignment: AlignmentType.RIGHT,
+        bidirectional: true,
+        spacing: { before: 240, after: 120 }
+      }),
+      new Paragraph({
+        children: [new TextRun({ text: sec.content, size: 26 })],
+        alignment: AlignmentType.RIGHT,
+        bidirectional: true,
+        spacing: { after: 200, line: 360 }
+      })
     );
   });
   const doc = new Document({ sections: [{ children }] });
   return await Packer.toBlob(doc);
 }
 
+// فایلی PowerPoint بە فۆرماتی پاک و ئەکادیمی بێ هیچ ئاماژەیەک بە AI
 async function buildPptBlob(data) {
   let pptx = new PptxGenJS();
   pptx.rtlMode = true;
   let s1 = pptx.addSlide();
-  s1.addText(data.title, { x: 1, y: 2, w: 8, h: 1.5, fontSize: 30, bold: true, align: 'center', color: 'A82823' });
+  s1.addText(data.title, { x: 1, y: 2.2, w: 8, h: 1.5, fontSize: 32, bold: true, align: 'center', color: '181410' });
   data.slides.forEach(sl => {
     let slide = pptx.addSlide();
-    slide.addText(sl.title, { x: 0.5, y: 0.5, w: 9, h: 0.8, fontSize: 22, bold: true, align: 'right', color: '181410' });
-    const bullets = sl.bullets.map(b => ({ text: b, options: { bullet: true, align: 'right', fontSize: 18 } }));
-    slide.addText(bullets, { x: 0.5, y: 1.5, w: 9, h: 4.5, align: 'right' });
+    slide.addText(sl.title, { x: 0.6, y: 0.5, w: 8.8, h: 0.8, fontSize: 24, bold: true, align: 'right', color: 'A82823' });
+    const bullets = sl.bullets.map(b => ({ text: b, options: { bullet: true, align: 'right', fontSize: 18, color: '2A241C' } }));
+    slide.addText(bullets, { x: 0.6, y: 1.5, w: 8.8, h: 4.5, align: 'right' });
   });
   return await pptx.write({ outputType: 'blob' });
 }
 
+// فایلی PDF بە فۆرماتی پاک و ئەکادیمی بێ هیچ ئاماژەیەک بە AI
 async function buildPdfBlob(data) {
   const container = document.createElement('div');
   container.dir = 'rtl';
-  container.style.cssText = 'font-family: "Noto Kufi Arabic", sans-serif; padding: 30px; color: #181410; line-height: 1.9; background: #fff;';
+  container.style.cssText = 'font-family: "Noto Kufi Arabic", sans-serif; padding: 36px; color: #181410; line-height: 2.0; background: #fff;';
   
-  let html = `<h1 style="color:#A82823; font-size:22px; border-bottom:2px solid #B8892B; padding-bottom:10px; margin-bottom:20px; text-align:center;">${data.title}</h1>`;
+  let html = `<h1 style="color:#181410; font-size:22px; border-bottom:2px solid #A82823; padding-bottom:12px; margin-bottom:22px; text-align:center;">${data.title}</h1>`;
   data.sections.forEach(sec => {
-    html += `<h2 style="color:#181410; font-size:17px; margin-top:18px; margin-bottom:6px;">${sec.heading}</h2>`;
-    html += `<p style="font-size:14px; text-align:justify; color:#2A241C;">${sec.content}</p>`;
+    html += `<h2 style="color:#A82823; font-size:17px; margin-top:20px; margin-bottom:8px;">${sec.heading}</h2>`;
+    html += `<p style="font-size:14.5px; text-align:justify; color:#2A241C; white-space:pre-line;">${sec.content}</p>`;
   });
-  html += `<div style="margin-top:30px; padding-top:10px; border-top:1px solid #ddd; font-size:11px; color:#666; text-align:center;">ئامادەکراوە لە ڕێگەی زانا — بەشی پەیوەندییە گشتییەکان، زانکۆی سلێمانی</div>`;
   
   container.innerHTML = html;
 
   const opt = {
-    margin: 12,
+    margin: 14,
     filename: `${data.title}.pdf`,
     image: { type: 'jpeg', quality: 0.98 },
     html2canvas: { scale: 2, useCORS: true },
@@ -422,12 +440,38 @@ async function buildPdfBlob(data) {
   return await html2pdf().set(opt).from(container).outputPdf('blob');
 }
 
+// کۆپیکردنی تەواوی دەق و سەرچاوەکان بە پاککراوەیی
+async function copyFileText(fileId, btn) {
+  const data = generatedFiles[fileId];
+  if (!data) return;
+
+  let fullText = `${data.title}\n\n`;
+  if (data.fileType === 'word' || data.fileType === 'pdf') {
+    data.sections.forEach(s => {
+      fullText += `${s.heading}\n${s.content}\n\n`;
+    });
+  } else {
+    data.slides.forEach((s, i) => {
+      fullText += `سلایدی ${i + 1}: ${s.title}\n` + s.bullets.map(b => `- ${b}`).join('\n') + '\n\n';
+    });
+  }
+
+  const oldText = btn.innerHTML;
+  try {
+    await navigator.clipboard.writeText(fullText.trim());
+    btn.innerHTML = '✅ کۆپی کرا';
+  } catch (e) {
+    prompt('دەقەکە کۆپی بکە:', fullText.trim());
+  }
+  setTimeout(() => { btn.innerHTML = oldText; }, 2000);
+}
+
 async function openOrDownloadFile(fileId, btn) {
   const data = generatedFiles[fileId];
   if (!data) return;
 
   const oldText = btn.innerHTML;
-  btn.innerHTML = '⏳ خەریکی ئامادەکردنم...';
+  btn.innerHTML = '⏳ ئامادەکردن...';
   btn.disabled = true;
 
   try {
@@ -482,15 +526,15 @@ function renderFileCard(container, data) {
   generatedFiles[fileId] = data;
   const type = data.fileType;
 
-  let iconText = 'W', subText = 'فایلی Microsoft Word (.docx)', btnText = '📂 کردنەوە لە Word / داگرتن';
+  let iconText = 'W', subText = 'فایلی Microsoft Word (.docx)', btnText = '📂 کردنەوە لە Word';
   if (type === 'ppt') {
     iconText = 'P';
     subText = 'فایلی PowerPoint (.pptx)';
-    btnText = '📊 کردنەوە لە PowerPoint / داگرتن';
+    btnText = '📊 کردنەوە لە PPT';
   } else if (type === 'pdf') {
     iconText = 'PDF';
-    subText = 'فایلی ئەلیکترۆنی (.pdf)';
-    btnText = '📕 کردنەوەی PDF / داگرتن';
+    subText = 'فایلی PDF (.pdf)';
+    btnText = '📕 کردنەوەی PDF';
   }
 
   let previewHtml = '';
@@ -513,6 +557,9 @@ function renderFileCard(container, data) {
         <button type="button" class="btn-open-app ${type}" onclick="openOrDownloadFile('${fileId}', this)">
           ${btnText}
         </button>
+        <button type="button" class="btn-copy" onclick="copyFileText('${fileId}', this)">
+          📋 کۆپی
+        </button>
         <button type="button" class="btn-preview" onclick="this.parentElement.nextElementSibling.classList.toggle('open')">
           👁️ خوێندنەوە
         </button>
@@ -532,12 +579,12 @@ async function saveImageToPhone(imgId, btn) {
   try {
     const res = await fetch(imageUrl);
     const blob = await res.blob();
-    const file = new File([blob], 'zana-image.png', { type: 'image/png' });
+    const file = new File([blob], 'image.png', { type: 'image/png' });
 
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       await navigator.share({
         files: [file],
-        title: 'وێنەی دروستکراو لەلایەن زانا'
+        title: 'وێنە'
       });
       btn.textContent = oldText;
       return;
@@ -545,7 +592,7 @@ async function saveImageToPhone(imgId, btn) {
 
     const a = document.createElement('a');
     a.href = imageUrl;
-    a.download = 'zana-image.png';
+    a.download = 'image.png';
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -559,8 +606,7 @@ function renderImageCard(container, imageUrl) {
   const imgId = 'img_' + Math.random().toString(36).slice(2, 9);
   container.innerHTML = `
     <div class="img-wrap">
-      <div>وێنەکە ئامادەیە:</div>
-      <img id="${imgId}" src="${imageUrl}" alt="AI Image">
+      <img id="${imgId}" src="${imageUrl}" alt="Image">
       <button type="button" class="btn-save-img" onclick="saveImageToPhone('${imgId}', this)">📥 خەزنکردنی وێنە لە مۆبایلدا</button>
     </div>
   `;
@@ -583,7 +629,7 @@ f.onsubmit = async e => {
   const box = add('model', '...');
   try {
     if (/وێنە|پۆستەر|دیزاین|image|draw/i.test(text)) {
-      box.textContent = 'زانا خەریکی دروستکردنی وێنەکەیە...';
+      box.textContent = 'خەریکی دروستکردنی وێنەکەم...';
       const r = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -592,7 +638,6 @@ f.onsubmit = async e => {
       const data = await r.json();
       if (!r.ok || !data.image) throw new Error(data.error || 'هەڵە لە دروستکردنی وێنە');
       
-      // زیادکردنی دەقە کوردییەکە بە فۆنتی پاک ئەگەر داوا کرابوو
       const finalImage = await applyKurdishTextToImage(data.image, data.overlayText);
       renderImageCard(box, finalImage);
       history.push({ role: 'model', text: 'وێنەیەک دروستکرا', image: finalImage });
@@ -627,7 +672,7 @@ f.onsubmit = async e => {
             const { text: t } = JSON.parse(line.slice(6));
             fullReply += t;
             if (fullReply.trim().startsWith('```json')) {
-              box.textContent = 'زانا خەریکی ئامادەکردنی فایلەکەیە...';
+              box.textContent = 'خەریکی ئامادەکردنی فایلەکەم...';
             } else {
               box.textContent = fullReply.replace(/\*\*/g, '');
             }
