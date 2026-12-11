@@ -48,7 +48,30 @@ module.exports = async (req, res) => {
   }
 
   const body = req.body || {};
-  const { messages = [], action = 'chat', prompt = '', userProfile = null, attachment = null } = body;
+  const { messages = [], action = 'chat', prompt = '', userProfile = null, attachment = null, audio = null } = body;
+
+  // ٠. گۆڕینی دەنگی کوردی بۆ نووسینی پاک لە ڕێگەی Gemini
+  if (action === 'transcribe' && audio && audio.base64) {
+    try {
+      const trRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+        body: JSON.stringify({
+          contents: [{
+            parts: [
+              { text: "گۆڕینی ئەم دەنگە بۆ دەقی نووسراو بە زمانی کوردیی سۆرانیی پاک (ئەگەر بە ئینگلیزی یان عەرەبی قسە کرابوو بە هەمان زمان بینووسە). تەنها دەقی قسەکان بنووسە بەبێ هیچ زیادکردن و ڕوونکردنەوەیەک:" },
+              { inlineData: { mimeType: audio.mimeType || 'audio/webm', data: audio.base64 } }
+            ]
+          }]
+        })
+      });
+      const trData = await trRes.json();
+      const transcript = trData.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
+      return res.status(200).json({ text: transcript });
+    } catch (e) {
+      return res.status(500).json({ error: 'هەڵە لە خوێندنەوەی دەنگ: ' + e.message });
+    }
+  }
 
   const isDocOrQuizRequest = /وۆرد|word|pdf|پی دی ئێف|پاوەرپۆینت|ppt|سڵاید|سلاید|ڕاپۆرت|توێژینەوە|سیمینار|تاقیکردنەوە|کویز|quiz/i.test(prompt);
 
