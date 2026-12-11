@@ -40,23 +40,28 @@ body{
 }
 
 header{
-  background:var(--paper); padding:10px 14px; border-bottom:2px solid var(--gold);
-  display:flex; justify-content:space-between; align-items:center; gap:8px; flex-shrink:0;
+  background:var(--paper); padding:10px 12px; border-bottom:2px solid var(--gold);
+  display:flex; justify-content:space-between; align-items:center; gap:6px; flex-shrink:0;
 }
-.brand{display:flex; align-items:center; gap:8px;}
-.dept-logo{width:36px; height:36px; border-radius:50%; object-fit:cover; border:1.5px solid var(--red); background:#fff;}
-.header-title{font-weight:800; font-size:14px; color:var(--black); line-height:1.3;}
-.header-sub{color:var(--red); font-weight:700; text-decoration:none; font-size:11.5px;}
+.brand{display:flex; align-items:center; gap:8px; min-width:0;}
+.dept-logo{width:34px; height:34px; border-radius:50%; object-fit:cover; border:1.5px solid var(--red); background:#fff; flex-shrink:0;}
+.header-title{font-weight:800; font-size:13.5px; color:var(--black); line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.header-sub{color:var(--red); font-weight:700; text-decoration:none; font-size:11px;}
 
-.header-actions{display:flex; gap:6px; align-items:center;}
+.header-actions{display:flex; gap:5px; align-items:center; flex-shrink:0;}
+.profile-btn{
+  background:#fff; color:var(--black); border:1px solid var(--gold);
+  padding:5px 9px; border-radius:6px; cursor:pointer; font-size:11.5px; font-weight:700;
+  font-family:inherit; max-width:115px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
 .install-btn{
   display:none; background:var(--green); color:#fff; border:none;
-  padding:6px 10px; border-radius:6px; cursor:pointer; font-size:11.5px; font-weight:700;
+  padding:5px 9px; border-radius:6px; cursor:pointer; font-size:11px; font-weight:700;
   font-family:inherit;
 }
 .menu-btn{
   background:var(--black); color:var(--paper); border:1px solid var(--black);
-  padding:6px 12px; border-radius:6px; cursor:pointer; font-size:12px; font-weight:700;
+  padding:5px 10px; border-radius:6px; cursor:pointer; font-size:11.5px; font-weight:700;
   font-family:inherit; flex-shrink:0;
 }
 
@@ -277,13 +282,14 @@ button.send:disabled{opacity:.5;}
   <div class="brand">
     <img src="IMG_5496.jpeg" alt="لۆگۆی بەش" class="dept-logo">
     <div>
-      <div class="header-title">زانا • یاریدەدەری پەیوەندییە گشتییەکان</div>
+      <div class="header-title">زانا • پەیوەندییە گشتییەکان</div>
       <a href="index.html" class="header-sub">⬅ گەڕانەوە بۆ سەرەکی</a>
     </div>
   </div>
   <div class="header-actions">
-    <button id="installAppBtn" class="install-btn" onclick="installApp()">📲 دابەزاندنی ئەپپ</button>
-    <button class="menu-btn" onclick="toggleMenu()">☰ چاتە کۆنەکان</button>
+    <button id="profileBtn" class="profile-btn" onclick="editUserProfile()">👤 خۆت بناسێنە</button>
+    <button id="installAppBtn" class="install-btn" onclick="installApp()">📲 ئەپپ</button>
+    <button class="menu-btn" onclick="toggleMenu()">☰ چاتەکان</button>
   </div>
 </header>
 
@@ -346,6 +352,68 @@ let history = [];
 let currentAttachment = null;
 const generatedFiles = {};
 const prebuiltFiles = {};
+
+function updateProfileButton() {
+  if (userProfile && userProfile.name) {
+    profileBtn.textContent = `👤 ${userProfile.name}`;
+  } else {
+    profileBtn.textContent = '👤 خۆت بناسێنە';
+  }
+}
+
+function editUserProfile() {
+  const currentName = (userProfile && userProfile.name) ? userProfile.name : '';
+  const currentInfo = (userProfile && userProfile.info) ? userProfile.info : '';
+  const newName = prompt('ناوی خۆت بنووسە تا زانا هەمیشە لە یادی بێت:', currentName);
+  if (newName === null) return;
+  if (!newName.trim()) {
+    userProfile = null;
+    localStorage.removeItem('pr_user_profile');
+  } else {
+    const newInfo = prompt('قۆناغەکەت بنووسە (بۆ نموونە: قۆناغی دووەم):', currentInfo) || '';
+    userProfile = { name: newName.trim(), info: newInfo.trim() };
+    localStorage.setItem('pr_user_profile', JSON.stringify(userProfile));
+  }
+  updateProfileButton();
+  if (!history.length) {
+    newChat();
+  }
+}
+
+// ناسینەوەی هەموو شێوازەکانی خۆناساندن (ناوم ئارایە، من ئارام، من ئارا عەزیزم...)
+function extractAndSaveUserProfile(text) {
+  let extractedName = '';
+  const m1 = text.match(/(?:من\s+)?ناوم\s+([^\n،,.؟!]+?)(?:\s+ـە|\s+ە|\s+و\s+|\s+خوێندکار|$)/);
+  const m2 = text.match(/^من\s+([^\n،,.؟!]+?)(?:\s+م|\s+ـم|\s+و\s+|\s+خوێندکار|$)/);
+
+  if (m1 && m1[1]) {
+    extractedName = m1[1].trim().replace(/(?:ـە|ە)$/, '').trim();
+  } else if (m2 && m2[1] && !/پرسیار|ڕاپۆرت|وێنە|سڵاو|چۆن|کێ/.test(m2[1])) {
+    extractedName = m2[1].trim().replace(/(?:ـم|م)$/, '').trim();
+  }
+
+  if (extractedName && extractedName.length >= 2 && extractedName.length <= 40) {
+    userProfile = userProfile || {};
+    userProfile.name = extractedName;
+  }
+
+  const stageMatch = text.match(/(قۆناغی\s+[^\n،,.؟!]+)/);
+  if (stageMatch && userProfile) {
+    userProfile.info = stageMatch[1].trim();
+  }
+
+  if (userProfile && userProfile.name) {
+    localStorage.setItem('pr_user_profile', JSON.stringify(userProfile));
+    updateProfileButton();
+  }
+}
+
+function getWelcomeMessage() {
+  if (userProfile && userProfile.name) {
+    return `سڵاو ${userProfile.name}! من زانام، تایبەتم بە بەشی پەیوەندییە گشتییەکان، چۆن دەتوانم یارمەتیت بدەم؟`;
+  }
+  return 'سڵاو من زانام تایبەتم بە بەشی پەیوەندییە گشتییەکان چۆن دەتوانم یارمەتیت بدەم؟';
+}
 
 function attachMessageTools(box, text) {
   const bar = document.createElement('div');
@@ -445,35 +513,6 @@ async function toggleVoiceInput() {
   } catch (err) {
     alert('تکایە ڕێگە بە مایکرۆفۆن بدە لە ڕێکخستنەکانی وێبگەڕەکەتدا.');
   }
-}
-
-function extractAndSaveUserProfile(text) {
-  const nameMatch = text.match(/(?:من\s+)?ناوم\s+([^\n،,.؟!]+?)(?:\s+ـە|\s+ە|\s+و\s+|\s+خوێندکار|$)/);
-  if (nameMatch && nameMatch[1]) {
-    let extractedName = nameMatch[1].trim().replace(/(?:ـە|ە)$/, '').trim();
-    if (extractedName.length >= 2 && extractedName.length <= 40) {
-      userProfile = userProfile || {};
-      userProfile.name = extractedName;
-      const stageMatch = text.match(/(قۆناغی\s+[^\n،,.؟!]+)/);
-      if (stageMatch) {
-        userProfile.info = stageMatch[1].trim();
-      }
-      localStorage.setItem('pr_user_profile', JSON.stringify(userProfile));
-    }
-  } else if (userProfile && /قۆناغی\s+/.test(text)) {
-    const stageMatch = text.match(/(قۆناغی\s+[^\n،,.؟!]+)/);
-    if (stageMatch) {
-      userProfile.info = stageMatch[1].trim();
-      localStorage.setItem('pr_user_profile', JSON.stringify(userProfile));
-    }
-  }
-}
-
-function getWelcomeMessage() {
-  if (userProfile && userProfile.name) {
-    return `سڵاو ${userProfile.name}! من زانام، تایبەتم بە بەشی پەیوەندییە گشتییەکان، چۆن دەتوانم یارمەتیت بدەم؟`;
-  }
-  return 'سڵاو من زانام تایبەتم بە بەشی پەیوەندییە گشتییەکان چۆن دەتوانم یارمەتیت بدەم؟';
 }
 
 function triggerFileUpload() { fileInput.click(); }
@@ -825,7 +864,6 @@ async function applyKurdishTextToImage(base64Url, kurdishText) {
   });
 }
 
-// فایلی Word بە قیاسی ستانداردی وەرەقەی A4
 async function buildWordBlob(data) {
   const { Document, Packer, Paragraph, TextRun, AlignmentType, BorderStyle } = docx;
   const cov = cleanCoverData(data.cover);
@@ -926,7 +964,6 @@ async function buildWordBlob(data) {
   return await Packer.toBlob(doc);
 }
 
-// فایلی PowerPoint
 async function buildPptBlob(data) {
   let pptx = new PptxGenJS();
   pptx.rtlMode = true;
@@ -967,14 +1004,12 @@ async function buildPptBlob(data) {
   return await pptx.write({ outputType: 'blob' });
 }
 
-// فایلی PDF بە پەڕەبەندیی ڕاستەقینەی A4: هەموو نووسینەکان بە دوای یەکدا لە ٢-٣ لاپەڕەدا کۆدەبنەوە!
 async function buildPdfBlob(data) {
   await document.fonts.ready;
   const cov = cleanCoverData(data.cover);
   const { jsPDF } = window.jspdf;
   const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
 
-  // دروستکردنی توێژاڵێکی بینراو لە پشتەوە تا وێبگەڕ بەرزی ڕاستەقینەی دێڕەکان بپێوێت
   const wrapper = document.createElement('div');
   wrapper.style.cssText = 'position:fixed; inset:0; z-index:-10; opacity:0; pointer-events:none; overflow:hidden;';
   document.body.appendChild(wrapper);
@@ -988,7 +1023,6 @@ async function buildPdfBlob(data) {
     return sheet;
   }
 
-  // لاپەڕەی ١: بەرگی فەرمی A4
   const coverSheet = createA4Sheet();
   coverSheet.style.background = 'linear-gradient(180deg, #F6F1E6 0%, #FFFFFF 35%, #FFFFFF 75%, #F6F1E6 100%)';
   coverSheet.innerHTML = `
@@ -1016,7 +1050,6 @@ async function buildPdfBlob(data) {
   const coverCanvas = await html2canvas(coverSheet, { scale: 2, useCORS: true });
   pdf.addImage(coverCanvas.toDataURL('image/jpeg', 0.96), 'JPEG', 0, 0, 210, 297);
 
-  // ئامادەکردنی سەردێڕ و بڕگەکان بە ژماردنی وردی دێڕەکان تا هەر لاپەڕەیەک بە تەواوی پڕ ببێتەوە
   const items = [];
   (data.sections || []).forEach(sec => {
     items.push({ type: 'heading', text: sec.heading, lines: 2.2 });
@@ -1024,13 +1057,11 @@ async function buildPdfBlob(data) {
     paras.forEach(p => {
       const cleanP = p.trim();
       const isEn = /^[A-Za-z0-9]/.test(cleanP);
-      // هەر ٦٢ پیتێک نزیکەی یەک دێڕە لەسەر وەرەقەی A4
       const estLines = Math.max(1.5, Math.ceil(cleanP.length / 62) + 0.6);
       items.push({ type: 'para', text: cleanP, isEn, lines: estLines });
     });
   });
 
-  // دابەشکردنی بڕگەکان بەسەر لاپەڕەکاندا (هەر لاپەڕەیەکی A4 نزیکەی ٢٧ دێڕ دەگرێت)
   const MAX_LINES_PER_PAGE = 26;
   const pages = [[]];
   let currentLines = 0;
@@ -1105,7 +1136,6 @@ async function copyFileText(fileId, btn) {
   setTimeout(() => { btn.innerHTML = oldText; }, 2000);
 }
 
-// کردنەوەی خێرا و ڕاستەوخۆ بە ئەپی PowerPoint / Word / PDF
 function openOrDownloadFile(fileId, btn) {
   const data = generatedFiles[fileId];
   if (!data) return;
@@ -1116,7 +1146,6 @@ function openOrDownloadFile(fileId, btn) {
     return;
   }
 
-  // لە ئایفۆندا دەبێت navigator.share ڕاستەوخۆ لەناو کلیکدا بەبێ هیچ awaitـێکی پێشخۆی بانگ بکرێت!
   if (navigator.canShare && navigator.canShare({ files: [ready.file] })) {
     navigator.share({ files: [ready.file] }).catch(() => {});
     return;
@@ -1371,6 +1400,7 @@ f.onsubmit = async e => {
   b.disabled = false;
 };
 
+updateProfileButton();
 log.innerHTML = '';
 const initialMsg = getWelcomeMessage();
 const initialBox = add('model', initialMsg);
