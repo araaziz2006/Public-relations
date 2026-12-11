@@ -196,9 +196,7 @@ button.send:disabled{opacity:.5;}
   <button class="menu-btn" onclick="toggleMenu()">☰ چاتە کۆنەکان</button>
 </header>
 
-<div id="log" aria-live="polite" onclick="closeKeyboard()">
-  <div class="m model">سڵاو من زانام تایبەتم بە بەشی پەیوەندییە گشتییەکان چۆن دەتوانم یارمەتیت بدەم؟</div>
-</div>
+<div id="log" aria-live="polite" onclick="closeKeyboard()"></div>
 
 <div class="bottom-dock">
   <div class="tools">
@@ -218,10 +216,42 @@ button.send:disabled{opacity:.5;}
 
 <script>
 let sessions = JSON.parse(localStorage.getItem('pr_chats') || '[]');
+let userProfile = JSON.parse(localStorage.getItem('pr_user_profile') || 'null');
 let currentId = Date.now();
 let history = [];
 const generatedFiles = {};
 const prebuiltBlobs = {};
+
+// دەرکردن و پاشەکەوتکردنی هەمیشەیی ناو و زانیاری خوێندکار کاتێک خۆی دەناسێنێت
+function extractAndSaveUserProfile(text) {
+  const nameMatch = text.match(/(?:من\s+)?ناوم\s+([^\n،,.؟!]+?)(?:\s+ـە|\s+ە|\s+و\s+|\s+خوێندکار|$)/);
+  if (nameMatch && nameMatch[1]) {
+    let extractedName = nameMatch[1].trim().replace(/(?:ـە|ە)$/, '').trim();
+    if (extractedName.length >= 2 && extractedName.length <= 40) {
+      userProfile = userProfile || {};
+      userProfile.name = extractedName;
+      // ئەگەر باسی قۆناغ یان بەشیشی کردبوو لە هەمان ڕستەدا، ئەویش هەڵبگرە
+      const stageMatch = text.match(/(قۆناغی\s+[^\n،,.؟!]+)/);
+      if (stageMatch) {
+        userProfile.info = stageMatch[1].trim();
+      }
+      localStorage.setItem('pr_user_profile', JSON.stringify(userProfile));
+    }
+  } else if (userProfile && /قۆناغی\s+/.test(text)) {
+    const stageMatch = text.match(/(قۆناغی\s+[^\n،,.؟!]+)/);
+    if (stageMatch) {
+      userProfile.info = stageMatch[1].trim();
+      localStorage.setItem('pr_user_profile', JSON.stringify(userProfile));
+    }
+  }
+}
+
+function getWelcomeMessage() {
+  if (userProfile && userProfile.name) {
+    return `سڵاو ${userProfile.name}! من زانام، تایبەتم بە بەشی پەیوەندییە گشتییەکان، چۆن دەتوانم یارمەتیت بدەم؟`;
+  }
+  return 'سڵاو من زانام تایبەتم بە بەشی پەیوەندییە گشتییەکان چۆن دەتوانم یارمەتیت بدەم؟';
+}
 
 function adjustViewport() {
   if (window.visualViewport) {
@@ -288,7 +318,7 @@ function renderSidebar() {
 function newChat() {
   currentId = Date.now();
   history = [];
-  log.innerHTML = '<div class="m model">سڵاو من زانام تایبەتم بە بەشی پەیوەندییە گشتییەکان چۆن دەتوانم یارمەتیت بدەم؟</div>';
+  log.innerHTML = `<div class="m model">${getWelcomeMessage()}</div>`;
   renderSidebar();
   sidebar.classList.remove('open');
 }
@@ -400,12 +430,10 @@ async function applyKurdishTextToImage(base64Url, kurdishText) {
   });
 }
 
-// فایلی Word بە بەرگی فەرمی و دیزاینی ئەکادیمی
 async function buildWordBlob(data) {
-  const { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType, BorderStyle, PageBreak } = docx;
+  const { Document, Packer, Paragraph, TextRun, AlignmentType, BorderStyle } = docx;
   const cov = data.cover || {};
 
-  // پەڕەی یەکەم: بەرگ (Cover Page)
   const coverChildren = [
     new Paragraph({
       children: [new TextRun({ text: cov.university || "زانکۆی سلێمانی", bold: true, size: 32, color: "A82823" })],
@@ -462,7 +490,6 @@ async function buildWordBlob(data) {
     spacing: { before: 600 }
   }));
 
-  // پەڕەکانی دواتر: ناوەڕۆکی ڕاپۆرت
   const bodyChildren = [];
   (data.sections || []).forEach(sec => {
     bodyChildren.push(
@@ -491,13 +518,11 @@ async function buildWordBlob(data) {
   return await Packer.toBlob(doc);
 }
 
-// فایلی PowerPoint بە بەرگ و دیزاینی پڕۆفیشناڵ
 async function buildPptBlob(data) {
   let pptx = new PptxGenJS();
   pptx.rtlMode = true;
   const cov = data.cover || {};
 
-  // سلایدی یەکەم: بەرگ (Cover Slide)
   let s1 = pptx.addSlide();
   s1.background = { color: "F6F1E6" };
   s1.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 10, h: 0.25, fill: { color: "A82823" } });
@@ -517,7 +542,6 @@ async function buildPptBlob(data) {
     s1.addText(metaLines.join('   |   '), { x: 0.5, y: 3.9, w: 9, h: 0.9, fontSize: 15, bold: true, align: 'center', color: '2A241C' });
   }
 
-  // سلایدەکانی ناوەڕۆک
   (data.slides || []).forEach((sl, idx) => {
     let slide = pptx.addSlide();
     slide.background = { color: "FFFFFF" };
@@ -534,14 +558,12 @@ async function buildPptBlob(data) {
   return await pptx.write({ outputType: 'blob' });
 }
 
-// فایلی PDF بە بەرگی فەرمی زانکۆ و دیزاینی پڕۆفیشناڵ
 async function buildPdfBlob(data) {
   const cov = data.cover || {};
   const container = document.createElement('div');
   container.dir = 'rtl';
   container.style.cssText = 'font-family: "Noto Kufi Arabic", sans-serif; color: #181410; background: #fff;';
 
-  // پەڕەی یەکەم: بەرگ (Cover Page)
   let html = `
     <div style="height: 255mm; padding: 24mm 18mm; display: flex; flex-direction: column; justify-content: space-between; text-align: center; border: 3px double #B8892B; page-break-after: always; background: linear-gradient(180deg, #F6F1E6 0%, #FFFFFF 35%, #FFFFFF 75%, #F6F1E6 100%);">
       <div>
@@ -769,6 +791,9 @@ f.onsubmit = async e => {
   const text = q.value.trim();
   if (!text) return;
 
+  // پشکنین و هەڵگرتنی هەمیشەیی ناوی خوێندکار ئەگەر خۆی ناساند
+  extractAndSaveUserProfile(text);
+
   q.value = '';
   q.style.height = 'auto';
   closeKeyboard();
@@ -787,7 +812,7 @@ f.onsubmit = async e => {
       const r = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'image', prompt: text })
+        body: JSON.stringify({ action: 'image', prompt: text, userProfile })
       });
       const data = await r.json();
       if (!r.ok || !data.image) throw new Error(data.error || 'هەڵە لە دروستکردنی وێنە');
@@ -803,7 +828,7 @@ f.onsubmit = async e => {
     const r = await fetch('/api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ messages: history.slice(-10) })
+      body: JSON.stringify({ messages: history.slice(-10), userProfile })
     });
 
     if (!r.ok) {
@@ -854,6 +879,8 @@ f.onsubmit = async e => {
   b.disabled = false;
 };
 
+// دانانی پەیامی پێشوازی بەپێی یادگەی بەکارهێنەر
+log.innerHTML = `<div class="m model">${getWelcomeMessage()}</div>`;
 renderSidebar();
 </script>
 </body>
