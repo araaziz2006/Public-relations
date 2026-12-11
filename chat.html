@@ -7,7 +7,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Noto+Kufi+Arabic:wght@400;500;600;700;900&display=swap" rel="stylesheet">
 
-<!-- کتێبخانەکانی دروستکردن و خوێندنەوەی فایلەکان -->
 <script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
@@ -75,7 +74,7 @@ header{
   scroll-behavior:smooth; -webkit-overflow-scrolling:touch;
 }
 .m{
-  padding:12px 14px; border-radius:14px; max-width:88%; font-size:14.5px;
+  padding:12px 14px; border-radius:14px; max-width:90%; font-size:14.5px;
   white-space:pre-wrap; overflow-wrap:anywhere; unicode-bidi:plaintext;
 }
 .user{
@@ -87,6 +86,21 @@ header{
   border:1px solid var(--line); border-right:3px solid var(--green);
   border-bottom-left-radius:3px;
 }
+
+/* دوگمەی خوێندنەوەی دەنگی و کۆپی لە ژێر وەڵامی زانا */
+.msg-bar{
+  display:flex; gap:8px; margin-top:8px; padding-top:6px;
+  border-top:1px dashed var(--line); align-items:center;
+}
+.tts-btn, .msg-copy-btn{
+  background:var(--paper); color:var(--black); border:1px solid var(--line);
+  border-radius:6px; padding:3px 10px; font-size:11.5px; font-weight:700;
+  cursor:pointer; font-family:inherit; display:inline-flex; align-items:center; gap:4px;
+}
+.tts-btn.speaking{
+  background:var(--red); color:#fff; border-color:var(--red);
+}
+
 .user-thumb{
   max-width:180px; border-radius:8px; margin-bottom:6px; display:block; border:1px solid rgba(255,255,255,0.4);
 }
@@ -94,6 +108,40 @@ header{
   background:rgba(0,0,0,0.2); padding:4px 10px; border-radius:6px; font-size:12px; margin-bottom:6px; display:inline-block;
 }
 
+/* کارتی کویزی کارلێککار (Interactive Quiz) */
+.quiz-card{
+  background:var(--paper); border:1.5px solid var(--gold); border-radius:12px;
+  padding:14px; width:100%;
+}
+.quiz-header{
+  display:flex; justify-content:space-between; align-items:center;
+  border-bottom:1.5px solid var(--gold); padding-bottom:8px; margin-bottom:12px;
+}
+.quiz-title{font-weight:900; font-size:15px; color:var(--red);}
+.quiz-score{
+  background:var(--black); color:#fff; padding:3px 10px; border-radius:20px;
+  font-size:12px; font-weight:700;
+}
+.q-item{
+  background:#fff; border:1px solid var(--line); border-radius:10px;
+  padding:12px; margin-bottom:10px;
+}
+.q-text{font-weight:800; font-size:14px; color:var(--black); margin-bottom:8px;}
+.q-opts{display:flex; flex-direction:column; gap:6px;}
+.q-opt{
+  text-align:right; background:var(--paper); border:1px solid var(--line);
+  border-radius:8px; padding:8px 12px; font-family:inherit; font-size:13px;
+  color:var(--ink); cursor:pointer; transition:all 0.15s; font-weight:600;
+}
+.q-opt.correct{background:#d4edda; border-color:var(--green); color:#155724; font-weight:800;}
+.q-opt.wrong{background:#f8d7da; border-color:var(--red); color:#721c24;}
+.q-exp{
+  display:none; margin-top:8px; font-size:12px; color:var(--ink-soft);
+  background:#fcf8ee; padding:6px 10px; border-radius:6px; border-right:3px solid var(--gold);
+}
+.q-exp.show{display:block;}
+
+/* کارتی فایلەکان */
 .doc-card{
   background:var(--paper); border:1.5px solid var(--gold); border-radius:10px;
   padding:12px; margin-top:4px;
@@ -127,9 +175,7 @@ header{
   background:#fff; color:var(--black); font-family:inherit; font-size:12px;
   font-weight:700; cursor:pointer;
 }
-.btn-copy{
-  border-color:var(--green); color:var(--green);
-}
+.btn-copy{border-color:var(--green); color:var(--green);}
 .preview-box{
   display:none; margin-top:10px; padding:12px; background:#fff;
   border-radius:8px; border:1px dashed var(--line); font-size:13.5px;
@@ -147,7 +193,6 @@ header{
   cursor:pointer; text-align:center; width:100%; max-width:290px;
 }
 
-/* پێشاندانی فایل یان وێنەی هەڵبژێردراو پێش ناردن */
 #attachmentBar{
   display:none; align-items:center; justify-content:space-between;
   background:#fff; border-bottom:1px solid var(--line); padding:6px 12px;
@@ -175,23 +220,27 @@ header{
 body.kb-open .tools,
 body.kb-open .footer-note{display:none;}
 
-form{display:flex; gap:6px; padding:8px 10px; align-items:flex-end;}
-.attach-btn{
+form{display:flex; gap:5px; padding:8px 8px; align-items:flex-end;}
+.icon-btn{
   background:#fff; color:var(--black); border:1.5px solid var(--line);
-  border-radius:12px; width:42px; height:42px; font-size:18px;
+  border-radius:12px; width:40px; height:42px; font-size:17px;
   display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0;
 }
-.attach-btn:active{background:var(--gold); color:#fff;}
+.icon-btn.recording{
+  background:var(--red); color:#fff; border-color:var(--red); animation:pulse 1s infinite;
+}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.5;}}
+
 textarea{
   flex:1; min-width:0; background:#fff; color:var(--ink);
   border:1.5px solid var(--line); border-radius:12px;
-  padding:9px 12px; outline:none; font-family:inherit;
+  padding:9px 11px; outline:none; font-family:inherit;
   font-size:16px; line-height:1.45; max-height:110px; resize:none; overflow-y:auto;
 }
 textarea:focus{border-color:var(--black);}
 button.send{
   background:var(--black); color:#fff; border:none; border-radius:12px;
-  padding:10px 14px; font-family:inherit; font-size:13.5px; font-weight:700;
+  padding:10px 13px; font-family:inherit; font-size:13.5px; font-weight:700;
   cursor:pointer; height:42px; flex-shrink:0;
 }
 button.send:disabled{opacity:.5;}
@@ -233,13 +282,13 @@ button.send:disabled{opacity:.5;}
 
   <div class="tools">
     <button type="button" class="chip" onclick="triggerFileUpload()">📷 وێنەی مەلزەمە / PDF</button>
-    <button type="button" class="chip" onclick="useTemplate('١٠ پرسیاری تاقیکردنەوەی هەڵبژاردنم بۆ دروست بکە لەگەڵ وەڵامە ڕاستەکان لەسەر: ')">📝 پرسیاری تاقیکردنەوە</button>
+    <button type="button" class="chip" onclick="useTemplate('تاقیکردنەوەیەکی کارلێککار (کویز)م بۆ دروست بکە لەسەر: ')">📝 کویزی کارلێککار</button>
+    <button type="button" class="chip" onclick="useTemplate('پێناسە و واتای زانستیی ئەم زاراوەیەی پەیوەندییە گشتییەکانم پێ بڵێ لەگەڵ نموونە: ')">📖 فەرهەنگی زاراوەکان</button>
     <button type="button" class="chip" onclick="useTemplate('ڕاپۆرتێکی ئەکادیمیم بۆ بکە بە فایلی وۆرد بە بەرگ و دیزاینی جوانەوە لەسەر: ')">📄 ڕاپۆرتی Word</button>
     <button type="button" class="chip" onclick="useTemplate('ڕاپۆرتێکی ئەکادیمیم بۆ بکە بە فایلی PDF بە بەرگ و دیزاینی جوانەوە لەسەر: ')">📕 فایلی PDF</button>
     <button type="button" class="chip" onclick="useTemplate('سیمینارێکی ٦ سلایدیم بۆ بکە بە فایلی پاوەرپۆینت بە بەرگ و دیزاینی جوانەوە لەسەر: ')">📊 سیمیناری PPT</button>
     <button type="button" class="chip" onclick="useTemplate('بەیاننامەیەکی ڕۆژنامەوانی (Press Release) پڕۆفیشناڵم بۆ بنووسە لەسەر: ')">📰 بەیاننامەی ڕۆژنامەوانی</button>
     <button type="button" class="chip" onclick="useTemplate('پلانێکی تەواوی کەمپینی پەیوەندییە گشتییەکانم بۆ دابنێ لەسەر: ')">📣 پلانی کەمپین</button>
-    <button type="button" class="chip" onclick="useTemplate('ئەم دەقەم بە شێوەی زانستی و ئەکادیمی بۆ وەربگێڕە بۆ کوردی: ')">🌐 وەرگێڕانی ئەکادیمی</button>
     <button type="button" class="chip" onclick="useTemplate('یارمەتیم بدە بۆ دیاریکردنی ناونیشان و پرسیارەکانی توێژینەوەی دەرچوون لەسەر: ')">🎓 توێژینەوەی دەرچوون</button>
     <button type="button" class="chip" onclick="useTemplate('وێنەیەکم بۆ دروست بکە لەسەر: ')">🎨 دروستکردنی وێنە</button>
   </div>
@@ -247,8 +296,9 @@ button.send:disabled{opacity:.5;}
   <input type="file" id="fileInput" accept="image/*,.pdf,.docx,.txt" style="display:none" onchange="handleFileSelect(event)">
 
   <form id="f">
-    <button type="button" class="attach-btn" onclick="triggerFileUpload()" title="ناردنی وێنەی مەلزەمە یان فایل">📎</button>
-    <textarea id="q" rows="1" placeholder="پرسیار بنووسە یان وێنەی مەلزەمە بنێرە..." maxlength="4000" enterkeyhint="send"></textarea>
+    <button type="button" class="icon-btn" onclick="triggerFileUpload()" title="ناردنی مەلزەمە یان فایل">📎</button>
+    <button type="button" id="micBtn" class="icon-btn" onclick="toggleVoiceInput()" title="قسەکردن بە دەنگ">🎙️</button>
+    <textarea id="q" rows="1" placeholder="پرسیار بنووسە یان قسە بکە..." maxlength="4000" enterkeyhint="send"></textarea>
     <button id="b" type="submit" class="send">ناردن</button>
   </form>
   <div class="footer-note">پەرەپێدراوە لەلایەن <strong>ئارا عەزیز</strong> — خوێندکاری قۆناغی دووەم</div>
@@ -266,6 +316,135 @@ let history = [];
 let currentAttachment = null;
 const generatedFiles = {};
 const prebuiltBlobs = {};
+
+// ١. خوێندنەوەی دەنگی وەڵامەکانی زانا (Text-to-Speech)
+let activeSpeakBtn = null;
+function speakText(text, btn) {
+  if (!('speechSynthesis' in window)) {
+    alert('وێبگەڕەکەت پشتگیری خوێندنەوەی دەنگی ناکات.');
+    return;
+  }
+
+  // ئەگەر هەمان دوگمە داگیرا و لە کاتی خوێندنەوەدا بوو، بیوەستێنە
+  if (window.speechSynthesis.speaking && activeSpeakBtn === btn) {
+    window.speechSynthesis.cancel();
+    btn.classList.remove('speaking');
+    btn.innerHTML = '🔊 خوێندنەوە';
+    activeSpeakBtn = null;
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+  if (activeSpeakBtn) {
+    activeSpeakBtn.classList.remove('speaking');
+    activeSpeakBtn.innerHTML = '🔊 خوێندنەوە';
+  }
+
+  const cleanText = text.replace(/[#*`]/g, '').trim();
+  if (!cleanText) return;
+
+  const utterance = new SpeechSynthesisUtterance(cleanText);
+  // دیاریکردنی زمان بەپێی پیتەکان (ئینگلیزی یان عەرەبی/کوردی)
+  const isEnglish = /^[A-Za-z0-9\s.,!?'"()-]+$/.test(cleanText.slice(0, 60));
+  utterance.lang = isEnglish ? 'en-US' : 'ar-SA';
+  utterance.rate = 0.95;
+
+  utterance.onstart = () => {
+    activeSpeakBtn = btn;
+    btn.classList.add('speaking');
+    btn.innerHTML = '⏹️ وەستان';
+  };
+  utterance.onend = utterance.onerror = () => {
+    btn.classList.remove('speaking');
+    btn.innerHTML = '🔊 خوێندنەوە';
+    if (activeSpeakBtn === btn) activeSpeakBtn = null;
+  };
+
+  window.speechSynthesis.speak(utterance);
+}
+
+// زیادکردنی دوگمەی خوێندنەوە و کۆپی بۆ هەر وەڵامێکی زانا
+function attachMessageTools(box, text) {
+  const bar = document.createElement('div');
+  bar.className = 'msg-bar';
+
+  const speakBtn = document.createElement('button');
+  speakBtn.type = 'button';
+  speakBtn.className = 'tts-btn';
+  speakBtn.innerHTML = '🔊 خوێندنەوە';
+  speakBtn.onclick = () => speakText(text, speakBtn);
+
+  const copyBtn = document.createElement('button');
+  copyBtn.type = 'button';
+  copyBtn.className = 'msg-copy-btn';
+  copyBtn.innerHTML = '📋 کۆپی';
+  copyBtn.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      copyBtn.innerHTML = '✅ کۆپی کرا';
+      setTimeout(() => { copyBtn.innerHTML = '📋 کۆپی'; }, 1800);
+    } catch (e) {}
+  };
+
+  bar.append(speakBtn, copyBtn);
+  box.append(bar);
+}
+
+// ٢. قسەکردن بە دەنگ (Voice-to-Text / مایکرۆفۆن)
+let recognition = null;
+let isRecording = false;
+function toggleVoiceInput() {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    alert('تکایە لە کیبۆردی مۆبایلەکەت ئایکۆنی مایکرۆفۆن بەکاربهێنە.');
+    return;
+  }
+
+  if (isRecording && recognition) {
+    recognition.stop();
+    return;
+  }
+
+  recognition = new SpeechRecognition();
+  recognition.lang = 'ckb-IQ';
+  recognition.interimResults = true;
+  recognition.continuous = false;
+
+  const baseText = q.value ? q.value + ' ' : '';
+
+  recognition.onstart = () => {
+    isRecording = true;
+    micBtn.classList.add('recording');
+  };
+
+  recognition.onresult = (event) => {
+    let transcript = '';
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      transcript += event.results[i][0].transcript;
+    }
+    q.value = baseText + transcript;
+    q.style.height = 'auto';
+    q.style.height = Math.min(q.scrollHeight, 110) + 'px';
+  };
+
+  recognition.onerror = () => {
+    // ئەگەر زمانی کوردی لەسەر وێبگەڕەکە نەبوو، بە عەرەبی/ئینگلیزی وەریبگرێت
+    if (recognition.lang === 'ckb-IQ') {
+      recognition.lang = 'ar-IQ';
+      try { recognition.start(); } catch (e) {}
+    }
+  };
+
+  recognition.onend = () => {
+    isRecording = false;
+    micBtn.classList.remove('recording');
+    q.focus();
+  };
+
+  try {
+    recognition.start();
+  } catch (e) {}
+}
 
 function extractAndSaveUserProfile(text) {
   const nameMatch = text.match(/(?:من\s+)?ناوم\s+([^\n،,.؟!]+?)(?:\s+ـە|\s+ە|\s+و\s+|\s+خوێندکار|$)/);
@@ -296,9 +475,7 @@ function getWelcomeMessage() {
   return 'سڵاو من زانام تایبەتم بە بەشی پەیوەندییە گشتییەکان چۆن دەتوانم یارمەتیت بدەم؟';
 }
 
-function triggerFileUpload() {
-  fileInput.click();
-}
+function triggerFileUpload() { fileInput.click(); }
 
 function clearAttachment() {
   currentAttachment = null;
@@ -306,7 +483,6 @@ function clearAttachment() {
   attachmentBar.classList.remove('show');
 }
 
-// خوێندنەوەی وێنەی مەلزەمە یان فایلی PDF و Word
 async function handleFileSelect(e) {
   const file = e.target.files[0];
   if (!file) return;
@@ -446,10 +622,14 @@ function renderSidebar() {
 }
 
 function newChat() {
+  window.speechSynthesis && window.speechSynthesis.cancel();
   currentId = Date.now();
   history = [];
   clearAttachment();
-  log.innerHTML = `<div class="m model">${getWelcomeMessage()}</div>`;
+  log.innerHTML = '';
+  const welcome = getWelcomeMessage();
+  const box = add('model', welcome);
+  attachMessageTools(box, welcome);
   renderSidebar();
   sidebar.classList.remove('open');
 }
@@ -457,18 +637,21 @@ function newChat() {
 function loadChat(id) {
   const s = sessions.find(x => x.id === id);
   if (!s) return;
+  window.speechSynthesis && window.speechSynthesis.cancel();
   currentId = s.id;
   history = [...s.messages];
   log.innerHTML = '';
   history.forEach(m => {
     if (m.fileData) {
       const box = add('model', '');
-      renderFileCard(box, m.fileData);
+      if (m.fileData.fileType === 'quiz') renderQuizCard(box, m.fileData);
+      else renderFileCard(box, m.fileData);
     } else if (m.image) {
       const box = add('model', '');
       renderImageCard(box, m.image);
     } else {
-      add(m.role, m.text);
+      const box = add(m.role, m.text);
+      if (m.role === 'model') attachMessageTools(box, m.text);
     }
   });
   renderSidebar();
@@ -497,6 +680,64 @@ function add(role, text, att = null) {
   log.append(d);
   log.scrollTop = log.scrollHeight;
   return d;
+}
+
+// ٣. دروستکردنی کارتی کویزی کارلێککار (Interactive Quiz)
+function renderQuizCard(container, data) {
+  const questions = data.questions || [];
+  let score = 0;
+  let answeredCount = 0;
+
+  const card = document.createElement('div');
+  card.className = 'quiz-card';
+  card.innerHTML = `
+    <div class="quiz-header">
+      <div class="quiz-title">📝 ${data.title || 'تاقیکردنەوەی خێرا'}</div>
+      <div class="quiz-score">نمرە: <span class="sc-val">0</span> / ${questions.length}</div>
+    </div>
+  `;
+
+  const scoreSpan = card.querySelector('.sc-val');
+
+  questions.forEach((item, qIdx) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q-item';
+    qDiv.innerHTML = `<div class="q-text">${qIdx + 1}. ${item.q}</div><div class="q-opts"></div><div class="q-exp">💡 ${item.explanation || ''}</div>`;
+
+    const optsDiv = qDiv.querySelector('.q-opts');
+    const expDiv = qDiv.querySelector('.q-exp');
+    let answered = false;
+
+    (item.options || []).forEach((optText, oIdx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'q-opt';
+      btn.textContent = optText;
+
+      btn.onclick = () => {
+        if (answered) return;
+        answered = true;
+        answeredCount++;
+        const allBtns = optsDiv.querySelectorAll('.q-opt');
+        if (oIdx === item.answerIndex) {
+          btn.classList.add('correct');
+          score++;
+          scoreSpan.textContent = score;
+        } else {
+          btn.classList.add('wrong');
+          if (allBtns[item.answerIndex]) allBtns[item.answerIndex].classList.add('correct');
+        }
+        if (item.explanation) expDiv.classList.add('show');
+      };
+
+      optsDiv.append(btn);
+    });
+
+    card.append(qDiv);
+  });
+
+  container.innerHTML = '';
+  container.append(card);
 }
 
 function safeParseJson(rawStr) {
@@ -966,10 +1207,10 @@ f.onsubmit = async e => {
   saveSessions();
 
   const box = add('model', '...');
-  const isDocReq = /وۆرد|word|pdf|پی دی ئێف|پاوەرپۆینت|ppt|سڵاید|سلاید|ڕاپۆرت|توێژینەوە|سیمینار/i.test(finalPrompt);
+  const isDocOrQuizReq = /وۆرد|word|pdf|پی دی ئێف|پاوەرپۆینت|ppt|سڵاید|سلاید|ڕاپۆرت|توێژینەوە|سیمینار|تاقیکردنەوە|کویز|quiz/i.test(finalPrompt);
 
   try {
-    if (!attToSend && !isDocReq && /وێنە|پۆستەر|لۆگۆ|image|draw|photo/i.test(finalPrompt)) {
+    if (!attToSend && !isDocOrQuizReq && /وێنە|پۆستەر|لۆگۆ|image|draw|photo/i.test(finalPrompt)) {
       box.textContent = 'خەریکی دروستکردنی وێنەکەم...';
       const r = await fetch('/api/chat', {
         method: 'POST',
@@ -1023,7 +1264,7 @@ f.onsubmit = async e => {
             const { text: t } = JSON.parse(line.slice(6));
             fullReply += t;
             if (fullReply.includes('```') || fullReply.trim().startsWith('{')) {
-              box.textContent = 'خەریکی ئامادەکردنی فایلەکەم...';
+              box.textContent = 'خەریکی ئامادەکردنم...';
             } else {
               box.textContent = fullReply.replace(/\*\*/g, '');
             }
@@ -1035,13 +1276,19 @@ f.onsubmit = async e => {
 
     if (fullReply.includes('"fileType"')) {
       const fileData = safeParseJson(fullReply);
-      renderFileCard(box, fileData);
+      if (fileData.fileType === 'quiz') {
+        renderQuizCard(box, fileData);
+      } else {
+        renderFileCard(box, fileData);
+      }
       history.push({ role: 'model', text: fileData.title, fileData: fileData });
       saveSessions();
       b.disabled = false;
       return;
     }
 
+    // زیادکردنی دوگمەی خوێندنەوەی دەنگی و کۆپی بۆ وەڵامەکە
+    attachMessageTools(box, fullReply);
     history.push({ role: 'model', text: fullReply });
     saveSessions();
   } catch (err) {
@@ -1051,7 +1298,11 @@ f.onsubmit = async e => {
   b.disabled = false;
 };
 
-log.innerHTML = `<div class="m model">${getWelcomeMessage()}</div>`;
+// دەستپێکردن بە پەیامی پێشوازی و دوگمەی خوێندنەوە
+log.innerHTML = '';
+const initialMsg = getWelcomeMessage();
+const initialBox = add('model', initialMsg);
+attachMessageTools(initialBox, initialMsg);
 renderSidebar();
 </script>
 </body>
