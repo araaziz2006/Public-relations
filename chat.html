@@ -128,6 +128,7 @@ header{
 }
 .preview-box.open{display:block;}
 .preview-box h4{color:var(--red); margin-top:10px; margin-bottom:4px; font-size:14px;}
+.preview-box ul{padding-right:18px; margin-bottom:8px;}
 
 .img-wrap{display:flex; flex-direction:column; gap:8px; margin-top:4px;}
 .m img{max-width:100%; width:290px; border-radius:10px; display:block; border:1.5px solid var(--gold);}
@@ -220,6 +221,7 @@ let sessions = JSON.parse(localStorage.getItem('pr_chats') || '[]');
 let currentId = Date.now();
 let history = [];
 const generatedFiles = {};
+const prebuiltBlobs = {};
 
 function adjustViewport() {
   if (window.visualViewport) {
@@ -328,6 +330,51 @@ function add(role, text) {
   return d;
 }
 
+// خوێندنەوەی سەلامەتی JSON تەنانەت ئەگەر دێڕی نوێ (Enter)ـی تێدابێت
+function safeParseJson(rawStr) {
+  let clean = rawStr.trim();
+  const blockMatch = clean.match(/```(?:json)?\s*([\s\S]*?)\s*```/);
+  if (blockMatch) clean = blockMatch[1].trim();
+  else {
+    const start = clean.indexOf('{');
+    const end = clean.lastIndexOf('}');
+    if (start !== -1 && end !== -1) clean = clean.slice(start, end + 1);
+  }
+
+  try {
+    return JSON.parse(clean);
+  } catch (e) {
+    // گۆڕینی Enterـەکانی ناو دەقی JSON بۆ \n تا هەرگیز Unterminated string ڕوونەدات
+    let inString = false;
+    let escaped = false;
+    let fixed = '';
+    for (let i = 0; i < clean.length; i++) {
+      const ch = clean[i];
+      if (escaped) {
+        fixed += ch;
+        escaped = false;
+        continue;
+      }
+      if (ch === '\\') {
+        fixed += ch;
+        escaped = true;
+        continue;
+      }
+      if (ch === '"') {
+        inString = !inString;
+        fixed += ch;
+        continue;
+      }
+      if (inString && (ch === '\n' || ch === '\r')) {
+        if (ch === '\n') fixed += '\\n';
+        continue;
+      }
+      fixed += ch;
+    }
+    return JSON.parse(fixed);
+  }
+}
+
 async function applyKurdishTextToImage(base64Url, kurdishText) {
   if (!kurdishText || !kurdishText.trim()) return base64Url;
 
@@ -367,7 +414,6 @@ async function applyKurdishTextToImage(base64Url, kurdishText) {
   });
 }
 
-// فایلی Word بە فۆرماتی پاک و ئەکادیمی بێ هیچ ئاماژەیەک بە AI
 async function buildWordBlob(data) {
   const { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType } = docx;
   const children = [
@@ -379,7 +425,7 @@ async function buildWordBlob(data) {
       spacing: { after: 300 }
     })
   ];
-  data.sections.forEach(sec => {
+  (data.sections || []).forEach(sec => {
     children.push(
       new Paragraph({
         text: sec.heading,
@@ -400,29 +446,27 @@ async function buildWordBlob(data) {
   return await Packer.toBlob(doc);
 }
 
-// فایلی PowerPoint بە فۆرماتی پاک و ئەکادیمی بێ هیچ ئاماژەیەک بە AI
 async function buildPptBlob(data) {
   let pptx = new PptxGenJS();
   pptx.rtlMode = true;
   let s1 = pptx.addSlide();
   s1.addText(data.title, { x: 1, y: 2.2, w: 8, h: 1.5, fontSize: 32, bold: true, align: 'center', color: '181410' });
-  data.slides.forEach(sl => {
+  (data.slides || []).forEach(sl => {
     let slide = pptx.addSlide();
     slide.addText(sl.title, { x: 0.6, y: 0.5, w: 8.8, h: 0.8, fontSize: 24, bold: true, align: 'right', color: 'A82823' });
-    const bullets = sl.bullets.map(b => ({ text: b, options: { bullet: true, align: 'right', fontSize: 18, color: '2A241C' } }));
+    const bullets = (sl.bullets || []).map(b => ({ text: b, options: { bullet: true, align: 'right', fontSize: 18, color: '2A241C' } }));
     slide.addText(bullets, { x: 0.6, y: 1.5, w: 8.8, h: 4.5, align: 'right' });
   });
   return await pptx.write({ outputType: 'blob' });
 }
 
-// فایلی PDF بە فۆرماتی پاک و ئەکادیمی بێ هیچ ئاماژەیەک بە AI
 async function buildPdfBlob(data) {
   const container = document.createElement('div');
   container.dir = 'rtl';
   container.style.cssText = 'font-family: "Noto Kufi Arabic", sans-serif; padding: 36px; color: #181410; line-height: 2.0; background: #fff;';
   
   let html = `<h1 style="color:#181410; font-size:22px; border-bottom:2px solid #A82823; padding-bottom:12px; margin-bottom:22px; text-align:center;">${data.title}</h1>`;
-  data.sections.forEach(sec => {
+  (data.sections || []).forEach(sec => {
     html += `<h2 style="color:#A82823; font-size:17px; margin-top:20px; margin-bottom:8px;">${sec.heading}</h2>`;
     html += `<p style="font-size:14.5px; text-align:justify; color:#2A241C; white-space:pre-line;">${sec.content}</p>`;
   });
@@ -440,19 +484,18 @@ async function buildPdfBlob(data) {
   return await html2pdf().set(opt).from(container).outputPdf('blob');
 }
 
-// کۆپیکردنی تەواوی دەق و سەرچاوەکان بە پاککراوەیی
 async function copyFileText(fileId, btn) {
   const data = generatedFiles[fileId];
   if (!data) return;
 
   let fullText = `${data.title}\n\n`;
   if (data.fileType === 'word' || data.fileType === 'pdf') {
-    data.sections.forEach(s => {
+    (data.sections || []).forEach(s => {
       fullText += `${s.heading}\n${s.content}\n\n`;
     });
   } else {
-    data.slides.forEach((s, i) => {
-      fullText += `سلایدی ${i + 1}: ${s.title}\n` + s.bullets.map(b => `- ${b}`).join('\n') + '\n\n';
+    (data.slides || []).forEach((s, i) => {
+      fullText += `سلایدی ${i + 1}: ${s.title}\n` + (s.bullets || []).map(b => `- ${b}`).join('\n') + '\n\n';
     });
   }
 
@@ -466,39 +509,41 @@ async function copyFileText(fileId, btn) {
   setTimeout(() => { btn.innerHTML = oldText; }, 2000);
 }
 
+// کردنەوەی ڕاستەوخۆ بە ئەپی PowerPoint / Word / PDF لەسەر مۆبایل
 async function openOrDownloadFile(fileId, btn) {
   const data = generatedFiles[fileId];
   if (!data) return;
 
   const oldText = btn.innerHTML;
-  btn.innerHTML = '⏳ ئامادەکردن...';
+  btn.innerHTML = '⏳ کردنەوە...';
   btn.disabled = true;
 
   try {
-    let blob, ext, mime;
+    let blob = prebuiltBlobs[fileId];
+    let ext, mime;
+
     if (data.fileType === 'word') {
-      blob = await buildWordBlob(data);
+      if (!blob) blob = await buildWordBlob(data);
       ext = 'docx';
       mime = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
     } else if (data.fileType === 'ppt') {
-      blob = await buildPptBlob(data);
+      if (!blob) blob = await buildPptBlob(data);
       ext = 'pptx';
       mime = 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
     } else {
-      blob = await buildPdfBlob(data);
+      if (!blob) blob = await buildPdfBlob(data);
       ext = 'pdf';
       mime = 'application/pdf';
     }
 
-    const fileName = `${data.title}.${ext}`;
+    prebuiltBlobs[fileId] = blob;
+    const safeName = (data.title || 'document').replace(/[\\/:*?"<>|]/g, '').slice(0, 45);
+    const fileName = `${safeName}.${ext}`;
     const file = new File([blob], fileName, { type: mime });
 
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       try {
-        await navigator.share({
-          files: [file],
-          title: data.title
-        });
+        await navigator.share({ files: [file] });
         btn.innerHTML = oldText;
         btn.disabled = false;
         return;
@@ -514,7 +559,7 @@ async function openOrDownloadFile(fileId, btn) {
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 5000);
   } catch (e) {
-    alert('کێشەیەک لە دروستکردنی فایلەکەدا هەبوو، تکایە دووبارە هەوڵ بدەرەوە.');
+    alert('کێشەیەک لە کردنەوەی فایلەکەدا هەبوو.');
   }
 
   btn.innerHTML = oldText;
@@ -526,11 +571,15 @@ function renderFileCard(container, data) {
   generatedFiles[fileId] = data;
   const type = data.fileType;
 
+  // ئامادەکردنی پێشوەختەی فایلەکە تا لە ئایفۆندا یەکسەر بکرێتەوە
+  if (type === 'word') buildWordBlob(data).then(b => { prebuiltBlobs[fileId] = b; }).catch(() => {});
+  if (type === 'ppt') buildPptBlob(data).then(b => { prebuiltBlobs[fileId] = b; }).catch(() => {});
+
   let iconText = 'W', subText = 'فایلی Microsoft Word (.docx)', btnText = '📂 کردنەوە لە Word';
   if (type === 'ppt') {
     iconText = 'P';
     subText = 'فایلی PowerPoint (.pptx)';
-    btnText = '📊 کردنەوە لە PPT';
+    btnText = '📊 کردنەوە لە PowerPoint';
   } else if (type === 'pdf') {
     iconText = 'PDF';
     subText = 'فایلی PDF (.pdf)';
@@ -539,9 +588,9 @@ function renderFileCard(container, data) {
 
   let previewHtml = '';
   if (type === 'word' || type === 'pdf') {
-    previewHtml = data.sections.map(s => `<h4>${s.heading}</h4><p>${s.content}</p>`).join('');
+    previewHtml = (data.sections || []).map(s => `<h4>${s.heading}</h4><p>${s.content}</p>`).join('');
   } else {
-    previewHtml = data.slides.map((s, i) => `<h4>سلایدی ${i + 1}: ${s.title}</h4><ul>${s.bullets.map(b => `<li>${b}</li>`).join('')}</ul>`).join('');
+    previewHtml = (data.slides || []).map((s, i) => `<h4>سلایدی ${i + 1}: ${s.title}</h4><ul>${(s.bullets || []).map(b => `<li>${b}</li>`).join('')}</ul>`).join('');
   }
 
   container.innerHTML = `
@@ -671,7 +720,7 @@ f.onsubmit = async e => {
           try {
             const { text: t } = JSON.parse(line.slice(6));
             fullReply += t;
-            if (fullReply.trim().startsWith('```json')) {
+            if (fullReply.includes('```') || fullReply.trim().startsWith('{')) {
               box.textContent = 'خەریکی ئامادەکردنی فایلەکەم...';
             } else {
               box.textContent = fullReply.replace(/\*\*/g, '');
@@ -682,9 +731,8 @@ f.onsubmit = async e => {
       }
     }
 
-    const jsonMatch = fullReply.match(/```json\s*([\s\S]*?)\s*```/);
-    if (jsonMatch) {
-      const fileData = JSON.parse(jsonMatch[1]);
+    if (fullReply.includes('"fileType"')) {
+      const fileData = safeParseJson(fullReply);
       renderFileCard(box, fileData);
       history.push({ role: 'model', text: fileData.title, fileData: fileData });
       saveSessions();
