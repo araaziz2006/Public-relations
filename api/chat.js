@@ -50,16 +50,10 @@ module.exports = async (req, res) => {
   const body = req.body || {};
   const { messages = [], action = 'chat', prompt = '', userProfile = null } = body;
 
-  // پشکنین: ئەگەر داواکارییەکە هی فایل بێت (Word, PDF, PPT) نەچێتە سەر وێنە
   const isDocRequest = /وۆرد|word|pdf|پی دی ئێف|پاوەرپۆینت|ppt|سڵاید|سلاید|ڕاپۆرت|توێژینەوە|سیمینار/i.test(prompt);
 
-  // ١. دروستکردنی وێنە
+  // ١. دروستکردنی وێنەی پڕۆفیشناڵ و خێرا
   if (!isDocRequest && (action === 'image' || (prompt && /وێنە|پۆستەر|لۆگۆ|image|draw|photo/i.test(prompt)))) {
-    const hfToken = process.env.HF_TOKEN;
-    if (!hfToken) {
-      return res.status(500).json({ error: 'تکایە کلیلی HF_TOKEN لە Vercel زیاد بکە بۆ دروستکردنی وێنە.' });
-    }
-
     try {
       const prepRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent`, {
         method: 'POST',
@@ -69,7 +63,7 @@ module.exports = async (req, res) => {
             parts: [{
               text: `Analyze this Kurdish image generation request: "${prompt}".
 Return ONLY a valid JSON object (no markdown, no explanation) with two fields:
-1. "visualPrompt": A highly detailed, photorealistic English prompt describing ONLY the visual scene/background (do NOT include any text or words inside the visualPrompt).
+1. "visualPrompt": A highly detailed, photorealistic English prompt describing ONLY the visual scene/background (do NOT include any text, letters, or words inside the visualPrompt).
 2. "kurdishText": The exact Kurdish text the user asked to write on the image (or empty string "" if none was requested).`
             }]
           }]
@@ -88,59 +82,70 @@ Return ONLY a valid JSON object (no markdown, no explanation) with two fields:
         if (parsed.kurdishText) kurdishText = parsed.kurdishText;
       } catch (e) {}
 
-      const endpoints = [
-        {
-          url: 'https://router.huggingface.co/nscale/v1/images/generations',
-          payload: { model: 'black-forest-labs/FLUX.1-schnell', prompt: visualPrompt, response_format: 'b64_json' }
-        },
-        {
-          url: 'https://router.huggingface.co/hf-inference/models/stabilityai/stable-diffusion-xl-base-1.0',
-          payload: { inputs: visualPrompt }
-        },
-        {
-          url: 'https://router.huggingface.co/together/v1/images/generations',
-          payload: { model: 'black-forest-labs/FLUX.1-schnell', prompt: visualPrompt, width: 1024, height: 1024, response_format: 'b64_json' }
-        }
-      ];
-
       let finalBase64 = null;
-      let lastError = '';
+      const hfToken = process.env.HF_TOKEN;
 
-      for (const ep of endpoints) {
-        try {
-          const imgRes = await fetch(ep.url, {
-            method: 'POST',
-            headers: {
-              'Authorization': `Bearer ${hfToken}`,
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(ep.payload)
-          });
+      // هەوڵی یەکەم: Hugging Face Router (مۆدێلی چالاکی FLUX.1-dev یان SDXL)
+      if (hfToken) {
+        const hfModels = [
+          'https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-dev',
+          'https://router.huggingface.co/hf-inference/models/stabilityai/stable-diffusion-xl-base-1.0',
+          'https://router.huggingface.co/fal-ai/fal-ai/flux/dev'
+        ];
 
-          if (!imgRes.ok) {
-            lastError = await imgRes.text();
-            continue;
-          }
+        for (const modelUrl of hfModels) {
+          try {
+            const payload = modelUrl.includes('fal-ai')
+              ? { prompt: visualPrompt }
+              : { inputs: visualPrompt };
 
-          const contentType = imgRes.headers.get('content-type') || '';
-          if (contentType.includes('image/')) {
-            const arrayBuffer = await imgRes.arrayBuffer();
-            finalBase64 = Buffer.from(arrayBuffer).toString('base64');
-            break;
-          } else {
-            const json = await imgRes.json();
-            if (json.data?.[0]?.b64_json) {
-              finalBase64 = json.data[0].b64_json;
-              break;
+            const imgRes = await fetch(modelUrl, {
+              method: 'POST',
+              headers: {
+                'Authorization': `Bearer ${hfToken}`,
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify(payload)
+            });
+
+            if (imgRes.ok) {
+              const ct = imgRes.headers.get('content-type') || '';
+              if (ct.includes('image/')) {
+                const ab = await imgRes.arrayBuffer();
+                finalBase64 = Buffer.from(ab).toString('base64');
+                break;
+              } else {
+                const json = await imgRes.json().catch(() => ({}));
+                const imgLink = json.images?.[0]?.url || json.data?.[0]?.url;
+                if (imgLink) {
+                  const dl = await fetch(imgLink);
+                  if (dl.ok) {
+                    const ab = await dl.arrayBuffer();
+                    finalBase64 = Buffer.from(ab).toString('base64');
+                    break;
+                  }
+                }
+              }
             }
+          } catch (e) {}
+        }
+      }
+
+      // هەوڵی دووەم (یەدەگ): وەرگرتنی وێنەی ڕاستەوخۆ لە سێرڤەری خێرا و گۆڕینی بۆ Base64 لەناو سێرڤەر
+      if (!finalBase64) {
+        const seed = Math.floor(Math.random() * 999999);
+        const fallbackUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(visualPrompt)}?width=1024&height=1024&seed=${seed}&nologo=true&model=flux`;
+        const fbRes = await fetch(fallbackUrl);
+        if (fbRes.ok) {
+          const ab = await fbRes.arrayBuffer();
+          if (ab.byteLength > 15000) {
+            finalBase64 = Buffer.from(ab).toString('base64');
           }
-        } catch (err) {
-          lastError = err.message;
         }
       }
 
       if (!finalBase64) {
-        return res.status(502).json({ error: 'هەڵە لە دروستکردنی وێنە: ' + lastError.slice(0, 150) });
+        return res.status(502).json({ error: 'سێرڤەری وێنە لەم چرکەیەدا سەرقاڵە، تکایە دوای چەند چرکەیەک دووبارە هەوڵ بدەرەوە.' });
       }
 
       return res.status(200).json({
@@ -159,7 +164,6 @@ Return ONLY a valid JSON object (no markdown, no explanation) with two fields:
 
   const liveSiteInfo = await getLiveSiteContent();
 
-  // زانیارییە پاشەکەوتکراوەکانی بەکارهێنەر (یادگەی هەمیشەیی)
   let userMemoryText = '';
   if (userProfile && (userProfile.name || userProfile.info)) {
     userMemoryText = `
