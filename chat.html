@@ -222,7 +222,6 @@ let history = [];
 const generatedFiles = {};
 const prebuiltBlobs = {};
 
-// دەرکردن و پاشەکەوتکردنی هەمیشەیی ناو و زانیاری خوێندکار کاتێک خۆی دەناسێنێت
 function extractAndSaveUserProfile(text) {
   const nameMatch = text.match(/(?:من\s+)?ناوم\s+([^\n،,.؟!]+?)(?:\s+ـە|\s+ە|\s+و\s+|\s+خوێندکار|$)/);
   if (nameMatch && nameMatch[1]) {
@@ -230,7 +229,6 @@ function extractAndSaveUserProfile(text) {
     if (extractedName.length >= 2 && extractedName.length <= 40) {
       userProfile = userProfile || {};
       userProfile.name = extractedName;
-      // ئەگەر باسی قۆناغ یان بەشیشی کردبوو لە هەمان ڕستەدا، ئەویش هەڵبگرە
       const stageMatch = text.match(/(قۆناغی\s+[^\n،,.؟!]+)/);
       if (stageMatch) {
         userProfile.info = stageMatch[1].trim();
@@ -430,9 +428,16 @@ async function applyKurdishTextToImage(base64Url, kurdishText) {
   });
 }
 
+// فایلی Word بە قیاسی ستانداردی وەرەقەی A4 (210mm x 297mm)
 async function buildWordBlob(data) {
   const { Document, Packer, Paragraph, TextRun, AlignmentType, BorderStyle } = docx;
   const cov = data.cover || {};
+
+  // قیاسی ستانداردی وەرەقەی A4 بە twips
+  const a4PageProps = {
+    size: { width: 11906, height: 16838 },
+    margin: { top: 1440, right: 1440, bottom: 1440, left: 1440 }
+  };
 
   const coverChildren = [
     new Paragraph({
@@ -448,7 +453,7 @@ async function buildWordBlob(data) {
       spacing: { after: 1400 }
     }),
     new Paragraph({
-      children: [new TextRun({ text: data.title, bold: true, size: 44, color: "181410" })],
+      children: [new TextRun({ text: data.title, bold: true, size: 42, color: "181410" })],
       alignment: AlignmentType.CENTER,
       bidirectional: true,
       border: {
@@ -497,22 +502,29 @@ async function buildWordBlob(data) {
         children: [new TextRun({ text: sec.heading, bold: true, size: 30, color: "A82823" })],
         alignment: AlignmentType.RIGHT,
         bidirectional: true,
+        keepNext: true,
         border: { bottom: { color: "B8892B", space: 4, style: BorderStyle.SINGLE, size: 6 } },
         spacing: { before: 280, after: 140 }
-      }),
-      new Paragraph({
-        children: [new TextRun({ text: sec.content, size: 26, color: "181410" })],
-        alignment: AlignmentType.RIGHT,
-        bidirectional: true,
-        spacing: { after: 220, line: 380 }
       })
     );
+    const lines = String(sec.content || '').split('\n').filter(l => l.trim());
+    lines.forEach(line => {
+      const isEnglishLine = /^[A-Za-z0-9]/.test(line.trim());
+      bodyChildren.push(
+        new Paragraph({
+          children: [new TextRun({ text: line.trim(), size: 26, color: "181410" })],
+          alignment: isEnglishLine ? AlignmentType.LEFT : AlignmentType.RIGHT,
+          bidirectional: !isEnglishLine,
+          spacing: { after: 160, line: 360 }
+        })
+      );
+    });
   });
 
   const doc = new Document({
     sections: [
-      { children: coverChildren },
-      { children: bodyChildren }
+      { properties: { page: a4PageProps }, children: coverChildren },
+      { properties: { page: a4PageProps }, children: bodyChildren }
     ]
   });
   return await Packer.toBlob(doc);
@@ -558,26 +570,28 @@ async function buildPptBlob(data) {
   return await pptx.write({ outputType: 'blob' });
 }
 
+// فایلی PDF بە قیاسی ستانداردی وەرەقەی A4 و بێ بڕانی هیچ دێڕێک لە نێوان پەڕەکاندا
 async function buildPdfBlob(data) {
   const cov = data.cover || {};
   const container = document.createElement('div');
   container.dir = 'rtl';
-  container.style.cssText = 'font-family: "Noto Kufi Arabic", sans-serif; color: #181410; background: #fff;';
+  container.style.cssText = 'width: 174mm; font-family: "Noto Kufi Arabic", sans-serif; color: #181410; background: #fff;';
 
+  // پەڕەی یەکەم: بەرگی A4
   let html = `
-    <div style="height: 255mm; padding: 24mm 18mm; display: flex; flex-direction: column; justify-content: space-between; text-align: center; border: 3px double #B8892B; page-break-after: always; background: linear-gradient(180deg, #F6F1E6 0%, #FFFFFF 35%, #FFFFFF 75%, #F6F1E6 100%);">
+    <div style="height: 256mm; padding: 18mm 14mm; display: flex; flex-direction: column; justify-content: space-between; text-align: center; border: 3px double #B8892B; page-break-after: always; break-after: page; background: linear-gradient(180deg, #F6F1E6 0%, #FFFFFF 35%, #FFFFFF 75%, #F6F1E6 100%); box-sizing: border-box;">
       <div>
         <div style="font-size: 20px; font-weight: 900; color: #A82823; margin-bottom: 6px;">${cov.university || 'زانکۆی سلێمانی'}</div>
         <div style="font-size: 16px; font-weight: 700; color: #181410;">${cov.department || 'بەشی پەیوەندییە گشتییەکان'}</div>
         <div style="width: 120px; height: 3px; background: #B8892B; margin: 16px auto;"></div>
       </div>
 
-      <div style="padding: 28px 20px; border-top: 2px solid #A82823; border-bottom: 2px solid #A82823; background: rgba(246, 241, 230, 0.5);">
+      <div style="padding: 26px 18px; border-top: 2px solid #A82823; border-bottom: 2px solid #A82823; background: rgba(246, 241, 230, 0.5);">
         <div style="font-size: 13px; color: #5C5346; margin-bottom: 10px; font-weight: 700;">ڕاپۆرتی ئەکادیمی</div>
-        <h1 style="font-size: 26px; font-weight: 900; color: #181410; line-height: 1.6;">${data.title}</h1>
+        <h1 style="font-size: 24px; font-weight: 900; color: #181410; line-height: 1.6;">${data.title}</h1>
       </div>
 
-      <div style="background: #fff; border: 1.5px solid #B8892B; border-radius: 10px; padding: 18px 24px; text-align: right; line-height: 2.2; font-size: 15px;">
+      <div style="background: #fff; border: 1.5px solid #B8892B; border-radius: 10px; padding: 16px 22px; text-align: right; line-height: 2.2; font-size: 14.5px;">
         ${cov.subject ? `<div><strong style="color:#A82823;">ناوی وانە:</strong> ${cov.subject}</div>` : ''}
         ${cov.student ? `<div><strong style="color:#A82823;">ئامادەکردنی خوێندکار:</strong> ${cov.student}</div>` : ''}
         ${cov.supervisor ? `<div><strong style="color:#A82823;">مامۆستای وانە:</strong> ${cov.supervisor}</div>` : ''}
@@ -585,27 +599,36 @@ async function buildPdfBlob(data) {
       </div>
     </div>
 
-    <div style="padding: 12mm 14mm; line-height: 2.0;">
+    <div style="padding: 4mm 2mm; line-height: 2.0;">
   `;
 
   (data.sections || []).forEach(sec => {
     html += `
-      <div style="margin-bottom: 18px;">
-        <h2 style="color: #A82823; font-size: 17px; border-bottom: 1.5px solid #B8892B; padding-bottom: 5px; margin-bottom: 10px;">${sec.heading}</h2>
-        <p style="font-size: 14.5px; text-align: justify; color: #181410; white-space: pre-line;">${sec.content}</p>
-      </div>
+      <h2 style="color: #A82823; font-size: 17px; border-bottom: 1.5px solid #B8892B; padding-bottom: 5px; margin-top: 18px; margin-bottom: 10px; page-break-after: avoid; break-after: avoid;">${sec.heading}</h2>
     `;
+    // دابەشکردنی بڕگەکان تا هیچ دێڕێک لە نێوان دوو پەڕەی A4 نەبڕێت
+    const paragraphs = String(sec.content || '').split('\n').filter(p => p.trim());
+    paragraphs.forEach(p => {
+      const cleanP = p.trim();
+      const isEnglish = /^[A-Za-z0-9]/.test(cleanP);
+      if (isEnglish) {
+        html += `<p dir="ltr" style="font-family: 'Inter', sans-serif; font-size: 13.5px; text-align: left; color: #181410; margin-bottom: 10px; page-break-inside: avoid; break-inside: avoid;">${cleanP}</p>`;
+      } else {
+        html += `<p style="font-size: 14px; text-align: justify; color: #181410; margin-bottom: 12px; page-break-inside: avoid; break-inside: avoid;">${cleanP}</p>`;
+      }
+    });
   });
 
   html += `</div>`;
   container.innerHTML = html;
 
   const opt = {
-    margin: 10,
+    margin: [18, 18, 18, 18],
     filename: `${data.title}.pdf`,
     image: { type: 'jpeg', quality: 0.98 },
     html2canvas: { scale: 2, useCORS: true },
-    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+    pagebreak: { mode: ['css', 'legacy'] }
   };
 
   return await html2pdf().set(opt).from(container).outputPdf('blob');
@@ -700,14 +723,14 @@ function renderFileCard(container, data) {
   if (type === 'word') buildWordBlob(data).then(b => { prebuiltBlobs[fileId] = b; }).catch(() => {});
   if (type === 'ppt') buildPptBlob(data).then(b => { prebuiltBlobs[fileId] = b; }).catch(() => {});
 
-  let iconText = 'W', subText = 'فایلی Word بە بەرگی فەرمی (.docx)', btnText = '📂 کردنەوە لە Word';
+  let iconText = 'W', subText = 'فایلی Word قیاسی A4 (.docx)', btnText = '📂 کردنەوە لە Word';
   if (type === 'ppt') {
     iconText = 'P';
-    subText = 'فایلی PowerPoint بە بەرگ و دیزاین (.pptx)';
+    subText = 'فایلی PowerPoint (.pptx)';
     btnText = '📊 کردنەوە لە PowerPoint';
   } else if (type === 'pdf') {
     iconText = 'PDF';
-    subText = 'فایلی PDF بە بەرگی فەرمی (.pdf)';
+    subText = 'فایلی PDF قیاسی A4 (.pdf)';
     btnText = '📕 کردنەوەی PDF';
   }
 
@@ -791,7 +814,6 @@ f.onsubmit = async e => {
   const text = q.value.trim();
   if (!text) return;
 
-  // پشکنین و هەڵگرتنی هەمیشەیی ناوی خوێندکار ئەگەر خۆی ناساند
   extractAndSaveUserProfile(text);
 
   q.value = '';
@@ -879,7 +901,6 @@ f.onsubmit = async e => {
   b.disabled = false;
 };
 
-// دانانی پەیامی پێشوازی بەپێی یادگەی بەکارهێنەر
 log.innerHTML = `<div class="m model">${getWelcomeMessage()}</div>`;
 renderSidebar();
 </script>
