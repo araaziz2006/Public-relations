@@ -380,7 +380,6 @@ function editUserProfile() {
   }
 }
 
-// ناسینەوەی هەموو شێوازەکانی خۆناساندن (ناوم ئارایە، من ئارام، من ئارا عەزیزم...)
 function extractAndSaveUserProfile(text) {
   let extractedName = '';
   const m1 = text.match(/(?:من\s+)?ناوم\s+([^\n،,.؟!]+?)(?:\s+ـە|\s+ە|\s+و\s+|\s+خوێندکار|$)/);
@@ -864,6 +863,7 @@ async function applyKurdishTextToImage(base64Url, kurdishText) {
   });
 }
 
+// فایلی Word بە قیاسی ستانداردی وەرەقەی A4
 async function buildWordBlob(data) {
   const { Document, Packer, Paragraph, TextRun, AlignmentType, BorderStyle } = docx;
   const cov = cleanCoverData(data.cover);
@@ -964,6 +964,7 @@ async function buildWordBlob(data) {
   return await Packer.toBlob(doc);
 }
 
+// فایلی PowerPoint
 async function buildPptBlob(data) {
   let pptx = new PptxGenJS();
   pptx.rtlMode = true;
@@ -1004,6 +1005,7 @@ async function buildPptBlob(data) {
   return await pptx.write({ outputType: 'blob' });
 }
 
+// فایلی PDF بە پەڕەبەندیی تەواو و بێ تێکەڵبوونی هیچ پیت و دێڕێک
 async function buildPdfBlob(data) {
   await document.fonts.ready;
   const cov = cleanCoverData(data.cover);
@@ -1011,34 +1013,35 @@ async function buildPdfBlob(data) {
   const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
 
   const wrapper = document.createElement('div');
-  wrapper.style.cssText = 'position:fixed; inset:0; z-index:-10; opacity:0; pointer-events:none; overflow:hidden;';
+  wrapper.style.cssText = 'position:fixed; top:0; left:0; width:794px; z-index:-999; pointer-events:none; background:#fff;';
   document.body.appendChild(wrapper);
 
   function createA4Sheet() {
     const sheet = document.createElement('div');
     sheet.dir = 'rtl';
-    sheet.style.cssText = 'width:794px; height:1123px; background:#fff; color:#181410; font-family:"Noto Kufi Arabic",sans-serif; padding:52px 54px; box-sizing:border-box; display:flex; flex-direction:column; justify-content:space-between;';
+    sheet.style.cssText = 'width:794px; height:1123px; background:#fff; color:#181410; font-family:"Noto Kufi Arabic",Tahoma,Arial,sans-serif; padding:48px 52px; box-sizing:border-box; display:flex; flex-direction:column; justify-content:space-between; letter-spacing:normal; word-spacing:normal;';
     wrapper.innerHTML = '';
     wrapper.appendChild(sheet);
     return sheet;
   }
 
+  // لاپەڕەی ١: بەرگی فەرمی A4
   const coverSheet = createA4Sheet();
   coverSheet.style.background = 'linear-gradient(180deg, #F6F1E6 0%, #FFFFFF 35%, #FFFFFF 75%, #F6F1E6 100%)';
   coverSheet.innerHTML = `
     <div style="flex:1; border:4px double #B8892B; padding:45px 35px; display:flex; flex-direction:column; justify-content:space-between; text-align:center;">
       <div>
-        <div style="font-size:26px; font-weight:900; color:#A82823; margin-bottom:8px;">${cov.university}</div>
-        <div style="font-size:21px; font-weight:700; color:#181410;">${cov.department}</div>
+        <div style="font-size:25px; font-weight:900; color:#A82823; margin-bottom:8px;">${cov.university}</div>
+        <div style="font-size:20px; font-weight:700; color:#181410;">${cov.department}</div>
         <div style="width:140px; height:4px; background:#B8892B; margin:20px auto;"></div>
       </div>
 
       <div style="padding:36px 24px; border-top:2.5px solid #A82823; border-bottom:2.5px solid #A82823; background:rgba(246,241,230,0.55);">
         <div style="font-size:15px; color:#5C5346; margin-bottom:12px; font-weight:700;">ڕاپۆرتی ئەکادیمی</div>
-        <h1 style="font-size:30px; font-weight:900; color:#181410; line-height:1.65;">${data.title}</h1>
+        <h1 style="font-size:28px; font-weight:900; color:#181410; line-height:1.65;">${data.title}</h1>
       </div>
 
-      <div style="background:#fff; border:2px solid #B8892B; border-radius:12px; padding:22px 28px; text-align:right; line-height:2.3; font-size:18px;">
+      <div style="background:#fff; border:2px solid #B8892B; border-radius:12px; padding:22px 28px; text-align:right; line-height:2.3; font-size:17.5px;">
         ${cov.subject ? `<div><strong style="color:#A82823;">ناوی وانە:</strong> ${cov.subject}</div>` : ''}
         ${cov.student ? `<div><strong style="color:#A82823;">ئامادەکردنی خوێندکار:</strong> ${cov.student}</div>` : ''}
         ${cov.supervisor ? `<div><strong style="color:#A82823;">سەرپەرشتیار:</strong> ${cov.supervisor}</div>` : ''}
@@ -1047,62 +1050,70 @@ async function buildPdfBlob(data) {
     </div>
   `;
 
-  const coverCanvas = await html2canvas(coverSheet, { scale: 2, useCORS: true });
+  const coverCanvas = await html2canvas(coverSheet, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
   pdf.addImage(coverCanvas.toDataURL('image/jpeg', 0.96), 'JPEG', 0, 0, 210, 297);
 
   const items = [];
   (data.sections || []).forEach(sec => {
-    items.push({ type: 'heading', text: sec.heading, lines: 2.2 });
+    items.push({ type: 'heading', text: sec.heading });
     const paras = String(sec.content || '').split('\n').filter(p => p.trim());
     paras.forEach(p => {
       const cleanP = p.trim();
       const isEn = /^[A-Za-z0-9]/.test(cleanP);
-      const estLines = Math.max(1.5, Math.ceil(cleanP.length / 62) + 0.6);
-      items.push({ type: 'para', text: cleanP, isEn, lines: estLines });
+      items.push({ type: 'para', text: cleanP, isEn });
     });
   });
 
-  const MAX_LINES_PER_PAGE = 26;
-  const pages = [[]];
-  let currentLines = 0;
+  let pageNum = 2;
+  let currentSheet = createA4Sheet();
+  let contentDiv = document.createElement('div');
+  contentDiv.style.cssText = 'flex:1; overflow:hidden;';
+  let footer = document.createElement('div');
+  footer.style.cssText = 'text-align:center; font-size:13px; color:#5C5346; padding-top:8px; border-top:1px solid #ddd; flex-shrink:0;';
+  footer.textContent = `- ${pageNum} -`;
+  currentSheet.append(contentDiv, footer);
 
-  items.forEach(item => {
-    if (currentLines + item.lines > MAX_LINES_PER_PAGE && pages[pages.length - 1].length > 0) {
-      pages.push([]);
-      currentLines = 0;
+  const SAFE_HEIGHT = 930;
+
+  for (let i = 0; i < items.length; i++) {
+    const item = items[i];
+    const el = document.createElement(item.type === 'heading' ? 'h2' : 'p');
+
+    if (item.type === 'heading') {
+      el.style.cssText = 'color:#A82823; font-size:20px; font-weight:800; border-bottom:2px solid #B8892B; padding-bottom:5px; margin-top:14px; margin-bottom:10px;';
+      el.textContent = item.text;
+    } else if (item.isEn) {
+      el.dir = 'ltr';
+      el.style.cssText = 'font-family:Arial,Helvetica,sans-serif; unicode-bidi:isolate; font-size:15px; line-height:1.65; text-align:left; color:#181410; margin-bottom:10px;';
+      el.textContent = item.text;
+    } else {
+      el.style.cssText = 'font-size:16.5px; line-height:1.9; text-align:justify; color:#181410; margin-bottom:12px;';
+      el.textContent = item.text;
     }
-    pages[pages.length - 1].push(item);
-    currentLines += item.lines;
-  });
 
-  for (let pIdx = 0; pIdx < pages.length; pIdx++) {
-    const sheet = createA4Sheet();
-    const contentDiv = document.createElement('div');
-    contentDiv.style.cssText = 'flex:1;';
+    contentDiv.appendChild(el);
 
-    pages[pIdx].forEach(item => {
-      const el = document.createElement(item.type === 'heading' ? 'h2' : 'p');
-      if (item.type === 'heading') {
-        el.style.cssText = 'color:#A82823; font-size:20px; font-weight:800; border-bottom:2px solid #B8892B; padding-bottom:5px; margin-top:14px; margin-bottom:10px;';
-        el.textContent = item.text;
-      } else if (item.isEn) {
-        el.dir = 'ltr';
-        el.style.cssText = 'font-family:"Inter",sans-serif; unicode-bidi:isolate; font-size:15.5px; line-height:1.65; text-align:left; color:#181410; margin-bottom:10px;';
-        el.textContent = item.text;
-      } else {
-        el.style.cssText = 'font-size:17px; line-height:1.9; text-align:justify; color:#181410; margin-bottom:12px;';
-        el.textContent = item.text;
-      }
+    if (contentDiv.scrollHeight > SAFE_HEIGHT && contentDiv.children.length > 1) {
+      contentDiv.removeChild(el);
+
+      const canvas = await html2canvas(currentSheet, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
+      pdf.addPage();
+      pdf.addImage(canvas.toDataURL('image/jpeg', 0.96), 'JPEG', 0, 0, 210, 297);
+
+      pageNum++;
+      currentSheet = createA4Sheet();
+      contentDiv = document.createElement('div');
+      contentDiv.style.cssText = 'flex:1; overflow:hidden;';
+      footer = document.createElement('div');
+      footer.style.cssText = 'text-align:center; font-size:13px; color:#5C5346; padding-top:8px; border-top:1px solid #ddd; flex-shrink:0;';
+      footer.textContent = `- ${pageNum} -`;
+      currentSheet.append(contentDiv, footer);
       contentDiv.appendChild(el);
-    });
+    }
+  }
 
-    const footer = document.createElement('div');
-    footer.style.cssText = 'text-align:center; font-size:13px; color:#5C5346; padding-top:8px; border-top:1px solid #ddd;';
-    footer.textContent = `- ${pIdx + 2} -`;
-
-    sheet.append(contentDiv, footer);
-
-    const canvas = await html2canvas(sheet, { scale: 2, useCORS: true });
+  if (contentDiv.children.length > 0) {
+    const canvas = await html2canvas(currentSheet, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
     pdf.addPage();
     pdf.addImage(canvas.toDataURL('image/jpeg', 0.96), 'JPEG', 0, 0, 210, 297);
   }
