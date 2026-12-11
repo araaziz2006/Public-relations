@@ -7,9 +7,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Noto+Kufi+Arabic:wght@400;500;600;700;900&display=swap" rel="stylesheet">
 
+<!-- کتێبخانەکانی دروستکردن و خوێندنەوەی فایلەکان -->
 <script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
 <style>
 :root{
@@ -84,6 +87,12 @@ header{
   border:1px solid var(--line); border-right:3px solid var(--green);
   border-bottom-left-radius:3px;
 }
+.user-thumb{
+  max-width:180px; border-radius:8px; margin-bottom:6px; display:block; border:1px solid rgba(255,255,255,0.4);
+}
+.user-file-badge{
+  background:rgba(0,0,0,0.2); padding:4px 10px; border-radius:6px; font-size:12px; margin-bottom:6px; display:inline-block;
+}
 
 .doc-card{
   background:var(--paper); border:1.5px solid var(--gold); border-radius:10px;
@@ -131,11 +140,23 @@ header{
 .preview-box ul{padding-right:18px; margin-bottom:8px;}
 
 .img-wrap{display:flex; flex-direction:column; gap:8px; margin-top:4px;}
-.m img{max-width:100%; width:290px; border-radius:10px; display:block; border:1.5px solid var(--gold);}
+.m img.ai-out{max-width:100%; width:290px; border-radius:10px; display:block; border:1.5px solid var(--gold);}
 .btn-save-img{
   background:var(--green); color:#fff; border:none; border-radius:8px;
   padding:9px 14px; font-family:inherit; font-size:12.5px; font-weight:700;
   cursor:pointer; text-align:center; width:100%; max-width:290px;
+}
+
+/* پێشاندانی فایل یان وێنەی هەڵبژێردراو پێش ناردن */
+#attachmentBar{
+  display:none; align-items:center; justify-content:space-between;
+  background:#fff; border-bottom:1px solid var(--line); padding:6px 12px;
+  font-size:12px; font-weight:700; color:var(--green);
+}
+#attachmentBar.show{display:flex;}
+.remove-att{
+  background:var(--red); color:#fff; border:none; border-radius:4px;
+  padding:2px 8px; font-size:11px; cursor:pointer; font-weight:700;
 }
 
 .bottom-dock{
@@ -154,7 +175,13 @@ header{
 body.kb-open .tools,
 body.kb-open .footer-note{display:none;}
 
-form{display:flex; gap:8px; padding:8px 12px; align-items:flex-end;}
+form{display:flex; gap:6px; padding:8px 10px; align-items:flex-end;}
+.attach-btn{
+  background:#fff; color:var(--black); border:1.5px solid var(--line);
+  border-radius:12px; width:42px; height:42px; font-size:18px;
+  display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0;
+}
+.attach-btn:active{background:var(--gold); color:#fff;}
 textarea{
   flex:1; min-width:0; background:#fff; color:var(--ink);
   border:1.5px solid var(--line); border-radius:12px;
@@ -164,7 +191,7 @@ textarea{
 textarea:focus{border-color:var(--black);}
 button.send{
   background:var(--black); color:#fff; border:none; border-radius:12px;
-  padding:10px 16px; font-family:inherit; font-size:14px; font-weight:700;
+  padding:10px 14px; font-family:inherit; font-size:13.5px; font-weight:700;
   cursor:pointer; height:42px; flex-shrink:0;
 }
 button.send:disabled{opacity:.5;}
@@ -199,26 +226,44 @@ button.send:disabled{opacity:.5;}
 <div id="log" aria-live="polite" onclick="closeKeyboard()"></div>
 
 <div class="bottom-dock">
+  <div id="attachmentBar">
+    <span id="attachmentName">📎 فایل ئامادەیە</span>
+    <button type="button" class="remove-att" onclick="clearAttachment()">لابردن ✕</button>
+  </div>
+
   <div class="tools">
+    <button type="button" class="chip" onclick="triggerFileUpload()">📷 وێنەی مەلزەمە / PDF</button>
+    <button type="button" class="chip" onclick="useTemplate('١٠ پرسیاری تاقیکردنەوەی هەڵبژاردنم بۆ دروست بکە لەگەڵ وەڵامە ڕاستەکان لەسەر: ')">📝 پرسیاری تاقیکردنەوە</button>
     <button type="button" class="chip" onclick="useTemplate('ڕاپۆرتێکی ئەکادیمیم بۆ بکە بە فایلی وۆرد بە بەرگ و دیزاینی جوانەوە لەسەر: ')">📄 ڕاپۆرتی Word</button>
     <button type="button" class="chip" onclick="useTemplate('ڕاپۆرتێکی ئەکادیمیم بۆ بکە بە فایلی PDF بە بەرگ و دیزاینی جوانەوە لەسەر: ')">📕 فایلی PDF</button>
     <button type="button" class="chip" onclick="useTemplate('سیمینارێکی ٦ سلایدیم بۆ بکە بە فایلی پاوەرپۆینت بە بەرگ و دیزاینی جوانەوە لەسەر: ')">📊 سیمیناری PPT</button>
+    <button type="button" class="chip" onclick="useTemplate('بەیاننامەیەکی ڕۆژنامەوانی (Press Release) پڕۆفیشناڵم بۆ بنووسە لەسەر: ')">📰 بەیاننامەی ڕۆژنامەوانی</button>
+    <button type="button" class="chip" onclick="useTemplate('پلانێکی تەواوی کەمپینی پەیوەندییە گشتییەکانم بۆ دابنێ لەسەر: ')">📣 پلانی کەمپین</button>
+    <button type="button" class="chip" onclick="useTemplate('ئەم دەقەم بە شێوەی زانستی و ئەکادیمی بۆ وەربگێڕە بۆ کوردی: ')">🌐 وەرگێڕانی ئەکادیمی</button>
+    <button type="button" class="chip" onclick="useTemplate('یارمەتیم بدە بۆ دیاریکردنی ناونیشان و پرسیارەکانی توێژینەوەی دەرچوون لەسەر: ')">🎓 توێژینەوەی دەرچوون</button>
     <button type="button" class="chip" onclick="useTemplate('وێنەیەکم بۆ دروست بکە لەسەر: ')">🎨 دروستکردنی وێنە</button>
-    <button type="button" class="chip" onclick="useTemplate('مامۆستاکانی بەشی پەیوەندییە گشتییەکان کێن؟')">👨‍🏫 مامۆستاکان</button>
   </div>
 
+  <input type="file" id="fileInput" accept="image/*,.pdf,.docx,.txt" style="display:none" onchange="handleFileSelect(event)">
+
   <form id="f">
-    <textarea id="q" rows="1" placeholder="پرسیارەکەت لە زانا بنووسە..." maxlength="2000" enterkeyhint="send" required></textarea>
+    <button type="button" class="attach-btn" onclick="triggerFileUpload()" title="ناردنی وێنەی مەلزەمە یان فایل">📎</button>
+    <textarea id="q" rows="1" placeholder="پرسیار بنووسە یان وێنەی مەلزەمە بنێرە..." maxlength="4000" enterkeyhint="send"></textarea>
     <button id="b" type="submit" class="send">ناردن</button>
   </form>
   <div class="footer-note">پەرەپێدراوە لەلایەن <strong>ئارا عەزیز</strong> — خوێندکاری قۆناغی دووەم</div>
 </div>
 
 <script>
+if (window.pdfjsLib) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+}
+
 let sessions = JSON.parse(localStorage.getItem('pr_chats') || '[]');
 let userProfile = JSON.parse(localStorage.getItem('pr_user_profile') || 'null');
 let currentId = Date.now();
 let history = [];
+let currentAttachment = null;
 const generatedFiles = {};
 const prebuiltBlobs = {};
 
@@ -249,6 +294,93 @@ function getWelcomeMessage() {
     return `سڵاو ${userProfile.name}! من زانام، تایبەتم بە بەشی پەیوەندییە گشتییەکان، چۆن دەتوانم یارمەتیت بدەم؟`;
   }
   return 'سڵاو من زانام تایبەتم بە بەشی پەیوەندییە گشتییەکان چۆن دەتوانم یارمەتیت بدەم؟';
+}
+
+function triggerFileUpload() {
+  fileInput.click();
+}
+
+function clearAttachment() {
+  currentAttachment = null;
+  fileInput.value = '';
+  attachmentBar.classList.remove('show');
+}
+
+// خوێندنەوەی وێنەی مەلزەمە یان فایلی PDF و Word
+async function handleFileSelect(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  attachmentName.textContent = `⏳ خەریکی خوێندنەوەی ${file.name}...`;
+  attachmentBar.classList.add('show');
+
+  try {
+    if (file.type.startsWith('image/')) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = reader.result;
+        const base64 = dataUrl.split(',')[1];
+        currentAttachment = {
+          type: 'image',
+          name: file.name,
+          mimeType: file.type,
+          base64: base64,
+          previewUrl: dataUrl
+        };
+        attachmentName.textContent = `📷 وێنە ئامادەیە: ${file.name}`;
+        if (!q.value.trim()) {
+          q.value = 'ئەم پەڕەیەم بۆ شی بکەرەوە و خاڵە گرنگەکانی پوختە بکە';
+        }
+        q.focus();
+      };
+      reader.readAsDataURL(file);
+    } else if (file.name.endsWith('.pdf')) {
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      let extractedText = '';
+      const maxPages = Math.min(pdf.numPages, 15);
+      for (let i = 1; i <= maxPages; i++) {
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        extractedText += content.items.map(item => item.str).join(' ') + '\n';
+      }
+      currentAttachment = {
+        type: 'text',
+        name: file.name,
+        content: extractedText.trim()
+      };
+      attachmentName.textContent = `📕 فایلی PDF ئامادەیە: ${file.name}`;
+      if (!q.value.trim()) {
+        q.value = 'ئەم مەلزەمەیەم بۆ پوختە بکە و خاڵە گرنگەکانی دەربهێنە';
+      }
+      q.focus();
+    } else if (file.name.endsWith('.docx')) {
+      const arrayBuffer = await file.arrayBuffer();
+      const result = await mammoth.extractRawText({ arrayBuffer });
+      currentAttachment = {
+        type: 'text',
+        name: file.name,
+        content: result.value.trim()
+      };
+      attachmentName.textContent = `📄 فایلی Word ئامادەیە: ${file.name}`;
+      if (!q.value.trim()) {
+        q.value = 'ئەم فایلەم بۆ پوختە بکە';
+      }
+      q.focus();
+    } else {
+      const textContent = await file.text();
+      currentAttachment = {
+        type: 'text',
+        name: file.name,
+        content: textContent.trim()
+      };
+      attachmentName.textContent = `📎 فایل ئامادەیە: ${file.name}`;
+      q.focus();
+    }
+  } catch (err) {
+    alert('نەتوانرا فایلەکە بخوێنرێتەوە: ' + err.message);
+    clearAttachment();
+  }
 }
 
 function adjustViewport() {
@@ -316,6 +448,7 @@ function renderSidebar() {
 function newChat() {
   currentId = Date.now();
   history = [];
+  clearAttachment();
   log.innerHTML = `<div class="m model">${getWelcomeMessage()}</div>`;
   renderSidebar();
   sidebar.classList.remove('open');
@@ -349,10 +482,18 @@ function delChat(id) {
   else renderSidebar();
 }
 
-function add(role, text) {
+function add(role, text, att = null) {
   const d = document.createElement('div');
   d.className = 'm ' + role;
-  d.textContent = text;
+  if (att && att.type === 'image' && att.previewUrl) {
+    d.innerHTML = `<img src="${att.previewUrl}" class="user-thumb" alt="مەلزەمە"><div></div>`;
+    d.querySelector('div').textContent = text;
+  } else if (att && att.type === 'text') {
+    d.innerHTML = `<div class="user-file-badge">📎 ${att.name}</div><div></div>`;
+    d.querySelector('div:last-child').textContent = text;
+  } else {
+    d.textContent = text;
+  }
   log.append(d);
   log.scrollTop = log.scrollHeight;
   return d;
@@ -428,12 +569,10 @@ async function applyKurdishTextToImage(base64Url, kurdishText) {
   });
 }
 
-// فایلی Word بە قیاسی ستانداردی وەرەقەی A4 (210mm x 297mm)
 async function buildWordBlob(data) {
   const { Document, Packer, Paragraph, TextRun, AlignmentType, BorderStyle } = docx;
   const cov = data.cover || {};
 
-  // قیاسی ستانداردی وەرەقەی A4 بە twips
   const a4PageProps = {
     size: { width: 11906, height: 16838 },
     margin: { top: 1440, right: 1440, bottom: 1440, left: 1440 }
@@ -570,14 +709,12 @@ async function buildPptBlob(data) {
   return await pptx.write({ outputType: 'blob' });
 }
 
-// فایلی PDF بە قیاسی ستانداردی وەرەقەی A4 و بێ بڕانی هیچ دێڕێک لە نێوان پەڕەکاندا
 async function buildPdfBlob(data) {
   const cov = data.cover || {};
   const container = document.createElement('div');
   container.dir = 'rtl';
   container.style.cssText = 'width: 174mm; font-family: "Noto Kufi Arabic", sans-serif; color: #181410; background: #fff;';
 
-  // پەڕەی یەکەم: بەرگی A4
   let html = `
     <div style="height: 256mm; padding: 18mm 14mm; display: flex; flex-direction: column; justify-content: space-between; text-align: center; border: 3px double #B8892B; page-break-after: always; break-after: page; background: linear-gradient(180deg, #F6F1E6 0%, #FFFFFF 35%, #FFFFFF 75%, #F6F1E6 100%); box-sizing: border-box;">
       <div>
@@ -606,7 +743,6 @@ async function buildPdfBlob(data) {
     html += `
       <h2 style="color: #A82823; font-size: 17px; border-bottom: 1.5px solid #B8892B; padding-bottom: 5px; margin-top: 18px; margin-bottom: 10px; page-break-after: avoid; break-after: avoid;">${sec.heading}</h2>
     `;
-    // دابەشکردنی بڕگەکان تا هیچ دێڕێک لە نێوان دوو پەڕەی A4 نەبڕێت
     const paragraphs = String(sec.content || '').split('\n').filter(p => p.trim());
     paragraphs.forEach(p => {
       const cleanP = p.trim();
@@ -803,7 +939,7 @@ function renderImageCard(container, imageUrl) {
   const imgId = 'img_' + Math.random().toString(36).slice(2, 9);
   container.innerHTML = `
     <div class="img-wrap">
-      <img id="${imgId}" src="${imageUrl}" alt="Image">
+      <img id="${imgId}" class="ai-out" src="${imageUrl}" alt="Image">
       <button type="button" class="btn-save-img" onclick="saveImageToPhone('${imgId}', this)">📥 خەزنکردنی وێنە لە مۆبایلدا</button>
     </div>
   `;
@@ -812,29 +948,33 @@ function renderImageCard(container, imageUrl) {
 f.onsubmit = async e => {
   e.preventDefault();
   const text = q.value.trim();
-  if (!text) return;
+  if (!text && !currentAttachment) return;
 
-  extractAndSaveUserProfile(text);
+  const finalPrompt = text || 'ئەم فایلەم بۆ شی بکەرەوە';
+  const attToSend = currentAttachment;
+
+  extractAndSaveUserProfile(finalPrompt);
 
   q.value = '';
   q.style.height = 'auto';
+  clearAttachment();
   closeKeyboard();
   b.disabled = true;
 
-  add('user', text);
-  history.push({ role: 'user', text });
+  add('user', finalPrompt, attToSend);
+  history.push({ role: 'user', text: finalPrompt });
   saveSessions();
 
   const box = add('model', '...');
-  const isDocReq = /وۆرد|word|pdf|پی دی ئێف|پاوەرپۆینت|ppt|سڵاید|سلاید|ڕاپۆرت|توێژینەوە|سیمینار/i.test(text);
+  const isDocReq = /وۆرد|word|pdf|پی دی ئێف|پاوەرپۆینت|ppt|سڵاید|سلاید|ڕاپۆرت|توێژینەوە|سیمینار/i.test(finalPrompt);
 
   try {
-    if (!isDocReq && /وێنە|پۆستەر|لۆگۆ|image|draw|photo/i.test(text)) {
+    if (!attToSend && !isDocReq && /وێنە|پۆستەر|لۆگۆ|image|draw|photo/i.test(finalPrompt)) {
       box.textContent = 'خەریکی دروستکردنی وێنەکەم...';
       const r = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'image', prompt: text, userProfile })
+        body: JSON.stringify({ action: 'image', prompt: finalPrompt, userProfile })
       });
       const data = await r.json();
       if (!r.ok || !data.image) throw new Error(data.error || 'هەڵە لە دروستکردنی وێنە');
@@ -850,7 +990,17 @@ f.onsubmit = async e => {
     const r = await fetch('/api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ messages: history.slice(-10), userProfile })
+      body: JSON.stringify({
+        messages: history.slice(-10),
+        userProfile,
+        attachment: attToSend ? {
+          type: attToSend.type,
+          name: attToSend.name,
+          mimeType: attToSend.mimeType,
+          base64: attToSend.base64,
+          content: attToSend.content
+        } : null
+      })
     });
 
     if (!r.ok) {
