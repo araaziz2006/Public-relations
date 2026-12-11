@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, interactive-widget=resizes-content">
 <title>زانا | یاریدەدەری بەشی پەیوەندییە گشتییەکان</title>
 
-<!-- ڕێکخستنەکانی ئەپپ (PWA) بۆ ئایفۆن و ئەندرۆید -->
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#181410">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -18,7 +17,8 @@
 
 <script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
@@ -324,7 +324,6 @@ if (window.pdfjsLib) {
   pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 }
 
-// ڕێکخستنی دابەزاندنی ئەپپ (PWA Install)
 let deferredPrompt = null;
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
@@ -346,9 +345,8 @@ let currentId = Date.now();
 let history = [];
 let currentAttachment = null;
 const generatedFiles = {};
-const prebuiltBlobs = {};
+const prebuiltFiles = {};
 
-// دوگمەی کۆپی لە ژێر وەڵامی زانا (تەنها کۆپی بەبێ خوێندنەوەی دەنگی زانا)
 function attachMessageTools(box, text) {
   const bar = document.createElement('div');
   bar.className = 'msg-bar';
@@ -369,7 +367,6 @@ function attachMessageTools(box, text) {
   box.append(bar);
 }
 
-// تۆمارکردنی دەنگی خوێندکار و گۆڕینی بۆ نووسینی کوردی لە ڕێگەی Gemini
 let mediaRecorder = null;
 let audioChunks = [];
 let isRecording = false;
@@ -770,6 +767,26 @@ function safeParseJson(rawStr) {
   }
 }
 
+// پاککردنەوەی زانیارییەکانی بەرگ لە وشەی دووبارە یان قاڵب
+function cleanCoverData(cov) {
+  const c = cov || {};
+  const badWords = ['ناوی وانە', 'ناوی ئامادەکار', 'ناوی مامۆستا', 'مامۆستای وانە', 'بەتاڵ', 'نەزانراو'];
+  const cleanField = (val) => {
+    if (!val) return '';
+    const v = String(val).trim();
+    if (badWords.some(b => v === b || v === b + ':')) return '';
+    return v;
+  };
+  return {
+    university: cleanField(c.university) || 'زانکۆی سلێمانی',
+    department: cleanField(c.department) || 'بەشی پەیوەندییە گشتییەکان',
+    subject: cleanField(c.subject),
+    student: cleanField(c.student),
+    supervisor: cleanField(c.supervisor),
+    year: cleanField(c.year) || '٢٠٢٦'
+  };
+}
+
 async function applyKurdishTextToImage(base64Url, kurdishText) {
   if (!kurdishText || !kurdishText.trim()) return base64Url;
 
@@ -809,9 +826,10 @@ async function applyKurdishTextToImage(base64Url, kurdishText) {
   });
 }
 
+// فایلی Word بە قیاسی ستانداردی وەرەقەی A4
 async function buildWordBlob(data) {
   const { Document, Packer, Paragraph, TextRun, AlignmentType, BorderStyle } = docx;
-  const cov = data.cover || {};
+  const cov = cleanCoverData(data.cover);
 
   const a4PageProps = {
     size: { width: 11906, height: 16838 },
@@ -820,13 +838,13 @@ async function buildWordBlob(data) {
 
   const coverChildren = [
     new Paragraph({
-      children: [new TextRun({ text: cov.university || "زانکۆی سلێمانی", bold: true, size: 32, color: "A82823" })],
+      children: [new TextRun({ text: cov.university, bold: true, size: 32, color: "A82823" })],
       alignment: AlignmentType.CENTER,
       bidirectional: true,
       spacing: { before: 400, after: 120 }
     }),
     new Paragraph({
-      children: [new TextRun({ text: cov.department || "بەشی پەیوەندییە گشتییەکان", bold: true, size: 28, color: "181410" })],
+      children: [new TextRun({ text: cov.department, bold: true, size: 28, color: "181410" })],
       alignment: AlignmentType.CENTER,
       bidirectional: true,
       spacing: { after: 1400 }
@@ -861,14 +879,14 @@ async function buildWordBlob(data) {
   }
   if (cov.supervisor) {
     coverChildren.push(new Paragraph({
-      children: [new TextRun({ text: `سەرپەرشتیار / مامۆستای وانە: ${cov.supervisor}`, bold: true, size: 28, color: "A82823" })],
+      children: [new TextRun({ text: `سەرپەرشتیار: ${cov.supervisor}`, bold: true, size: 28, color: "A82823" })],
       alignment: AlignmentType.CENTER,
       bidirectional: true,
       spacing: { after: 400 }
     }));
   }
   coverChildren.push(new Paragraph({
-    children: [new TextRun({ text: cov.year || "٢٠٢٦", bold: true, size: 26, color: "5C5346" })],
+    children: [new TextRun({ text: cov.year, bold: true, size: 26, color: "5C5346" })],
     alignment: AlignmentType.CENTER,
     bidirectional: true,
     spacing: { before: 600 }
@@ -909,25 +927,26 @@ async function buildWordBlob(data) {
   return await Packer.toBlob(doc);
 }
 
+// فایلی PowerPoint
 async function buildPptBlob(data) {
   let pptx = new PptxGenJS();
   pptx.rtlMode = true;
-  const cov = data.cover || {};
+  const cov = cleanCoverData(data.cover);
 
   let s1 = pptx.addSlide();
   s1.background = { color: "F6F1E6" };
   s1.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 10, h: 0.25, fill: { color: "A82823" } });
   s1.addShape(pptx.ShapeType.rect, { x: 0, y: 5.37, w: 10, h: 0.25, fill: { color: "B8892B" } });
 
-  s1.addText(cov.university || "زانکۆی سلێمانی", { x: 0.5, y: 0.5, w: 9, h: 0.5, fontSize: 18, bold: true, align: 'center', color: 'A82823' });
-  s1.addText(cov.department || "بەشی پەیوەندییە گشتییەکان", { x: 0.5, y: 0.95, w: 9, h: 0.4, fontSize: 15, bold: true, align: 'center', color: '181410' });
+  s1.addText(cov.university, { x: 0.5, y: 0.5, w: 9, h: 0.5, fontSize: 18, bold: true, align: 'center', color: 'A82823' });
+  s1.addText(cov.department, { x: 0.5, y: 0.95, w: 9, h: 0.4, fontSize: 15, bold: true, align: 'center', color: '181410' });
 
   s1.addText(data.title, { x: 0.8, y: 1.8, w: 8.4, h: 1.5, fontSize: 30, bold: true, align: 'center', color: '181410' });
 
   let metaLines = [];
   if (cov.subject) metaLines.push(`وانە: ${cov.subject}`);
   if (cov.student) metaLines.push(`ئامادەکردنی: ${cov.student}`);
-  if (cov.supervisor) metaLines.push(`مامۆستای وانە: ${cov.supervisor}`);
+  if (cov.supervisor) metaLines.push(`سەرپەرشتیار: ${cov.supervisor}`);
 
   if (metaLines.length) {
     s1.addText(metaLines.join('   |   '), { x: 0.5, y: 3.9, w: 9, h: 0.9, fontSize: 15, bold: true, align: 'center', color: '2A241C' });
@@ -949,65 +968,136 @@ async function buildPptBlob(data) {
   return await pptx.write({ outputType: 'blob' });
 }
 
+// فایلی PDF بە پەڕەبەندیی ڕاستەقینەی A4 (هەر پەڕەیەک جیا دەکرێتەوە تا هیچ دێڕێک نەبڕێت!)
 async function buildPdfBlob(data) {
-  const cov = data.cover || {};
-  const container = document.createElement('div');
-  container.dir = 'rtl';
-  container.style.cssText = 'width: 174mm; font-family: "Noto Kufi Arabic", sans-serif; color: #181410; background: #fff;';
+  await document.fonts.ready;
+  const cov = cleanCoverData(data.cover);
+  const { jsPDF } = window.jspdf;
+  const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
 
-  let html = `
-    <div style="height: 256mm; padding: 18mm 14mm; display: flex; flex-direction: column; justify-content: space-between; text-align: center; border: 3px double #B8892B; page-break-after: always; break-after: page; background: linear-gradient(180deg, #F6F1E6 0%, #FFFFFF 35%, #FFFFFF 75%, #F6F1E6 100%); box-sizing: border-box;">
+  // دروستکردنی هەر پەڕەیەکی A4 بە جیا
+  function createA4Sheet() {
+    const sheet = document.createElement('div');
+    sheet.dir = 'rtl';
+    sheet.style.cssText = 'position:fixed; left:-9999px; top:0; width:794px; height:1123px; background:#fff; color:#181410; font-family:"Noto Kufi Arabic",sans-serif; padding:56px 54px; box-sizing:border-box; overflow:hidden; display:flex; flex-direction:column;';
+    document.body.appendChild(sheet);
+    return sheet;
+  }
+
+  // ١. پەڕەی یەکەم: بەرگی فەرمی A4
+  const coverSheet = createA4Sheet();
+  coverSheet.style.background = 'linear-gradient(180deg, #F6F1E6 0%, #FFFFFF 35%, #FFFFFF 75%, #F6F1E6 100%)';
+  coverSheet.innerHTML = `
+    <div style="flex:1; border:4px double #B8892B; padding:45px 35px; display:flex; flex-direction:column; justify-content:space-between; text-align:center;">
       <div>
-        <div style="font-size: 20px; font-weight: 900; color: #A82823; margin-bottom: 6px;">${cov.university || 'زانکۆی سلێمانی'}</div>
-        <div style="font-size: 16px; font-weight: 700; color: #181410;">${cov.department || 'بەشی پەیوەندییە گشتییەکان'}</div>
-        <div style="width: 120px; height: 3px; background: #B8892B; margin: 16px auto;"></div>
+        <div style="font-size:26px; font-weight:900; color:#A82823; margin-bottom:8px;">${cov.university}</div>
+        <div style="font-size:21px; font-weight:700; color:#181410;">${cov.department}</div>
+        <div style="width:140px; height:4px; background:#B8892B; margin:20px auto;"></div>
       </div>
 
-      <div style="padding: 26px 18px; border-top: 2px solid #A82823; border-bottom: 2px solid #A82823; background: rgba(246, 241, 230, 0.5);">
-        <div style="font-size: 13px; color: #5C5346; margin-bottom: 10px; font-weight: 700;">ڕاپۆرتی ئەکادیمی</div>
-        <h1 style="font-size: 24px; font-weight: 900; color: #181410; line-height: 1.6;">${data.title}</h1>
+      <div style="padding:36px 24px; border-top:2.5px solid #A82823; border-bottom:2.5px solid #A82823; background:rgba(246,241,230,0.55);">
+        <div style="font-size:15px; color:#5C5346; margin-bottom:12px; font-weight:700;">ڕاپۆرتی ئەکادیمی</div>
+        <h1 style="font-size:30px; font-weight:900; color:#181410; line-height:1.65;">${data.title}</h1>
       </div>
 
-      <div style="background: #fff; border: 1.5px solid #B8892B; border-radius: 10px; padding: 16px 22px; text-align: right; line-height: 2.2; font-size: 14.5px;">
+      <div style="background:#fff; border:2px solid #B8892B; border-radius:12px; padding:22px 28px; text-align:right; line-height:2.3; font-size:18px;">
         ${cov.subject ? `<div><strong style="color:#A82823;">ناوی وانە:</strong> ${cov.subject}</div>` : ''}
         ${cov.student ? `<div><strong style="color:#A82823;">ئامادەکردنی خوێندکار:</strong> ${cov.student}</div>` : ''}
-        ${cov.supervisor ? `<div><strong style="color:#A82823;">مامۆستای وانە:</strong> ${cov.supervisor}</div>` : ''}
-        <div><strong style="color:#A82823;">ساڵی خوێندن:</strong> ${cov.year || '٢٠٢٦'}</div>
+        ${cov.supervisor ? `<div><strong style="color:#A82823;">سەرپەرشتیار:</strong> ${cov.supervisor}</div>` : ''}
+        <div><strong style="color:#A82823;">ساڵی خوێندن:</strong> ${cov.year}</div>
       </div>
     </div>
-
-    <div style="padding: 4mm 2mm; line-height: 2.0;">
   `;
 
+  const coverCanvas = await html2canvas(coverSheet, { scale: 2, useCORS: true });
+  pdf.addImage(coverCanvas.toDataURL('image/jpeg', 0.96), 'JPEG', 0, 0, 210, 297);
+  coverSheet.remove();
+
+  // ٢. ئامادەکردنی هەموو سەردێڕ و بڕگەکان و دابەشکردنیان بەسەر پەڕە سەربەخۆکانی A4دا بەبێ بڕان!
+  const blocks = [];
   (data.sections || []).forEach(sec => {
-    html += `
-      <h2 style="color: #A82823; font-size: 17px; border-bottom: 1.5px solid #B8892B; padding-bottom: 5px; margin-top: 18px; margin-bottom: 10px; page-break-after: avoid; break-after: avoid;">${sec.heading}</h2>
-    `;
-    const paragraphs = String(sec.content || '').split('\n').filter(p => p.trim());
-    paragraphs.forEach(p => {
+    blocks.push({ type: 'heading', text: sec.heading });
+    const paras = String(sec.content || '').split('\n').filter(p => p.trim());
+    paras.forEach(p => {
+      // دابەشکردنی بڕگە زۆر درێژەکان بۆ پارچەی ٤-٥ دێڕی تا پەڕەبەندییەکە زۆر ڕێک بێت
       const cleanP = p.trim();
-      const isEnglish = /^[A-Za-z0-9]/.test(cleanP);
-      if (isEnglish) {
-        html += `<p dir="ltr" style="font-family: 'Inter', sans-serif; font-size: 13.5px; text-align: left; color: #181410; margin-bottom: 10px; page-break-inside: avoid; break-inside: avoid;">${cleanP}</p>`;
+      const isEn = /^[A-Za-z0-9]/.test(cleanP);
+      if (!isEn && cleanP.length > 420) {
+        const sents = cleanP.split(/(?<=[.؟!])\s+/);
+        let buf = '';
+        sents.forEach(s => {
+          if ((buf + ' ' + s).length > 380 && buf) {
+            blocks.push({ type: 'para', text: buf.trim(), isEn: false });
+            buf = s;
+          } else {
+            buf = buf ? buf + ' ' + s : s;
+          }
+        });
+        if (buf.trim()) blocks.push({ type: 'para', text: buf.trim(), isEn: false });
       } else {
-        html += `<p style="font-size: 14px; text-align: justify; color: #181410; margin-bottom: 12px; page-break-inside: avoid; break-inside: avoid;">${cleanP}</p>`;
+        blocks.push({ type: 'para', text: cleanP, isEn });
       }
     });
   });
 
-  html += `</div>`;
-  container.innerHTML = html;
+  let pageNum = 2;
+  let currentSheet = createA4Sheet();
+  let contentArea = document.createElement('div');
+  contentArea.style.cssText = 'flex:1; overflow:hidden;';
+  let footer = document.createElement('div');
+  footer.style.cssText = 'text-align:center; font-size:13px; color:#5C5346; padding-top:10px; border-top:1px solid #ddd;';
+  footer.textContent = `- ${pageNum} -`;
+  currentSheet.append(contentArea, footer);
 
-  const opt = {
-    margin: [18, 18, 18, 18],
-    filename: `${data.title}.pdf`,
-    image: { type: 'jpeg', quality: 0.98 },
-    html2canvas: { scale: 2, useCORS: true },
-    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-    pagebreak: { mode: ['css', 'legacy'] }
-  };
+  const MAX_CONTENT_HEIGHT = 965; // بەرزی سەلامەت لە ناو 1123pxـی A4دا
 
-  return await html2pdf().set(opt).from(container).outputPdf('blob');
+  for (let i = 0; i < blocks.length; i++) {
+    const blk = blocks[i];
+    const el = document.createElement(blk.type === 'heading' ? 'h2' : 'p');
+
+    if (blk.type === 'heading') {
+      el.style.cssText = 'color:#A82823; font-size:21px; font-weight:800; border-bottom:2px solid #B8892B; padding-bottom:6px; margin-top:16px; margin-bottom:12px;';
+      el.textContent = blk.text;
+    } else if (blk.isEn) {
+      el.dir = 'ltr';
+      el.style.cssText = 'font-family:"Inter",sans-serif; font-size:16.5px; line-height:1.7; text-align:left; color:#181410; margin-bottom:12px;';
+      el.textContent = blk.text;
+    } else {
+      el.style.cssText = 'font-size:17.5px; line-height:1.95; text-align:justify; color:#181410; margin-bottom:14px;';
+      el.textContent = blk.text;
+    }
+
+    contentArea.appendChild(el);
+
+    // ئەگەر بەرزییەکە لە سنووری پەڕەی A4 تێپەڕی، ئەم بڕگەیە ببە بۆ پەڕەی نوێ!
+    if (contentArea.scrollHeight > MAX_CONTENT_HEIGHT && contentArea.children.length > 1) {
+      contentArea.removeChild(el);
+
+      const canvas = await html2canvas(currentSheet, { scale: 2, useCORS: true });
+      pdf.addPage();
+      pdf.addImage(canvas.toDataURL('image/jpeg', 0.96), 'JPEG', 0, 0, 210, 297);
+      currentSheet.remove();
+
+      pageNum++;
+      currentSheet = createA4Sheet();
+      contentArea = document.createElement('div');
+      contentArea.style.cssText = 'flex:1; overflow:hidden;';
+      footer = document.createElement('div');
+      footer.style.cssText = 'text-align:center; font-size:13px; color:#5C5346; padding-top:10px; border-top:1px solid #ddd;';
+      footer.textContent = `- ${pageNum} -`;
+      currentSheet.append(contentArea, footer);
+      contentArea.appendChild(el);
+    }
+  }
+
+  if (contentArea.children.length > 0) {
+    const canvas = await html2canvas(currentSheet, { scale: 2, useCORS: true });
+    pdf.addPage();
+    pdf.addImage(canvas.toDataURL('image/jpeg', 0.96), 'JPEG', 0, 0, 210, 297);
+  }
+  currentSheet.remove();
+
+  return pdf.output('blob');
 }
 
 async function copyFileText(fileId, btn) {
@@ -1035,69 +1125,67 @@ async function copyFileText(fileId, btn) {
   setTimeout(() => { btn.innerHTML = oldText; }, 2000);
 }
 
+// کردنەوەی خێرای فایلەکان (Word / PowerPoint / PDF) لەسەر مۆبایل
 async function openOrDownloadFile(fileId, btn) {
   const data = generatedFiles[fileId];
   if (!data) return;
 
-  const oldText = btn.innerHTML;
-  btn.innerHTML = '⏳ کردنەوە...';
-  btn.disabled = true;
-
-  try {
-    let blob = prebuiltBlobs[fileId];
-    let ext, mime;
-
-    if (data.fileType === 'word') {
-      if (!blob) blob = await buildWordBlob(data);
-      ext = 'docx';
-      mime = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
-    } else if (data.fileType === 'ppt') {
-      if (!blob) blob = await buildPptBlob(data);
-      ext = 'pptx';
-      mime = 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
-    } else {
-      if (!blob) blob = await buildPdfBlob(data);
-      ext = 'pdf';
-      mime = 'application/pdf';
-    }
-
-    prebuiltBlobs[fileId] = blob;
-    const safeName = (data.title || 'document').replace(/[\\/:*?"<>|]/g, '').slice(0, 45);
-    const fileName = `${safeName}.${ext}`;
-    const file = new File([blob], fileName, { type: mime });
-
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try {
-        await navigator.share({ files: [file] });
-        btn.innerHTML = oldText;
-        btn.disabled = false;
-        return;
-      } catch (err) {}
-    }
-
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = fileName;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 5000);
-  } catch (e) {
-    alert('کێشەیەک لە کردنەوەی فایلەکەدا هەبوو.');
+  let ready = prebuiltFiles[fileId];
+  if (!ready) {
+    const oldText = btn.innerHTML;
+    btn.innerHTML = '⏳ ئامادەکردن...';
+    btn.disabled = true;
+    ready = await prepareFileObject(fileId, data);
+    btn.innerHTML = oldText;
+    btn.disabled = false;
   }
 
-  btn.innerHTML = oldText;
-  btn.disabled = false;
+  if (!ready) return;
+
+  if (navigator.canShare && navigator.canShare({ files: [ready.file] })) {
+    try {
+      await navigator.share({ files: [ready.file] });
+      return;
+    } catch (err) {}
+  }
+
+  const url = URL.createObjectURL(ready.blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = ready.fileName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+async function prepareFileObject(fileId, data) {
+  let blob, ext, mime;
+  if (data.fileType === 'word') {
+    blob = await buildWordBlob(data);
+    ext = 'docx';
+    mime = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+  } else if (data.fileType === 'ppt') {
+    blob = await buildPptBlob(data);
+    ext = 'pptx';
+    mime = 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
+  } else {
+    blob = await buildPdfBlob(data);
+    ext = 'pdf';
+    mime = 'application/pdf';
+  }
+  const safeName = (data.title || 'document').replace(/[\\/:*?"<>|]/g, '').slice(0, 45);
+  const fileName = `${safeName}.${ext}`;
+  const file = new File([blob], fileName, { type: mime });
+  const obj = { blob, file, fileName };
+  prebuiltFiles[fileId] = obj;
+  return obj;
 }
 
 function renderFileCard(container, data) {
   const fileId = 'file_' + Math.random().toString(36).slice(2, 9);
   generatedFiles[fileId] = data;
   const type = data.fileType;
-
-  if (type === 'word') buildWordBlob(data).then(b => { prebuiltBlobs[fileId] = b; }).catch(() => {});
-  if (type === 'ppt') buildPptBlob(data).then(b => { prebuiltBlobs[fileId] = b; }).catch(() => {});
 
   let iconText = 'W', subText = 'فایلی Word قیاسی A4 (.docx)', btnText = '📂 کردنەوە لە Word';
   if (type === 'ppt') {
@@ -1127,8 +1215,8 @@ function renderFileCard(container, data) {
         </div>
       </div>
       <div class="doc-actions">
-        <button type="button" class="btn-open-app ${type}" onclick="openOrDownloadFile('${fileId}', this)">
-          ${btnText}
+        <button type="button" class="btn-open-app ${type}" id="btn_${fileId}" onclick="openOrDownloadFile('${fileId}', this)">
+          ⏳ ئامادەکردنی فایل...
         </button>
         <button type="button" class="btn-copy" onclick="copyFileText('${fileId}', this)">
           📋 کۆپی
@@ -1140,6 +1228,15 @@ function renderFileCard(container, data) {
       <div class="preview-box">${previewHtml}</div>
     </div>
   `;
+
+  // پێشوەختە دروستکردنی فایلەکە تا لە ئایفۆندا بە یەک کلیک یەکسەر بکرێتەوە
+  prepareFileObject(fileId, data).then(() => {
+    const b = document.getElementById('btn_' + fileId);
+    if (b) b.innerHTML = btnText;
+  }).catch(() => {
+    const b = document.getElementById('btn_' + fileId);
+    if (b) b.innerHTML = btnText;
+  });
 }
 
 async function saveImageToPhone(imgId, btn) {
