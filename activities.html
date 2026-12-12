@@ -16,12 +16,16 @@ body{font-family:'Noto Kufi Arabic','Inter',Arial,sans-serif; background:var(--p
 body.lang-en { font-family:'Inter', Arial, sans-serif; }
 a{color:inherit;}
 header{background:var(--paper); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:100;}
-nav{max-width:1180px; margin:0 auto; padding:14px 24px; display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap;}
+nav{max-width:1180px; margin:0 auto; padding:14px 20px; display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;}
 .brand{display:flex; align-items:center; gap:10px; font-weight:700; font-size:15px;}
 .dept-logo{width:38px; height:38px; border-radius:50%; object-fit:cover; border:1px solid var(--line);}
-.nav-links{display:flex; gap:26px; list-style:none;}
-.nav-links a{text-decoration:none; font-weight:600; font-size:13.5px; color:var(--ink-soft); transition:color .2s;}
-.nav-links a.active, .nav-links a:hover{color:var(--red);}
+.nav-links{display:flex; gap:10px; list-style:none; flex-wrap:wrap; align-items:center;}
+.nav-links a{
+  text-decoration:none; font-weight:700; font-size:12.5px; color:var(--ink);
+  background:var(--paper-2); border:1px solid var(--line); padding:6px 12px; border-radius:6px;
+  transition:all .2s; display:inline-block;
+}
+.nav-links a.active, .nav-links a:hover{background:var(--red); border-color:var(--red); color:#fff;}
 .nav-actions { display: flex; gap: 8px; align-items: center; }
 .lang-btn {background: var(--black); color: var(--paper); border: 1px solid var(--black); padding: 6px 14px; border-radius: 4px; font-size: 12.5px; font-weight: 700; cursor: pointer; transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 6px;}
 .lang-btn:hover {background: var(--red); border-color: var(--red); color: #fff;}
@@ -47,7 +51,12 @@ body.lang-en .entry::before{right:auto; left:-26px;}
 .loading-posts{font-size:13px; color:var(--ink-soft); margin-bottom:24px; font-weight:600;}
 
 footer{border-top:1px solid var(--line); padding:30px 24px; text-align:center; font-size:12px; color:var(--ink-soft); max-width:1180px; margin:0 auto;}
-@media (max-width:768px){.nav-links{display:none;} section{padding:36px 20px;} .nav-actions { width: 100%; justify-content: center; margin-top: 10px; }}
+@media (max-width:768px){
+  section{padding:36px 20px;}
+  .nav-links{width:100%; justify-content:center; gap:6px;}
+  .nav-links a{font-size:12px; padding:5px 10px;}
+  .nav-actions { width: 100%; justify-content: center; margin-top: 4px; }
+}
 </style>
 </head>
 <body>
@@ -59,10 +68,10 @@ footer{border-top:1px solid var(--line); padding:30px 24px; text-align:center; f
       <span data-i18n="brand_name">بەشی پەیوەندییە گشتییەکان</span>
     </div>
     <ul class="nav-links">
-      <li><a href="index.html" data-i18n="nav_home">سەرەکی</a></li>
+      <li><a href="index.html" data-i18n="nav_home">⬅ سەرەکی</a></li>
       <li><a href="about.html" data-i18n="nav_about">زانیاری بەش</a></li>
       <li><a href="staff.html" data-i18n="nav_staff">ستافی مامۆستایان</a></li>
-      <li><a href="activities.html" class="active" data-i18n="nav_activities">چالاکی و ژیانی خوێندکار</a></li>
+      <li><a href="chat.html" data-i18n="nav_zana">🤖 زانا AI</a></li>
     </ul>
     <div class="nav-actions">
       <button class="lang-btn" onclick="toggleLanguage()">🌐 <span id="lang-btn-text">English</span></button>
@@ -220,7 +229,7 @@ footer{border-top:1px solid var(--line); padding:30px 24px; text-align:center; f
       "lang_btn": "English",
       "btn_share": "هاوبەشکردن",
       "brand_name": "بەشی پەیوەندییە گشتییەکان",
-      "nav_home": "سەرەکی", "nav_about": "زانیاری بەش", "nav_staff": "ستافی مامۆستایان", "nav_activities": "چالاکی و ژیانی خوێندکار",
+      "nav_home": "⬅ سەرەکی", "nav_about": "زانیاری بەش", "nav_staff": "ستافی مامۆستایان", "nav_zana": "🤖 زانا AI",
       "tag_log": "تۆماری ڕۆژانە",
       "title_log": "کارو چالاکیەکانی بەش",
       "sub_log": "ئەمە تۆمارێکی زنجیرەییە — هەر ڕووداوێکی ڕاستی (بەشداری لە کۆنفڕانس، توێژینەوەی مامۆستا، وۆرکشۆپ...) وەک تۆمارێکی نوێ لەسەرەوە زیاد دەکرێت.",
@@ -237,7 +246,7 @@ footer{border-top:1px solid var(--line); padding:30px 24px; text-align:center; f
       "lang_btn": "کوردی",
       "btn_share": "Share",
       "brand_name": "Public Relations Dept.",
-      "nav_home": "Home", "nav_about": "About Dept.", "nav_staff": "Staff", "nav_activities": "Activities",
+      "nav_home": "⬅ Home", "nav_about": "About Dept.", "nav_staff": "Staff", "nav_zana": "🤖 Zana AI",
       "tag_log": "Daily Record",
       "title_log": "Department Activities & Events",
       "sub_log": "This is a chronological log — every real event (conference participation, staff research, workshop...) is added as a new entry at the top.",
