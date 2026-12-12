@@ -7,9 +7,9 @@ const SITE_PAGES = [
   'https://publicrelationsdep.com/activities.html'
 ];
 
-// مۆدێلی نوێ، خێرا و جێگیر بۆ زمانی کوردی و نووسینی درێژ
-const PRIMARY_MODEL = 'gemini-2.5-flash';
-const FALLBACK_MODEL = 'gemini-2.0-flash';
+// مۆدێلی نوێ و فەرمیی گووگڵ
+const PRIMARY_MODEL = 'gemini-3.8-flash';
+const FALLBACK_MODEL = 'gemini-2.5-flash';
 
 let cachedSiteData = '';
 let lastFetchTime = 0;
