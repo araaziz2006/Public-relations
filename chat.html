@@ -965,7 +965,6 @@ function cleanCoverData(cov) {
 async function applyKurdishTextToImage(base64Url, kurdishText) {
   if (!kurdishText || !kurdishText.trim()) return base64Url;
 
-  // دڵنیابوون لەوەی فۆنتەکە بە تەواوی بارکراوە
   try {
     await document.fonts.load('bold 40px "Noto Kufi Arabic"');
   } catch(e) {}
@@ -1146,6 +1145,25 @@ async function buildPptBlob(data) {
   return await pptx.write({ outputType: 'blob' });
 }
 
+// دابەشکردنی پاراگرافە زۆر درێژەکان تا لە کۆتایی پەڕەی PDF بۆشایی گەورە دروست نەبێت
+function splitLongParagraph(text, maxChars = 420) {
+  if (text.length <= maxChars) return [text];
+  const sentences = text.split(/(?<=[.؟!])\s+/);
+  const chunks = [];
+  let current = '';
+
+  for (const s of sentences) {
+    if ((current + ' ' + s).trim().length > maxChars && current.length > 0) {
+      chunks.push(current.trim());
+      current = s;
+    } else {
+      current = (current + ' ' + s).trim();
+    }
+  }
+  if (current) chunks.push(current);
+  return chunks.length ? chunks : [text];
+}
+
 async function buildPdfBlob(data) {
   await document.fonts.ready;
   const cov = cleanCoverData(data.cover);
@@ -1159,7 +1177,7 @@ async function buildPdfBlob(data) {
   function createA4Sheet() {
     const sheet = document.createElement('div');
     sheet.dir = 'rtl';
-    sheet.style.cssText = 'width:794px; height:1123px; background:#fff; color:#181410; font-family:"Noto Kufi Arabic",Tahoma,Arial,sans-serif; padding:48px 52px; box-sizing:border-box; display:flex; flex-direction:column; justify-content:space-between; letter-spacing:normal; word-spacing:normal;';
+    sheet.style.cssText = 'width:794px; height:1123px; background:#fff; color:#181410; font-family:"Noto Kufi Arabic",Tahoma,Arial,sans-serif; padding:44px 50px; box-sizing:border-box; display:flex; flex-direction:column; justify-content:space-between; letter-spacing:normal; word-spacing:normal;';
     wrapper.innerHTML = '';
     wrapper.appendChild(sheet);
     return sheet;
@@ -1199,7 +1217,12 @@ async function buildPdfBlob(data) {
     paras.forEach(p => {
       const cleanP = p.trim();
       const isEn = /^[A-Za-z0-9]/.test(cleanP);
-      items.push({ type: 'para', text: cleanP, isEn });
+      if (isEn) {
+        items.push({ type: 'para', text: cleanP, isEn: true });
+      } else {
+        const subChunks = splitLongParagraph(cleanP, 420);
+        subChunks.forEach(chunk => items.push({ type: 'para', text: chunk, isEn: false }));
+      }
     });
   });
 
@@ -1212,28 +1235,31 @@ async function buildPdfBlob(data) {
   footer.textContent = `- ${pageNum} -`;
   currentSheet.append(contentDiv, footer);
 
-  // گۆڕانکاری: ئەم بەرزییە کەمکرایەوە بۆ ئەوەی دەقەکان زۆر لە لاپەڕەکاندا جێگیر نەبن و لاپەڕەکان بەتاڵ نەبن
-  const SAFE_HEIGHT = 750;
+  // بەرزیی گونجاو بۆ پڕکردنەوەی تەواوی لاپەڕەی A4 بەبێ بۆشایی گەورە
+  const SAFE_HEIGHT = 960;
 
   for (let i = 0; i < items.length; i++) {
     const item = items[i];
     const el = document.createElement(item.type === 'heading' ? 'h2' : 'p');
 
     if (item.type === 'heading') {
-      el.style.cssText = 'color:#A82823; font-size:20px; font-weight:800; border-bottom:2px solid #B8892B; padding-bottom:5px; margin-top:14px; margin-bottom:10px;';
+      el.style.cssText = 'color:#A82823; font-size:19.5px; font-weight:800; border-bottom:2px solid #B8892B; padding-bottom:5px; margin-top:16px; margin-bottom:10px;';
       el.textContent = item.text;
     } else if (item.isEn) {
       el.dir = 'ltr';
-      el.style.cssText = 'font-family:Arial,Helvetica,sans-serif; unicode-bidi:isolate; font-size:15px; line-height:1.65; text-align:left; color:#181410; margin-bottom:10px;';
+      el.style.cssText = 'font-family:Arial,Helvetica,sans-serif; unicode-bidi:isolate; font-size:14.5px; line-height:1.65; text-align:left; color:#181410; margin-bottom:10px;';
       el.textContent = item.text;
     } else {
-      el.style.cssText = 'font-size:16.5px; line-height:1.9; text-align:justify; color:#181410; margin-bottom:12px;';
+      el.style.cssText = 'font-size:16px; line-height:1.9; text-align:justify; color:#181410; margin-bottom:12px;';
       el.textContent = item.text;
     }
 
     contentDiv.appendChild(el);
 
-    if (contentDiv.scrollHeight > SAFE_HEIGHT && contentDiv.children.length > 1) {
+    // ئەگەر سەردێڕێک کەوتە کۆتایی پەڕە و جێگەی پاراگرافی دوای خۆی نەما، با سەردێڕەکەش بچێتە پەڕەی دواتر
+    const isOrphanHeading = item.type === 'heading' && contentDiv.scrollHeight > (SAFE_HEIGHT - 130) && contentDiv.children.length > 1;
+
+    if ((contentDiv.scrollHeight > SAFE_HEIGHT && contentDiv.children.length > 1) || isOrphanHeading) {
       contentDiv.removeChild(el);
 
       const canvas = await html2canvas(currentSheet, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
@@ -1510,26 +1536,40 @@ f.onsubmit = async e => {
     const reader = r.body.getReader();
     const decoder = new TextDecoder();
     let fullReply = '';
+    let streamBuffer = '';
     box.textContent = '';
 
     while (true) {
       const { done, value } = await reader.read();
       if (done) break;
-      const chunk = decoder.decode(value);
-      for (const line of chunk.split('\n')) {
-        if (line.startsWith('data: ') && line !== 'data: [DONE]') {
+      streamBuffer += decoder.decode(value, { stream: true });
+      const lines = streamBuffer.split('\n');
+      streamBuffer = lines.pop() || '';
+
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (trimmed.startsWith('data: ') && trimmed !== 'data: [DONE]') {
           try {
-            const { text: t } = JSON.parse(line.slice(6));
-            fullReply += t;
-            if (fullReply.includes('```') || fullReply.trim().startsWith('{')) {
-              box.textContent = 'خەریکی ئامادەکردنم...';
-            } else {
-              box.textContent = fullReply.replace(/\*\*/g, '');
+            const { text: t } = JSON.parse(trimmed.slice(6));
+            if (t) {
+              fullReply += t;
+              if (fullReply.includes('```') || fullReply.trim().startsWith('{')) {
+                box.textContent = 'خەریکی ئامادەکردنم...';
+              } else {
+                box.textContent = fullReply.replace(/\*\*/g, '');
+              }
+              log.scrollTop = log.scrollHeight;
             }
-            log.scrollTop = log.scrollHeight;
           } catch {}
         }
       }
+    }
+
+    if (streamBuffer.trim().startsWith('data: ') && streamBuffer.trim() !== 'data: [DONE]') {
+      try {
+        const { text: t } = JSON.parse(streamBuffer.trim().slice(6));
+        if (t) fullReply += t;
+      } catch {}
     }
 
     if (fullReply.includes('"fileType"')) {
@@ -1545,6 +1585,7 @@ f.onsubmit = async e => {
       return;
     }
 
+    box.textContent = fullReply.replace(/\*\*/g, '');
     attachMessageTools(box, fullReply);
     history.push({ role: 'model', text: fullReply });
     saveSessions();
