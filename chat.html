@@ -121,8 +121,11 @@ header{
   scroll-behavior:smooth; -webkit-overflow-scrolling:touch;
 }
 .m{
-  padding:12px 14px; border-radius:14px; max-width:90%; font-size:14.5px;
+  padding:12px 14px; border-radius:14px; max-width:92%; font-size:14.5px;
   white-space:pre-wrap; overflow-wrap:anywhere; unicode-bidi:plaintext;
+}
+.m.card-host{
+  white-space:normal; width:92%;
 }
 .user{
   align-self:flex-start; background:var(--red); color:#fff;
@@ -185,14 +188,14 @@ header{
 
 .doc-card{
   background:var(--paper); border:1.5px solid var(--gold); border-radius:10px;
-  padding:12px; margin-top:4px;
+  padding:12px; width:100%;
 }
 .doc-header{
   display:flex; align-items:center; gap:10px; margin-bottom:10px;
 }
 .doc-icon{
   width:40px; height:40px; border-radius:8px; display:flex; align-items:center;
-  justify-content:center; font-size:16px; font-weight:900; color:#fff; flex-shrink:0;
+  justify-content:center; font-size:15px; font-weight:900; color:#fff; flex-shrink:0;
 }
 .doc-icon.word{background:#185ABD;}
 .doc-icon.ppt{background:#C43E1C;}
@@ -204,10 +207,11 @@ header{
   display:flex; gap:6px; flex-wrap:wrap;
 }
 .btn-open-app{
-  flex:1; min-width:130px; padding:9px 10px; border-radius:8px; border:none;
+  flex:1; min-width:140px; padding:9px 10px; border-radius:8px; border:none;
   font-family:inherit; font-size:12px; font-weight:700; cursor:pointer;
   color:#fff; display:flex; align-items:center; justify-content:center; gap:5px;
 }
+.btn-open-app:disabled{opacity:0.65; cursor:wait;}
 .btn-open-app.word{background:#185ABD;}
 .btn-open-app.ppt{background:#C43E1C;}
 .btn-open-app.pdf{background:#B30B00;}
@@ -226,7 +230,7 @@ header{
 .preview-box h4{color:var(--red); margin-top:10px; margin-bottom:4px; font-size:14px;}
 .preview-box ul{padding-right:18px; margin-bottom:8px;}
 
-.img-wrap{display:flex; flex-direction:column; gap:8px; margin-top:4px;}
+.img-wrap{display:flex; flex-direction:column; gap:8px;}
 .m img.ai-out{max-width:100%; width:290px; border-radius:10px; display:block; border:1.5px solid var(--gold);}
 .btn-save-img{
   background:var(--green); color:#fff; border:none; border-radius:8px;
@@ -432,7 +436,7 @@ async function openArchivedFile(id, btn) {
     const ready = await prepareFileObject(tempId, item.data);
     btn.textContent = oldTxt;
     btn.disabled = false;
-    triggerNativeFileOpen(ready, item.data.fileType);
+    triggerNativeFileOpen(ready);
   } catch (e) {
     btn.textContent = oldTxt;
     btn.disabled = false;
@@ -450,18 +454,7 @@ function renderArchive() {
     const typeLabel = item.data.fileType === 'word' ? 'Word (.docx)' : (item.data.fileType === 'ppt' ? 'PowerPoint (.pptx)' : 'PDF (.pdf)');
     const div = document.createElement('div');
     div.className = 'arch-item';
-    div.innerHTML = `
-      <div class="arch-top">
-        <div>
-          <div class="arch-title">${item.data.title}</div>
-          <div class="arch-meta">${typeLabel} • ${item.date}</div>
-        </div>
-        <button class="del-btn" onclick="deleteArchiveItem(${item.id})">✕</button>
-      </div>
-      <div class="arch-actions">
-        <button class="arch-open" onclick="openArchivedFile(${item.id}, this)">📂 کردنەوە / دابەزاندن</button>
-      </div>
-    `;
+    div.innerHTML = `<div class="arch-top"><div><div class="arch-title">${item.data.title}</div><div class="arch-meta">${typeLabel} • ${item.date}</div></div><button class="del-btn" onclick="deleteArchiveItem(${item.id})">✕</button></div><div class="arch-actions"><button class="arch-open" onclick="openArchivedFile(${item.id}, this)">📂 کردنەوە / دابەزاندن</button></div>`;
     archiveList.append(div);
   });
 }
@@ -848,17 +841,13 @@ function add(role, text, att = null) {
 }
 
 function renderQuizCard(container, data) {
+  container.classList.add('card-host');
   const questions = data.questions || [];
   let score = 0;
 
   const card = document.createElement('div');
   card.className = 'quiz-card';
-  card.innerHTML = `
-    <div class="quiz-header">
-      <div class="quiz-title">📝 ${data.title || 'تاقیکردنەوەی خێرا'}</div>
-      <div class="quiz-score">نمرە: <span class="sc-val">0</span> / ${questions.length}</div>
-    </div>
-  `;
+  card.innerHTML = `<div class="quiz-header"><div class="quiz-title">📝 ${data.title || 'تاقیکردنەوەی خێرا'}</div><div class="quiz-score">نمرە: <span class="sc-val">0</span> / ${questions.length}</div></div>`;
 
   const scoreSpan = card.querySelector('.sc-val');
 
@@ -971,8 +960,7 @@ function getDesignTheme(designObj) {
     accent: cleanHex(d.accentColor, 'D97706'),
     bg: cleanHex(d.bgColor, 'F8FAFC'),
     text: cleanHex(d.textColor, '0F172A'),
-    style: d.coverStyle || 'modern',
-    transition: d.transition || 'push'
+    style: d.coverStyle || 'modern'
   };
 }
 
@@ -993,15 +981,19 @@ function parseMixedLine(line) {
 
 async function fetchSlideImageBase64(searchQuery, promptText) {
   try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 9000);
     const res = await fetch('/api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
+      signal: controller.signal,
       body: JSON.stringify({
         action: 'slide_image',
         searchQuery: searchQuery || '',
         prompt: promptText || ''
       })
     });
+    clearTimeout(timer);
     if (!res.ok) return null;
     const data = await res.json();
     return data.image || null;
@@ -1168,8 +1160,8 @@ async function buildWordBlob(data) {
   return await Packer.toBlob(doc);
 }
 
-// زیادکردنی ئەنیمەیشن و مۆشن و ترانزیشنی فەرمیی PowerPoint بۆ ناو فایلەکە
-async function injectPowerPointMotion(rawBlob) {
+// زیادکردنی ترانزیشن و جووڵەی فەرمی بۆ سلایدەکان
+async function injectPowerPointTransitions(rawBlob) {
   if (!window.JSZip) return rawBlob;
   try {
     const zip = await JSZip.loadAsync(rawBlob);
@@ -1185,65 +1177,9 @@ async function injectPowerPointMotion(rawBlob) {
     for (let i = 0; i < slideFiles.length; i++) {
       const fileName = slideFiles[i];
       let xml = await zip.file(fileName).async('string');
-
-      // دەرهێنانی هەموو spidـەکانی ناو سلایدەکە بۆ پێدانی ئەنیمەیشنی مۆشن بە یەک لە دوای یەک
-      const spIds = [];
-      const idRegex = /<p:cNvPr\s+id="(\d+)"/g;
-      let match;
-      while ((match = idRegex.exec(xml)) !== null) {
-        const idNum = parseInt(match[1], 10);
-        if (idNum > 1) spIds.push(idNum);
-      }
-
       const transXml = transitions[i % transitions.length];
-      let timingXml = '';
-
-      if (spIds.length > 0) {
-        const animNodes = spIds.map((spid, idx) => `
-          <p:par>
-            <p:ctn id="${10 + idx * 3}" presetID="10" presetClass="entr" presetSubtype="0" fill="hold" nodeType="${idx === 0 ? 'afterEffect' : 'withEffect'}">
-              <p:stCondLst><p:cond delay="${idx * 220}"/></p:stCondLst>
-              <p:childTnLst>
-                <p:set>
-                  <p:cBhvr>
-                    <p:cTn id="${11 + idx * 3}" dur="1" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst></p:cTn>
-                    <p:tgtEl><p:spTgt spid="${spid}"/></p:tgtEl>
-                    <p:attrNameLst><p:attrName>style.visibility</p:attrName></p:attrNameLst>
-                  </p:cBhvr>
-                  <p:to><p:strVal val="visible"/></p:to>
-                </p:set>
-                <p:animEffect transition="in" filter="fade">
-                  <p:cBhvr>
-                    <p:cTn id="${12 + idx * 3}" dur="550"/>
-                    <p:tgtEl><p:spTgt spid="${spid}"/></p:tgtEl>
-                  </p:cBhvr>
-                </p:animEffect>
-              </p:childTnLst>
-            </p:ctn>
-          </p:par>`).join('');
-
-        timingXml = `
-          <p:timing>
-            <p:tnLst>
-              <p:par>
-                <p:ctn id="1" dur="indefinite" restart="never" nodeType="tmRoot">
-                  <p:childTnLst>
-                    <p:seq concurrent="1" nextAc="seek">
-                      <p:ctn id="2" dur="indefinite" nodeType="mainSeq">
-                        <p:childTnLst>${animNodes}</p:childTnLst>
-                      </p:ctn>
-                      <p:prevCondLst><p:cond evt="onPrev" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:prevCondLst>
-                      <p:nextCondLst><p:cond evt="onNext" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:nextCondLst>
-                    </p:seq>
-                  </p:childTnLst>
-                </p:ctn>
-              </p:par>
-            </p:tnLst>
-          </p:timing>`;
-      }
-
       if (xml.includes('</p:sld>')) {
-        xml = xml.replace('</p:sld>', `${transXml}${timingXml}</p:sld>`);
+        xml = xml.replace('</p:sld>', `${transXml}</p:sld>`);
         zip.file(fileName, xml);
       }
     }
@@ -1257,7 +1193,7 @@ async function injectPowerPointMotion(rawBlob) {
   }
 }
 
-// دروستکردنی PowerPoint بە وێنەی گەڕان + چارت + جیاوازی + جووڵە (Motion)
+// دروستکردنی PowerPoint خێرا و پڕۆفیشناڵ بە وێنە + چارت + جیاوازی + جووڵە
 async function buildPptBlob(data) {
   let pptx = new PptxGenJS();
   pptx.layout = 'LAYOUT_16x9';
@@ -1266,12 +1202,15 @@ async function buildPptBlob(data) {
   const theme = getDesignTheme(data.design);
   const slidesList = data.slides || [];
 
-  // هێنانی وێنەی گونجاو بۆ ئەو سلایدانەی وێنەیان دەوێت
+  // هێنانی زۆرترین ٣ وێنەی پەیوەندیدار بە خێرایی تا چاوەڕوانی زۆر نەبێت
+  let imgFetchCount = 0;
   const slideImages = await Promise.all(
-    slidesList.map(sl => {
+    slidesList.map((sl, idx) => {
       if (sl.layout === 'comparison' || sl.layout === 'chart') return Promise.resolve(null);
+      if (imgFetchCount >= 3) return Promise.resolve(null);
+      imgFetchCount++;
       const qStr = sl.imageQuery || data.title;
-      const pStr = sl.imagePrompt || `Modern clean illustration about ${data.title}, no text`;
+      const pStr = sl.imagePrompt || `Modern clean editorial illustration about ${data.title}, no text`;
       return fetchSlideImageBase64(qStr, pStr);
     })
   );
@@ -1299,12 +1238,11 @@ async function buildPptBlob(data) {
     s1.addText(metaLines.join('   •   '), { x: 1.5, y: 3.8, w: 7.3, h: 0.85, fontSize: 14, bold: true, align: 'center', valign: 'middle', color: theme.primary });
   }
 
-  // ٢. دروستکردنی هەر سلایدێک بە پێی جۆرەکەی (خاڵ + وێنە / جیاوازی / چارت)
+  // ٢. سلایدەکانی ناوەڕۆک
   slidesList.forEach((sl, idx) => {
     let slide = pptx.addSlide();
     slide.background = { color: theme.bg };
 
-    // هێدەری هاوبەشی سەرەوە
     slide.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 10, h: 1.05, fill: { color: theme.primary } });
     slide.addShape(pptx.ShapeType.rect, { x: 0, y: 1.05, w: 10, h: 0.07, fill: { color: theme.accent } });
     slide.addShape(pptx.ShapeType.roundRect, { x: 0.4, y: 0.25, w: 0.65, h: 0.55, rectRadius: 0.1, fill: { color: theme.accent } });
@@ -1312,7 +1250,6 @@ async function buildPptBlob(data) {
     slide.addText(sl.title, { x: 1.2, y: 0.2, w: 8.35, h: 0.65, fontSize: 21, bold: true, align: 'right', valign: 'middle', color: 'FFFFFF' });
 
     if (sl.layout === 'comparison') {
-      // سلایدی جیاوازی و بەراوردکاری (دوو ستوونی جیاواز)
       slide.addShape(pptx.ShapeType.roundRect, { x: 5.15, y: 1.32, w: 4.4, h: 3.85, rectRadius: 0.1, fill: { color: 'FFFFFF' }, line: { color: theme.primary, width: 1.5 } });
       slide.addShape(pptx.ShapeType.rect, { x: 5.15, y: 1.32, w: 4.4, h: 0.55, fill: { color: theme.primary } });
       slide.addText(sl.rightTitle || 'لایەنی یەکەم', { x: 5.25, y: 1.35, w: 4.2, h: 0.48, fontSize: 16, bold: true, align: 'center', color: 'FFFFFF' });
@@ -1322,7 +1259,6 @@ async function buildPptBlob(data) {
       }));
       slide.addText(rBullets, { x: 5.3, y: 2.0, w: 4.1, h: 3.05, align: 'right', valign: 'top' });
 
-      // ستوونی چەپ
       slide.addShape(pptx.ShapeType.roundRect, { x: 0.45, y: 1.32, w: 4.4, h: 3.85, rectRadius: 0.1, fill: { color: 'FFFFFF' }, line: { color: theme.accent, width: 1.5 } });
       slide.addShape(pptx.ShapeType.rect, { x: 0.45, y: 1.32, w: 4.4, h: 0.55, fill: { color: theme.accent } });
       slide.addText(sl.leftTitle || 'لایەنی دووەم', { x: 0.55, y: 1.35, w: 4.2, h: 0.48, fontSize: 16, bold: true, align: 'center', color: 'FFFFFF' });
@@ -1332,11 +1268,10 @@ async function buildPptBlob(data) {
       }));
       slide.addText(lBullets, { x: 0.6, y: 2.0, w: 4.1, h: 3.05, align: 'right', valign: 'top' });
 
-    } else if (sl.layout === 'chart' && Array.isArray(sl.chartLabels) && Array.isArray(sl.chartValues)) {
-      // سلایدی چارت و گرافیکی ئاماری
+    } else if (sl.layout === 'chart' && Array.isArray(sl.chartLabels) && Array.isArray(sl.chartValues) && sl.chartLabels.length === sl.chartValues.length) {
       const chartData = [{
         name: sl.title,
-        labels: sl.chartLabels,
+        labels: sl.chartLabels.map(l => String(l)),
         values: sl.chartValues.map(v => Number(v) || 0)
       }];
 
@@ -1350,7 +1285,6 @@ async function buildPptBlob(data) {
         legendPos: 'b'
       });
 
-      // کارتی شیکردنەوەی چارتەکە لە لای ڕاست
       slide.addShape(pptx.ShapeType.roundRect, { x: 6.0, y: 1.32, w: 3.55, h: 3.85, rectRadius: 0.1, fill: { color: 'FFFFFF' }, line: { color: theme.accent, width: 1.2 } });
       const cBullets = (sl.bullets || []).map(b => ({
         text: b, options: { bullet: { type: 'bullet', code: '25C6' }, align: 'right', fontSize: 14.5, color: '1E293B', breakLine: true, paraSpaceAfter: 10 }
@@ -1358,7 +1292,6 @@ async function buildPptBlob(data) {
       slide.addText(cBullets, { x: 6.15, y: 1.5, w: 3.25, h: 3.5, align: 'right', valign: 'top' });
 
     } else {
-      // سلایدی ستاندارد بە خاڵە زانستییەکان و وێنەی پەیوەندیدار
       const imgData = slideImages[idx];
       const hasImg = Boolean(imgData);
 
@@ -1395,7 +1328,7 @@ async function buildPptBlob(data) {
   });
 
   const rawPptBlob = await pptx.write({ outputType: 'blob' });
-  return await injectPowerPointMotion(rawPptBlob);
+  return await injectPowerPointTransitions(rawPptBlob);
 }
 
 function splitLongParagraph(text, maxChars = 280) {
@@ -1455,68 +1388,13 @@ async function buildPdfBlob(data) {
   if (theme.style === 'modern') {
     coverSheet.style.background = `#${theme.bg}`;
     coverSheet.style.padding = '0';
-    coverSheet.innerHTML = `
-      <div style="flex:1; display:flex; flex-direction:column; justify-content:space-between; border-right:24px solid #${theme.primary}; padding:55px 50px;">
-        <div style="text-align:right;">
-          <div style="font-size:24px; font-weight:900; color:#${theme.primary}; margin-bottom:6px;">${cov.university}</div>
-          <div style="font-size:19px; font-weight:700; color:${cText};">${cov.department}</div>
-          <div style="width:120px; height:5px; background:#${theme.accent}; margin-top:18px; border-radius:4px;"></div>
-        </div>
-        <div style="padding:32px; background:#fff; border-radius:16px; box-shadow:0 8px 24px rgba(0,0,0,0.06); border-right:6px solid #${theme.accent};">
-          <div style="font-size:14px; color:#${theme.accent}; font-weight:800; margin-bottom:10px;">توێژینەوە و ڕاپۆرتی ئەکادیمی</div>
-          <h1 style="font-size:29px; font-weight:900; color:#181410; line-height:1.65;">${data.title}</h1>
-        </div>
-        <div style="background:#fff; border-radius:12px; padding:22px 26px; border:1px solid rgba(0,0,0,0.1); line-height:2.2; font-size:17px; color:#181410;">
-          ${cov.subject ? `<div><strong style="color:#${theme.primary};">ناوی وانە:</strong> ${cov.subject}</div>` : ''}
-          ${cov.student ? `<div><strong style="color:#${theme.primary};">ئامادەکردنی خوێندکار:</strong> ${cov.student}</div>` : ''}
-          ${cov.supervisor ? `<div><strong style="color:#${theme.primary};">سەرپەرشتیار:</strong> ${cov.supervisor}</div>` : ''}
-          <div><strong style="color:#${theme.primary};">ساڵی خوێندن:</strong> ${cov.year}</div>
-        </div>
-      </div>
-    `;
+    coverSheet.innerHTML = `<div style="flex:1; display:flex; flex-direction:column; justify-content:space-between; border-right:24px solid #${theme.primary}; padding:55px 50px;"><div style="text-align:right;"><div style="font-size:24px; font-weight:900; color:#${theme.primary}; margin-bottom:6px;">${cov.university}</div><div style="font-size:19px; font-weight:700; color:${cText};">${cov.department}</div><div style="width:120px; height:5px; background:#${theme.accent}; margin-top:18px; border-radius:4px;"></div></div><div style="padding:32px; background:#fff; border-radius:16px; box-shadow:0 8px 24px rgba(0,0,0,0.06); border-right:6px solid #${theme.accent};"><div style="font-size:14px; color:#${theme.accent}; font-weight:800; margin-bottom:10px;">توێژینەوە و ڕاپۆرتی ئەکادیمی</div><h1 style="font-size:29px; font-weight:900; color:#181410; line-height:1.65;">${data.title}</h1></div><div style="background:#fff; border-radius:12px; padding:22px 26px; border:1px solid rgba(0,0,0,0.1); line-height:2.2; font-size:17px; color:#181410;">${cov.subject ? `<div><strong style="color:#${theme.primary};">ناوی وانە:</strong> ${cov.subject}</div>` : ''}${cov.student ? `<div><strong style="color:#${theme.primary};">ئامادەکردنی خوێندکار:</strong> ${cov.student}</div>` : ''}${cov.supervisor ? `<div><strong style="color:#${theme.primary};">سەرپەرشتیار:</strong> ${cov.supervisor}</div>` : ''}<div><strong style="color:#${theme.primary};">ساڵی خوێندن:</strong> ${cov.year}</div></div></div>`;
   } else if (theme.style === 'bold') {
     coverSheet.style.background = `#${theme.primary}`;
-    coverSheet.innerHTML = `
-      <div style="flex:1; border:3px solid #${theme.accent}; border-radius:18px; padding:45px 35px; display:flex; flex-direction:column; justify-content:space-between; text-align:center; color:#fff;">
-        <div>
-          <div style="font-size:25px; font-weight:900; color:#fff; margin-bottom:8px;">${cov.university}</div>
-          <div style="font-size:19px; font-weight:600; color:rgba(255,255,255,0.9);">${cov.department}</div>
-          <div style="width:140px; height:4px; background:#${theme.accent}; margin:20px auto;"></div>
-        </div>
-        <div style="padding:36px 24px; background:rgba(255,255,255,0.1); border-radius:16px; border:1px solid rgba(255,255,255,0.25);">
-          <h1 style="font-size:29px; font-weight:900; color:#fff; line-height:1.65;">${data.title}</h1>
-        </div>
-        <div style="background:#fff; color:#181410; border-radius:12px; padding:22px 28px; text-align:right; line-height:2.2; font-size:17px;">
-          ${cov.subject ? `<div><strong style="color:#${theme.primary};">ناوی وانە:</strong> ${cov.subject}</div>` : ''}
-          ${cov.student ? `<div><strong style="color:#${theme.primary};">ئامادەکردنی خوێندکار:</strong> ${cov.student}</div>` : ''}
-          ${cov.supervisor ? `<div><strong style="color:#${theme.primary};">سەرپەرشتیار:</strong> ${cov.supervisor}</div>` : ''}
-          <div><strong style="color:#${theme.primary};">ساڵی خوێندن:</strong> ${cov.year}</div>
-        </div>
-      </div>
-    `;
+    coverSheet.innerHTML = `<div style="flex:1; border:3px solid #${theme.accent}; border-radius:18px; padding:45px 35px; display:flex; flex-direction:column; justify-content:space-between; text-align:center; color:#fff;"><div><div style="font-size:25px; font-weight:900; color:#fff; margin-bottom:8px;">${cov.university}</div><div style="font-size:19px; font-weight:600; color:rgba(255,255,255,0.9);">${cov.department}</div><div style="width:140px; height:4px; background:#${theme.accent}; margin:20px auto;"></div></div><div style="padding:36px 24px; background:rgba(255,255,255,0.1); border-radius:16px; border:1px solid rgba(255,255,255,0.25);"><h1 style="font-size:29px; font-weight:900; color:#fff; line-height:1.65;">${data.title}</h1></div><div style="background:#fff; color:#181410; border-radius:12px; padding:22px 28px; text-align:right; line-height:2.2; font-size:17px;">${cov.subject ? `<div><strong style="color:#${theme.primary};">ناوی وانە:</strong> ${cov.subject}</div>` : ''}${cov.student ? `<div><strong style="color:#${theme.primary};">ئامادەکردنی خوێندکار:</strong> ${cov.student}</div>` : ''}${cov.supervisor ? `<div><strong style="color:#${theme.primary};">سەرپەرشتیار:</strong> ${cov.supervisor}</div>` : ''}<div><strong style="color:#${theme.primary};">ساڵی خوێندن:</strong> ${cov.year}</div></div></div>`;
   } else {
     coverSheet.style.background = `linear-gradient(180deg, #${theme.bg} 0%, #FFFFFF 35%, #FFFFFF 75%, #${theme.bg} 100%)`;
-    coverSheet.innerHTML = `
-      <div style="flex:1; border:4px double #${theme.accent}; padding:45px 35px; display:flex; flex-direction:column; justify-content:space-between; text-align:center;">
-        <div>
-          <div style="font-size:25px; font-weight:900; color:#${theme.primary}; margin-bottom:8px;">${cov.university}</div>
-          <div style="font-size:20px; font-weight:700; color:#181410;">${cov.department}</div>
-          <div style="width:140px; height:4px; background:#${theme.accent}; margin:20px auto;"></div>
-        </div>
-
-        <div style="padding:36px 24px; border-top:2.5px solid #${theme.primary}; border-bottom:2.5px solid #${theme.primary}; background:rgba(0,0,0,0.02);">
-          <div style="font-size:15px; color:#5C5346; margin-bottom:12px; font-weight:700;">ڕاپۆرتی ئەکادیمی</div>
-          <h1 style="font-size:28px; font-weight:900; color:#181410; line-height:1.65;">${data.title}</h1>
-        </div>
-
-        <div style="background:#fff; border:2px solid #${theme.accent}; border-radius:12px; padding:22px 28px; text-align:right; line-height:2.3; font-size:17.5px;">
-          ${cov.subject ? `<div><strong style="color:#${theme.primary};">ناوی وانە:</strong> ${cov.subject}</div>` : ''}
-          ${cov.student ? `<div><strong style="color:#${theme.primary};">ئامادەکردنی خوێندکار:</strong> ${cov.student}</div>` : ''}
-          ${cov.supervisor ? `<div><strong style="color:#${theme.primary};">سەرپەرشتیار:</strong> ${cov.supervisor}</div>` : ''}
-          <div><strong style="color:#${theme.primary};">ساڵی خوێندن:</strong> ${cov.year}</div>
-        </div>
-      </div>
-    `;
+    coverSheet.innerHTML = `<div style="flex:1; border:4px double #${theme.accent}; padding:45px 35px; display:flex; flex-direction:column; justify-content:space-between; text-align:center;"><div><div style="font-size:25px; font-weight:900; color:#${theme.primary}; margin-bottom:8px;">${cov.university}</div><div style="font-size:20px; font-weight:700; color:#181410;">${cov.department}</div><div style="width:140px; height:4px; background:#${theme.accent}; margin:20px auto;"></div></div><div style="padding:36px 24px; border-top:2.5px solid #${theme.primary}; border-bottom:2.5px solid #${theme.primary}; background:rgba(0,0,0,0.02);"><div style="font-size:15px; color:#5C5346; margin-bottom:12px; font-weight:700;">ڕاپۆرتی ئەکادیمی</div><h1 style="font-size:28px; font-weight:900; color:#181410; line-height:1.65;">${data.title}</h1></div><div style="background:#fff; border:2px solid #${theme.accent}; border-radius:12px; padding:22px 28px; text-align:right; line-height:2.3; font-size:17.5px;">${cov.subject ? `<div><strong style="color:#${theme.primary};">ناوی وانە:</strong> ${cov.subject}</div>` : ''}${cov.student ? `<div><strong style="color:#${theme.primary};">ئامادەکردنی خوێندکار:</strong> ${cov.student}</div>` : ''}${cov.supervisor ? `<div><strong style="color:#${theme.primary};">سەرپەرشتیار:</strong> ${cov.supervisor}</div>` : ''}<div><strong style="color:#${theme.primary};">ساڵی خوێندن:</strong> ${cov.year}</div></div></div>`;
   }
 
   const coverCanvas = await html2canvas(coverSheet, canvasOpts);
@@ -1628,24 +1506,18 @@ async function copyFileText(fileId, btn) {
   setTimeout(() => { btn.innerHTML = oldText; }, 2000);
 }
 
-function triggerNativeFileOpen(ready, fileType) {
-  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
-
-  if (isIOS && fileType === 'ppt') {
-    const url = URL.createObjectURL(ready.blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = ready.fileName;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 8000);
-    return;
-  }
-
-  if (navigator.canShare && navigator.canShare({ files: [ready.file] })) {
-    navigator.share({ files: [ready.file] }).catch(() => {});
-    return;
+// کردنەوەی فەرمیی iOS Share Sheet بۆ هەموو فایلەکان تا لە ناو ئەپی Google و Safari یەکسەر بکرێتەوە
+async function triggerNativeFileOpen(ready) {
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        files: [ready.file],
+        title: ready.fileName
+      });
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
   }
 
   const url = URL.createObjectURL(ready.blob);
@@ -1679,7 +1551,7 @@ async function openOrDownloadFile(fileId, btn) {
     btn.disabled = false;
   }
 
-  triggerNativeFileOpen(ready, data.fileType);
+  await triggerNativeFileOpen(ready);
 }
 
 async function prepareFileObject(fileId, data) {
@@ -1706,6 +1578,7 @@ async function prepareFileObject(fileId, data) {
 }
 
 function renderFileCard(container, data, isNew = false) {
+  container.classList.add('card-host');
   const fileId = 'file_' + Math.random().toString(36).slice(2, 9);
   generatedFiles[fileId] = data;
   const type = data.fileType;
@@ -1719,7 +1592,7 @@ function renderFileCard(container, data, isNew = false) {
     iconText = 'P';
     subText = 'فایلی PowerPoint بە وێنە، چارت و جووڵەوە (.pptx)';
     btnText = '📊 کردنەوە لە PowerPoint';
-    waitText = '🎨 ئامادەکردنی سلاید و وێنە و چارت...';
+    waitText = '🎨 ئامادەکردنی سلاید و وێنەکان...';
   } else if (type === 'pdf') {
     iconText = 'PDF';
     subText = 'فایلی PDF قیاسی A4 (.pdf)';
@@ -1738,29 +1611,7 @@ function renderFileCard(container, data, isNew = false) {
     }).join('');
   }
 
-  container.innerHTML = `
-    <div class="doc-card">
-      <div class="doc-header">
-        <div class="doc-icon ${type}">${iconText}</div>
-        <div>
-          <div class="doc-title">${data.title}</div>
-          <div class="doc-sub">${subText}</div>
-        </div>
-      </div>
-      <div class="doc-actions">
-        <button type="button" class="btn-open-app ${type}" id="btn_${fileId}" disabled onclick="openOrDownloadFile('${fileId}', this)">
-          ${waitText}
-        </button>
-        <button type="button" class="btn-copy" onclick="copyFileText('${fileId}', this)">
-          📋 کۆپی
-        </button>
-        <button type="button" class="btn-preview" onclick="this.parentElement.nextElementSibling.classList.toggle('open')">
-          👁️ خوێندنەوە
-        </button>
-      </div>
-      <div class="preview-box">${previewHtml}</div>
-    </div>
-  `;
+  container.innerHTML = `<div class="doc-card"><div class="doc-header"><div class="doc-icon ${type}">${iconText}</div><div><div class="doc-title">${data.title}</div><div class="doc-sub">${subText}</div></div></div><div class="doc-actions"><button type="button" class="btn-open-app ${type}" id="btn_${fileId}" disabled onclick="openOrDownloadFile('${fileId}', this)">${waitText}</button><button type="button" class="btn-copy" onclick="copyFileText('${fileId}', this)">📋 کۆپی</button><button type="button" class="btn-preview" onclick="this.parentElement.nextElementSibling.classList.toggle('open')">👁️ خوێندنەوە</button></div><div class="preview-box">${previewHtml}</div></div>`;
 
   prepareFileObject(fileId, data).then(() => {
     const b = document.getElementById('btn_' + fileId);
@@ -1790,7 +1641,7 @@ async function saveImageToPhone(imgId, btn) {
     const blob = await res.blob();
     const file = new File([blob], 'image.png', { type: 'image/png' });
 
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    if (navigator.share) {
       await navigator.share({
         files: [file],
         title: 'وێنە'
@@ -1812,13 +1663,9 @@ async function saveImageToPhone(imgId, btn) {
 }
 
 function renderImageCard(container, imageUrl) {
+  container.classList.add('card-host');
   const imgId = 'img_' + Math.random().toString(36).slice(2, 9);
-  container.innerHTML = `
-    <div class="img-wrap">
-      <img id="${imgId}" class="ai-out" src="${imageUrl}" alt="Image">
-      <button type="button" class="btn-save-img" onclick="saveImageToPhone('${imgId}', this)">📥 خەزنکردنی وێنە لە مۆبایلدا</button>
-    </div>
-  `;
+  container.innerHTML = `<div class="img-wrap"><img id="${imgId}" class="ai-out" src="${imageUrl}" alt="Image"><button type="button" class="btn-save-img" onclick="saveImageToPhone('${imgId}', this)">📥 خەزنکردنی وێنە لە مۆبایلدا</button></div>`;
 }
 
 f.onsubmit = async e => {
