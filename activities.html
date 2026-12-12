@@ -32,6 +32,32 @@ section{max-width:800px; margin:0 auto; padding:48px 24px;}
 .tag{display:inline-block; font-size:12px; font-weight:700; color:var(--red); text-transform:uppercase; letter-spacing:1px; margin-bottom:10px;}
 .title{font-size:26px; font-weight:900; margin-bottom:10px;}
 .sub{font-size:14.5px; color:var(--ink-soft); margin-bottom:30px; line-height:1.85;}
+
+/* بەشی پۆستە ڕاستەوخۆکانی فەیسبووک */
+.fb-feed-box{
+  background:#fff; border:1.5px solid var(--gold); border-radius:12px;
+  padding:20px; margin-bottom:42px; box-shadow:0 4px 16px rgba(24,20,16,0.06);
+}
+.fb-feed-header{
+  display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;
+  gap:10px; border-bottom:1px solid var(--line); padding-bottom:12px; margin-bottom:16px;
+}
+.fb-feed-title{
+  font-size:16px; font-weight:800; color:var(--black); display:flex; align-items:center; gap:8px;
+}
+.live-dot{
+  width:9px; height:9px; border-radius:50%; background:var(--green); display:inline-block;
+  box-shadow:0 0 0 3px rgba(28,107,69,0.2);
+}
+.fb-direct-link{
+  font-size:12px; font-weight:700; color:var(--red); text-decoration:none;
+  border:1px solid var(--red); padding:4px 10px; border-radius:6px;
+}
+.fb-direct-link:hover{background:var(--red); color:#fff;}
+.fb-wrapper{
+  width:100%; max-width:500px; margin:0 auto; overflow:hidden; text-align:center;
+}
+
 .log{border-right:2px solid var(--gold); padding-right:20px;}
 .entry{position:relative; margin-bottom:32px;}
 .entry::before{content:""; position:absolute; right:-26px; top:4px; width:10px; height:10px; border-radius:50%; background:var(--red);}
@@ -42,10 +68,13 @@ section{max-width:800px; margin:0 auto; padding:48px 24px;}
 .entry p + p{margin-top:10px;}
 
 footer{border-top:1px solid var(--line); padding:30px 24px; text-align:center; font-size:12px; color:var(--ink-soft); max-width:1180px; margin:0 auto;}
-@media (max-width:768px){.nav-links{display:none;} section{padding:36px 20px;} .nav-actions { width: 100%; justify-content: center; margin-top: 10px; }}
+@media (max-width:768px){.nav-links{display:none;} section{padding:36px 20px;} .nav-actions { width: 100%; justify-content: center; margin-top: 10px; } .fb-feed-box{padding:14px;}}
 </style>
 </head>
 <body>
+
+<div id="fb-root"></div>
+<script async defer crossorigin="anonymous" src="https://connect.facebook.net/ar_AR/sdk.js#xfbml=1&version=v21.0"></script>
 
 <header>
   <nav>
@@ -71,6 +100,32 @@ footer{border-top:1px solid var(--line); padding:30px 24px; text-align:center; f
   <h2 class="title" data-i18n="title_log">کارو چالاکیەکانی بەش</h2>
   <p class="sub" data-i18n="sub_log">ئەمە تۆمارێکی زنجیرەییە — هەر ڕووداوێکی ڕاستی (بەشداری لە کۆنفڕانس، توێژینەوەی مامۆستا، وۆرکشۆپ...) وەک تۆمارێکی نوێ لەسەرەوە زیاد دەکرێت.</p>
 
+  <!-- بەشی پۆستە ڕاستەوخۆکانی پەیجی فەرمیی بەش لە فەیسبووک -->
+  <div class="fb-feed-box">
+    <div class="fb-feed-header">
+      <div class="fb-feed-title">
+        <span class="live-dot"></span>
+        <span data-i18n="fb_live_title">نوێترین پۆستەکانی پەیجی فەرمیی بەش (ڕاستەوخۆ)</span>
+      </div>
+      <a href="https://www.facebook.com/share/1Cv19Hyayg/?mibextid=wwXIfr" target="_blank" rel="noopener" class="fb-direct-link" data-i18n="fb_open_page">کردنەوەی پەیج ↗</a>
+    </div>
+    <div class="fb-wrapper">
+      <div class="fb-page" 
+           data-href="https://www.facebook.com/share/1Cv19Hyayg/?mibextid=wwXIfr" 
+           data-tabs="timeline" 
+           data-width="500" 
+           data-height="600" 
+           data-small-header="false" 
+           data-adapt-container-width="true" 
+           data-hide-cover="false" 
+           data-show-facepile="false">
+        <blockquote cite="https://www.facebook.com/share/1Cv19Hyayg/?mibextid=wwXIfr" class="fb-xfbml-parse-ignore">
+          <a href="https://www.facebook.com/share/1Cv19Hyayg/?mibextid=wwXIfr">بەشی پەیوەندییە گشتییەکان - زانکۆی سلێمانی</a>
+        </blockquote>
+      </div>
+    </div>
+  </div>
+
   <div class="log">
     <div class="entry">
       <div class="date" data-i18n="d_date">١٥ی تشرینی یەکەمی ٢٠٢٦ (پێنجشەممە)</div>
@@ -82,7 +137,7 @@ footer{border-top:1px solid var(--line); padding:30px 24px; text-align:center; f
     <div class="entry">
       <div class="date" data-i18n="c_date">٢٠-٢١ی ئۆکتۆبەری ٢٠٢٦</div>
       <h4 data-i18n="c_title">بەشداریکردنی کارا و بەرچاو لە کۆنفرانسی نێودەوڵەتی (شۆڕشی نوێ لە باشووری کوردستان)</h4>
-      <p data-i18n="c_desc1">لە ڕۆژانی ٢٠-٢١ی ئۆکتۆبەری ٢٠٢٦، کۆلێجی زانستە مرۆڤایەتییەکان کۆنفرانسی نێودەوڵەتی (شۆڕشی نوێ لە باشووری کوردستان) سازکرد. خوێندکارانی ئازیزمان، بە سەرپەرشتی بەڕێزان (پ.د. لانە سابیر محەمەد، سەرۆکی بەشی پەیوەندییە گشتییەکان، و م.ی. دانا سالح محەمەد، و پ.ی.د. محەمەد کەریم، مامۆستایانی بەشەکان)، توانیان وەک لیژنەی ئامادەکاری و پرۆتۆکۆڵ بەوپەڕی دڵسۆزی و خەمخۆری کارەکانیان جێبەجێ بکەن.</p>
+      <p data-i18n="c_desc1">لە ڕۆژانی ٢٠-٢١ی ئۆکتۆبەری ٢٠٢٦، کۆلێجی زانستە مرۆڤایەتییەکان کۆنفرانسی نێودەوڵەتی (شۆڕشی نوێ لە باشووری کوردستان) سازکرد. خوێندکارانی ئازیزمان، بە سەرپەرشتی بەڕێزان (پ.د. لانە سابیر محەمەد، سەرۆکی بەشی پەیوەندییە گشتییەکان، و م.ی. دانا سالح محەمەد، و پ.ی.د. محەممەد کەریم، مامۆستایانی بەشەکان)، توانیان وەک لیژنەی ئامادەکاری و پرۆتۆکۆڵ بەوپەڕی دڵسۆزی و خەمخۆری کارەکانیان جێبەجێ بکەن.</p>
       <p data-i18n="c_desc2">دەسخۆشی ئاڕاستەی یەک بەیەکتان دەکەین، جێگەی شانازین، هەمیشە سەرکەوتوو بن.</p>
       <img src="IMG_7975.jpeg" alt="خوێندکارانی بەشی پەیوەندییە گشتییەکان لە کۆنفرانسی نێودەوڵەتی">
     </div>
@@ -103,6 +158,8 @@ footer{border-top:1px solid var(--line); padding:30px 24px; text-align:center; f
       "tag_log": "تۆماری ڕۆژانە",
       "title_log": "کارو چالاکیەکانی بەش",
       "sub_log": "ئەمە تۆمارێکی زنجیرەییە — هەر ڕووداوێکی ڕاستی (بەشداری لە کۆنفڕانس، توێژینەوەی مامۆستا، وۆرکشۆپ...) وەک تۆمارێکی نوێ لەسەرەوە زیاد دەکرێت.",
+      "fb_live_title": "نوێترین پۆستەکانی پەیجی فەرمیی بەش (ڕاستەوخۆ)",
+      "fb_open_page": "کردنەوەی پەیج ↗",
       "d_date": "١٥ی تشرینی یەکەمی ٢٠٢٦ (پێنجشەممە)",
       "d_title": "گفتوگۆی تێزی دکتۆراکەی مامۆستای بەش بە سەرکەوتوویی ئەنجامدرا",
       "d_desc": "ڕۆژی پێنجشەممە ١٥/١٠/٢٠٢٦ مامۆستای بەشەکەمان د. محەمەد کەریم بە سەرکەوتوویی گفتوگۆی تێزی دکتۆراکەی ئەنجامدا، بەناوی سەرۆکایەتی بەش و مامۆستایانەوە جوانترین پیرۆزبایی ئاراستە دەکەین، هیوادارین ئەم دەستکەوتە زانستییە ببێتە هۆی زیاتر پێشکەوتن و سەرکەوتن لە ژیانی زانستی و ئەکادیمیدا.",
@@ -120,6 +177,8 @@ footer{border-top:1px solid var(--line); padding:30px 24px; text-align:center; f
       "tag_log": "Daily Record",
       "title_log": "Department Activities & Events",
       "sub_log": "This is a chronological log — every real event (conference participation, staff research, workshop...) is added as a new entry at the top.",
+      "fb_live_title": "Latest Official Facebook Page Posts (Live)",
+      "fb_open_page": "Open Page ↗",
       "d_date": "October 15, 2026 (Thursday)",
       "d_title": "PhD Dissertation Defense of Department Lecturer Successfully Conducted",
       "d_desc": "On Thursday, October 15, 2026, our department lecturer Dr. Mohammed Karim successfully defended his PhD dissertation. On behalf of the department presidency and lecturers, we extend our warmest congratulations. We hope this scientific achievement leads to further progress and success in his academic and scientific life.",
