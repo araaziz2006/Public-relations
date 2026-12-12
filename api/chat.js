@@ -7,8 +7,10 @@ const SITE_PAGES = [
   'https://publicrelationsdep.com/activities.html'
 ];
 
-// ناوی ڕاستەقینە و فەرمیی خێراترین مۆدێلی گووگڵ
-const PRIMARY_MODEL = 'gemini-3.5-flash-lite';
+// مۆدێلی خێرا بۆ چاتی ئاسایی و مۆدێلی بەهێزی Pro بۆ ڕاپۆرت و شیکردنەوەی قورس
+const FAST_MODEL = 'gemini-3.5-flash-lite';
+const PRO_MODEL = 'gemini-3.5-pro';
+const PRO_FALLBACK = 'gemini-2.5-pro';
 
 let cachedSiteData = '';
 let lastFetchTime = 0;
@@ -68,7 +70,7 @@ module.exports = async (req, res) => {
   // ٠. گۆڕینی دەنگی کوردی بۆ نووسینی پاک لە ڕێگەی Gemini
   if (action === 'transcribe' && audio && audio.base64) {
     try {
-      const trRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${PRIMARY_MODEL}:generateContent`, {
+      const trRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${FAST_MODEL}:generateContent`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
         body: JSON.stringify({
@@ -90,10 +92,10 @@ module.exports = async (req, res) => {
 
   const isDocOrQuizRequest = /وۆرد|word|pdf|پی دی ئێف|پاوەرپۆینت|ppt|سڵاید|سلاید|ڕاپۆرت|توێژینەوە|سیمینار|تاقیکردنەوە|کویز|quiz/i.test(prompt);
 
-  // ١. دروستکردنی وێنەی پڕۆفیشناڵ
+  // ١. دروستکردنی وێنەی پڕۆفیشناڵ لە ڕێگەی مۆدێلە فەرمییەکانی گووگڵ (Imagen 3)
   if (!attachment && !isDocOrQuizRequest && (action === 'image' || (prompt && /وێنە|پۆستەر|لۆگۆ|image|draw|photo/i.test(prompt)))) {
     try {
-      const prepRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${PRIMARY_MODEL}:generateContent`, {
+      const prepRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${FAST_MODEL}:generateContent`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
         body: JSON.stringify({
@@ -121,53 +123,56 @@ Return ONLY a valid JSON object (no markdown, no explanation) with two fields:
       } catch (e) {}
 
       let finalBase64 = null;
-      const hfToken = process.env.HF_TOKEN;
 
-      if (hfToken) {
-        const hfModels = [
-          'https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-dev',
-          'https://router.huggingface.co/hf-inference/models/stabilityai/stable-diffusion-xl-base-1.0',
-          'https://router.huggingface.co/fal-ai/fal-ai/flux/dev'
-        ];
-
-        for (const modelUrl of hfModels) {
-          try {
-            const payload = modelUrl.includes('fal-ai')
-              ? { prompt: visualPrompt }
-              : { inputs: visualPrompt };
-
-            const imgRes = await fetch(modelUrl, {
-              method: 'POST',
-              headers: {
-                'Authorization': `Bearer ${hfToken}`,
-                'Content-Type': 'application/json'
-              },
-              body: JSON.stringify(payload)
-            });
-
-            if (imgRes.ok) {
-              const ct = imgRes.headers.get('content-type') || '';
-              if (ct.includes('image/')) {
-                const ab = await imgRes.arrayBuffer();
-                finalBase64 = Buffer.from(ab).toString('base64');
-                break;
-              } else {
-                const json = await imgRes.json().catch(() => ({}));
-                const imgLink = json.images?.[0]?.url || json.data?.[0]?.url;
-                if (imgLink) {
-                  const dl = await fetch(imgLink);
-                  if (dl.ok) {
-                    const ab = await dl.arrayBuffer();
-                    finalBase64 = Buffer.from(ab).toString('base64');
-                    break;
-                  }
-                }
-              }
+      // هەوڵی یەکەم: مۆدێلی فەرمیی Google Imagen 3 (کوالێتی زۆر بەرز و خێرا)
+      try {
+        const imagenRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey
+          },
+          body: JSON.stringify({
+            instances: [{ prompt: visualPrompt }],
+            parameters: {
+              sampleCount: 1,
+              aspectRatio: '1:1'
             }
-          } catch (e) {}
+          })
+        });
+
+        if (imagenRes.ok) {
+          const imagenData = await imagenRes.json();
+          const b64 = imagenData.predictions?.[0]?.bytesBase64Encoded;
+          if (b64) finalBase64 = b64;
         }
+      } catch (e) {}
+
+      // هەوڵی دووەم (یەدەگ): مۆدێلی وێنەی ناو Gemini
+      if (!finalBase64) {
+        try {
+          const gemImgRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': apiKey
+            },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: visualPrompt }] }],
+              generationConfig: { responseModalities: ['IMAGE'] }
+            })
+          });
+
+          if (gemImgRes.ok) {
+            const gemImgData = await gemImgRes.json();
+            const parts = gemImgData.candidates?.[0]?.content?.parts || [];
+            const imgPart = parts.find(p => p.inlineData && p.inlineData.data);
+            if (imgPart) finalBase64 = imgPart.inlineData.data;
+          }
+        } catch (e) {}
       }
 
+      // هەوڵی سێیەم (یەدەگی دەرەکی)
       if (!finalBase64) {
         const seed = Math.floor(Math.random() * 999999);
         const fallbackUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(visualPrompt)}?width=1024&height=1024&seed=${seed}&nologo=true&model=flux`;
@@ -335,6 +340,10 @@ ${cachedSiteData}`;
   const wantsJsonOutput = /وۆرد|word|pdf|پی دی ئێف|پاوەرپۆینت|ppt|سڵاید|سلاید|ڕاپۆرت|توێژینەوە|سیمینار|تاقیکردنەوە|کویز|quiz/i.test(lastUserText);
   const needsLiveSearch = !wantsJsonOutput && /ئەمڕۆ|ئێستا|هەواڵ|نرخ|کەشوهەوا|یاری|٢٠٢٦|2026|تازەترین|نوێترین|news|price|weather|today/i.test(lastUserText);
 
+  // هەڵبژاردنی مۆدێلی Pro بۆ فایل و شیکردنەوەی مەلزەمە، و Lite بۆ چاتی خێرا
+  const useProModel = wantsJsonOutput || Boolean(attachment) || /توێژینەوەی دەرچوون|بەیاننامە|کەمپین|قەیران/i.test(lastUserText);
+  const selectedModel = useProModel ? PRO_MODEL : FAST_MODEL;
+
   try {
     const basePayload = {
       systemInstruction: { parts: [{ text: SYSTEM }] },
@@ -349,7 +358,7 @@ ${cachedSiteData}`;
       ? { ...basePayload, tools: [{ googleSearch: {} }] }
       : basePayload;
 
-    let r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${PRIMARY_MODEL}:streamGenerateContent?alt=sse`, {
+    let r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${selectedModel}:streamGenerateContent?alt=sse`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -358,8 +367,20 @@ ${cachedSiteData}`;
       body: JSON.stringify(requestPayload)
     });
 
-    if (!r.ok && needsLiveSearch) {
-      r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${PRIMARY_MODEL}:streamGenerateContent?alt=sse`, {
+    // ئەگەر مۆدێلی Proـی یەکەم بەردەست نەبوو، بچۆ سەر Proـی یەدەگ پاشان Fast
+    if (!r.ok && useProModel) {
+      r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${PRO_FALLBACK}:streamGenerateContent?alt=sse`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey
+        },
+        body: JSON.stringify(basePayload)
+      });
+    }
+
+    if (!r.ok) {
+      r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${FAST_MODEL}:streamGenerateContent?alt=sse`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
