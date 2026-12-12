@@ -1145,10 +1145,9 @@ async function buildPptBlob(data) {
   return await pptx.write({ outputType: 'blob' });
 }
 
-// دابەشکردنی پاراگرافە زۆر درێژەکان تا لە کۆتایی پەڕەی PDF بۆشایی گەورە دروست نەبێت
-function splitLongParagraph(text, maxChars = 420) {
+function splitLongParagraph(text, maxChars = 280) {
   if (text.length <= maxChars) return [text];
-  const sentences = text.split(/(?<=[.؟!])\s+/);
+  const sentences = text.split(/(?<=[.؟!،])\s+/);
   const chunks = [];
   let current = '';
 
@@ -1170,14 +1169,27 @@ async function buildPdfBlob(data) {
   const { jsPDF } = window.jspdf;
   const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
 
+  // دەرەوەی شاشە بەڵام بە پێوانەی جێگیر تا html2canvas لە مۆبایلدا نەیبرێت
   const wrapper = document.createElement('div');
-  wrapper.style.cssText = 'position:fixed; top:0; left:0; width:794px; z-index:-999; pointer-events:none; background:#fff;';
+  wrapper.style.cssText = 'position:absolute; top:0; left:-9999px; width:794px; background:#fff; pointer-events:none;';
   document.body.appendChild(wrapper);
+
+  const canvasOpts = {
+    scale: 2,
+    useCORS: true,
+    backgroundColor: '#ffffff',
+    width: 794,
+    height: 1123,
+    windowWidth: 794,
+    windowHeight: 1123,
+    scrollX: 0,
+    scrollY: 0
+  };
 
   function createA4Sheet() {
     const sheet = document.createElement('div');
     sheet.dir = 'rtl';
-    sheet.style.cssText = 'width:794px; height:1123px; background:#fff; color:#181410; font-family:"Noto Kufi Arabic",Tahoma,Arial,sans-serif; padding:44px 50px; box-sizing:border-box; display:flex; flex-direction:column; justify-content:space-between; letter-spacing:normal; word-spacing:normal;';
+    sheet.style.cssText = 'width:794px; height:1123px; background:#fff; color:#181410; font-family:"Noto Kufi Arabic",Tahoma,Arial,sans-serif; padding:42px 50px; box-sizing:border-box; display:flex; flex-direction:column; justify-content:space-between; overflow:hidden;';
     wrapper.innerHTML = '';
     wrapper.appendChild(sheet);
     return sheet;
@@ -1207,8 +1219,8 @@ async function buildPdfBlob(data) {
     </div>
   `;
 
-  const coverCanvas = await html2canvas(coverSheet, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
-  pdf.addImage(coverCanvas.toDataURL('image/jpeg', 0.96), 'JPEG', 0, 0, 210, 297);
+  const coverCanvas = await html2canvas(coverSheet, canvasOpts);
+  pdf.addImage(coverCanvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, 210, 297);
 
   const items = [];
   (data.sections || []).forEach(sec => {
@@ -1220,68 +1232,67 @@ async function buildPdfBlob(data) {
       if (isEn) {
         items.push({ type: 'para', text: cleanP, isEn: true });
       } else {
-        const subChunks = splitLongParagraph(cleanP, 420);
+        const subChunks = splitLongParagraph(cleanP, 280);
         subChunks.forEach(chunk => items.push({ type: 'para', text: chunk, isEn: false }));
       }
     });
   });
 
-  let pageNum = 2;
-  let currentSheet = createA4Sheet();
-  let contentDiv = document.createElement('div');
-  contentDiv.style.cssText = 'flex:1; overflow:hidden;';
-  let footer = document.createElement('div');
-  footer.style.cssText = 'text-align:center; font-size:13px; color:#5C5346; padding-top:8px; border-top:1px solid #ddd; flex-shrink:0;';
-  footer.textContent = `- ${pageNum} -`;
-  currentSheet.append(contentDiv, footer);
+  function setupPage(pNum) {
+    const sheet = createA4Sheet();
+    const box = document.createElement('div');
+    box.style.cssText = 'height:985px; overflow:hidden; display:block;';
+    const foot = document.createElement('div');
+    foot.style.cssText = 'height:34px; text-align:center; font-size:13px; color:#5C5346; padding-top:8px; border-top:1px solid #ddd;';
+    foot.textContent = `- ${pNum} -`;
+    sheet.append(box, foot);
+    return { sheet, box };
+  }
 
-  // بەرزیی گونجاو بۆ پڕکردنەوەی تەواوی لاپەڕەی A4 بەبێ بۆشایی گەورە
-  const SAFE_HEIGHT = 960;
+  let pageNum = 2;
+  let { sheet: currentSheet, box: contentDiv } = setupPage(pageNum);
+  const MAX_BOX_HEIGHT = 965;
 
   for (let i = 0; i < items.length; i++) {
     const item = items[i];
     const el = document.createElement(item.type === 'heading' ? 'h2' : 'p');
 
     if (item.type === 'heading') {
-      el.style.cssText = 'color:#A82823; font-size:19.5px; font-weight:800; border-bottom:2px solid #B8892B; padding-bottom:5px; margin-top:16px; margin-bottom:10px;';
+      el.style.cssText = 'color:#A82823; font-size:19.5px; font-weight:800; border-bottom:2px solid #B8892B; padding-bottom:5px; margin-top:14px; margin-bottom:10px;';
       el.textContent = item.text;
     } else if (item.isEn) {
       el.dir = 'ltr';
       el.style.cssText = 'font-family:Arial,Helvetica,sans-serif; unicode-bidi:isolate; font-size:14.5px; line-height:1.65; text-align:left; color:#181410; margin-bottom:10px;';
       el.textContent = item.text;
     } else {
-      el.style.cssText = 'font-size:16px; line-height:1.9; text-align:justify; color:#181410; margin-bottom:12px;';
+      el.style.cssText = 'font-size:16px; line-height:1.88; text-align:justify; color:#181410; margin-bottom:10px;';
       el.textContent = item.text;
     }
 
     contentDiv.appendChild(el);
 
-    // ئەگەر سەردێڕێک کەوتە کۆتایی پەڕە و جێگەی پاراگرافی دوای خۆی نەما، با سەردێڕەکەش بچێتە پەڕەی دواتر
-    const isOrphanHeading = item.type === 'heading' && contentDiv.scrollHeight > (SAFE_HEIGHT - 130) && contentDiv.children.length > 1;
+    const usedHeight = el.offsetTop + el.offsetHeight;
+    const isOrphanHeading = item.type === 'heading' && usedHeight > (MAX_BOX_HEIGHT - 120) && contentDiv.children.length > 1;
 
-    if ((contentDiv.scrollHeight > SAFE_HEIGHT && contentDiv.children.length > 1) || isOrphanHeading) {
+    if ((usedHeight > MAX_BOX_HEIGHT && contentDiv.children.length > 1) || isOrphanHeading) {
       contentDiv.removeChild(el);
 
-      const canvas = await html2canvas(currentSheet, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
+      const canvas = await html2canvas(currentSheet, canvasOpts);
       pdf.addPage();
-      pdf.addImage(canvas.toDataURL('image/jpeg', 0.96), 'JPEG', 0, 0, 210, 297);
+      pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, 210, 297);
 
       pageNum++;
-      currentSheet = createA4Sheet();
-      contentDiv = document.createElement('div');
-      contentDiv.style.cssText = 'flex:1; overflow:hidden;';
-      footer = document.createElement('div');
-      footer.style.cssText = 'text-align:center; font-size:13px; color:#5C5346; padding-top:8px; border-top:1px solid #ddd; flex-shrink:0;';
-      footer.textContent = `- ${pageNum} -`;
-      currentSheet.append(contentDiv, footer);
+      const next = setupPage(pageNum);
+      currentSheet = next.sheet;
+      contentDiv = next.box;
       contentDiv.appendChild(el);
     }
   }
 
   if (contentDiv.children.length > 0) {
-    const canvas = await html2canvas(currentSheet, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
+    const canvas = await html2canvas(currentSheet, canvasOpts);
     pdf.addPage();
-    pdf.addImage(canvas.toDataURL('image/jpeg', 0.96), 'JPEG', 0, 0, 210, 297);
+    pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, 210, 297);
   }
 
   wrapper.remove();
@@ -1313,14 +1324,25 @@ async function copyFileText(fileId, btn) {
   setTimeout(() => { btn.innerHTML = oldText; }, 2000);
 }
 
-function openOrDownloadFile(fileId, btn) {
+async function openOrDownloadFile(fileId, btn) {
   const data = generatedFiles[fileId];
   if (!data) return;
 
-  const ready = prebuiltFiles[fileId];
+  let ready = prebuiltFiles[fileId];
   if (!ready) {
-    alert('فایلەکە خەریکی ئامادەبوونە، تکایە دوو چرکە چاوەڕێ بکە.');
-    return;
+    const oldTxt = btn.innerHTML;
+    btn.innerHTML = '⏳ ئامادەکردن...';
+    btn.disabled = true;
+    try {
+      ready = await prepareFileObject(fileId, data);
+    } catch (err) {
+      btn.innerHTML = oldTxt;
+      btn.disabled = false;
+      alert('کێشە لە دروستکردنی فایلەکە: ' + err.message);
+      return;
+    }
+    btn.innerHTML = oldTxt;
+    btn.disabled = false;
   }
 
   if (navigator.canShare && navigator.canShare({ files: [ready.file] })) {
@@ -1418,12 +1440,13 @@ function renderFileCard(container, data, isNew = false) {
       b.innerHTML = btnText;
       b.disabled = false;
     }
-  }).catch(() => {
+  }).catch((err) => {
     const b = document.getElementById('btn_' + fileId);
     if (b) {
       b.innerHTML = btnText;
       b.disabled = false;
     }
+    console.error('File build error:', err);
   });
 }
 
