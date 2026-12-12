@@ -335,9 +335,9 @@ button.send:disabled{opacity:.5;}
     <button type="button" class="chip special" onclick="startCrisisSimulator()">🎭 ڕاهێنانی قەیران (PR Simulator)</button>
     <button type="button" class="chip" onclick="triggerFileUpload()">📷 وێنەی مەلزەمە / PDF</button>
     <button type="button" class="chip" onclick="useTemplate('تاقیکردنەوەیەکی کارلێککار (کویز)م بۆ دروست بکە لەسەر: ')">📝 کویزی کارلێککار</button>
-    <button type="button" class="chip" onclick="useTemplate('ڕاپۆرتێکی ئەکادیمیم بۆ بکە بە فایلی وۆرد بە بەرگ و دیزاینی جوانەوە لەسەر: ')">📄 ڕاپۆرتی Word</button>
-    <button type="button" class="chip" onclick="useTemplate('ڕاپۆرتێکی ئەکادیمیم بۆ بکە بە فایلی PDF بە بەرگ و دیزاینی جوانەوە لەسەر: ')">📕 فایلی PDF</button>
-    <button type="button" class="chip" onclick="useTemplate('سیمینارێکی ٦ سلایدیم بۆ بکە بە فایلی پاوەرپۆینت بە بەرگ و دیزاینی جوانەوە لەسەر: ')">📊 سیمیناری PPT</button>
+    <button type="button" class="chip" onclick="useTemplate('ڕاپۆرتێکی ئەکادیمی زۆر درێژ و پڕ لە زانیاری (لانیکەم ٤ لاپەڕە) بۆ بکە بە فایلی وۆرد بە بەرگ و دیزاینی جوانەوە لەسەر: ')">📄 ڕاپۆرتی Word</button>
+    <button type="button" class="chip" onclick="useTemplate('ڕاپۆرتێکی ئەکادیمی زۆر درێژ و پڕ لە زانیاری (لانیکەم ٤ لاپەڕە) بۆ بکە بە فایلی PDF بە بەرگ و دیزاینی جوانەوە لەسەر: ')">📕 فایلی PDF</button>
+    <button type="button" class="chip" onclick="useTemplate('سیمینارێکی ٦ سلایدیم بۆ بکە بە فایلی پاوەرپۆینت بە بەرگ و دیزاینی جوانەوە و زانیاری زۆر لەسەر: ')">📊 سیمیناری PPT</button>
     <button type="button" class="chip" onclick="useTemplate('بەیاننامەیەکی ڕۆژنامەوانی (Press Release) پڕۆفیشناڵم بۆ بنووسە لەسەر: ')">📰 بەیاننامەی ڕۆژنامەوانی</button>
     <button type="button" class="chip" onclick="useTemplate('پلانێکی تەواوی کەمپینی پەیوەندییە گشتییەکانم بۆ دابنێ لەسەر: ')">📣 پلانی کەمپین</button>
     <button type="button" class="chip" onclick="useTemplate('یارمەتیم بدە بۆ دیاریکردنی ناونیشان و پرسیارەکانی توێژینەوەی دەرچوون لەسەر: ')">🎓 توێژینەوەی دەرچوون</button>
@@ -965,7 +965,12 @@ function cleanCoverData(cov) {
 async function applyKurdishTextToImage(base64Url, kurdishText) {
   if (!kurdishText || !kurdishText.trim()) return base64Url;
 
+  // دڵنیابوون لەوەی فۆنتەکە بە تەواوی بارکراوە
+  try {
+    await document.fonts.load('bold 40px "Noto Kufi Arabic"');
+  } catch(e) {}
   await document.fonts.ready;
+
   return new Promise((resolve) => {
     const img = new Image();
     img.onload = () => {
@@ -1207,7 +1212,8 @@ async function buildPdfBlob(data) {
   footer.textContent = `- ${pageNum} -`;
   currentSheet.append(contentDiv, footer);
 
-  const SAFE_HEIGHT = 930;
+  // گۆڕانکاری: ئەم بەرزییە کەمکرایەوە بۆ ئەوەی دەقەکان زۆر لە لاپەڕەکاندا جێگیر نەبن و لاپەڕەکان بەتاڵ نەبن
+  const SAFE_HEIGHT = 750;
 
   for (let i = 0; i < items.length; i++) {
     const item = items[i];
