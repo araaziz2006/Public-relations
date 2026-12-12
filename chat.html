@@ -365,6 +365,54 @@ if (window.pdfjsLib) {
   pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 }
 
+// پاککردنەوەی خۆکاری ڕێنووسی کوردی تا هیچ پیتێکی عەرەبی تێکەڵ نەبێت
+function normalizeKurdishText(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/ي/g, 'ی')
+    .replace(/ى/g, 'ی')
+    .replace(/ك/g, 'ک')
+    .replace(/ھ/g, 'ه')
+    .replace(/ة/g, 'ە')
+    .replace(/([ئابپتجچحخدرڕزژسشعغفڤقکگلڵمنوۆهەیێ])ه(?=\s|[،.؟!:\)\]]|$)/g, '$1ە')
+    .replace(/\s+([،.؟!:])/g, '$1');
+}
+
+function sanitizeFileData(data) {
+  if (!data || typeof data !== 'object') return data;
+  if (data.title) data.title = normalizeKurdishText(data.title);
+  if (data.cover) {
+    for (const k of Object.keys(data.cover)) {
+      data.cover[k] = normalizeKurdishText(data.cover[k]);
+    }
+  }
+  if (Array.isArray(data.sections)) {
+    data.sections.forEach(s => {
+      s.heading = normalizeKurdishText(s.heading);
+      s.content = normalizeKurdishText(s.content);
+    });
+  }
+  if (Array.isArray(data.slides)) {
+    data.slides.forEach(sl => {
+      sl.title = normalizeKurdishText(sl.title);
+      if (Array.isArray(sl.bullets)) sl.bullets = sl.bullets.map(normalizeKurdishText);
+      if (sl.rightTitle) sl.rightTitle = normalizeKurdishText(sl.rightTitle);
+      if (sl.leftTitle) sl.leftTitle = normalizeKurdishText(sl.leftTitle);
+      if (Array.isArray(sl.rightPoints)) sl.rightPoints = sl.rightPoints.map(normalizeKurdishText);
+      if (Array.isArray(sl.leftPoints)) sl.leftPoints = sl.leftPoints.map(normalizeKurdishText);
+      if (Array.isArray(sl.chartLabels)) sl.chartLabels = sl.chartLabels.map(normalizeKurdishText);
+    });
+  }
+  if (Array.isArray(data.questions)) {
+    data.questions.forEach(q => {
+      q.q = normalizeKurdishText(q.q);
+      if (Array.isArray(q.options)) q.options = q.options.map(normalizeKurdishText);
+      if (q.explanation) q.explanation = normalizeKurdishText(q.explanation);
+    });
+  }
+  return data;
+}
+
 let deferredPrompt = null;
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
@@ -482,7 +530,7 @@ function editUserProfile() {
     localStorage.removeItem('pr_user_profile');
   } else {
     const newInfo = prompt('قۆناغەکەت بنووسە (بۆ نموونە: قۆناغی دووەم):', currentInfo) || '';
-    userProfile = { name: newName.trim(), info: newInfo.trim() };
+    userProfile = { name: normalizeKurdishText(newName.trim()), info: normalizeKurdishText(newInfo.trim()) };
     localStorage.setItem('pr_user_profile', JSON.stringify(userProfile));
   }
   updateProfileButton();
@@ -504,12 +552,12 @@ function extractAndSaveUserProfile(text) {
 
   if (extractedName && extractedName.length >= 2 && extractedName.length <= 40) {
     userProfile = userProfile || {};
-    userProfile.name = extractedName;
+    userProfile.name = normalizeKurdishText(extractedName);
   }
 
   const stageMatch = text.match(/(قۆناغی\s+[^\n،,.؟!]+)/);
   if (stageMatch && userProfile) {
-    userProfile.info = stageMatch[1].trim();
+    userProfile.info = normalizeKurdishText(stageMatch[1].trim());
   }
 
   if (userProfile && userProfile.name) {
@@ -605,7 +653,7 @@ async function toggleVoiceInput() {
           });
           const data = await res.json();
           if (data.text) {
-            q.value = (q.value ? q.value + ' ' : '') + data.text;
+            q.value = (q.value ? q.value + ' ' : '') + normalizeKurdishText(data.text);
             q.style.height = 'auto';
             q.style.height = Math.min(q.scrollHeight, 110) + 'px';
           }
@@ -840,7 +888,8 @@ function add(role, text, att = null) {
   return d;
 }
 
-function renderQuizCard(container, data) {
+function renderQuizCard(container, rawData) {
+  const data = sanitizeFileData(rawData);
   container.classList.add('card-host');
   const questions = data.questions || [];
   let score = 0;
@@ -934,7 +983,7 @@ function cleanCoverData(cov) {
   const badWords = ['ناوی وانە', 'ناوی ئامادەکار', 'ناوی مامۆستا', 'مامۆستای وانە', 'بەتاڵ', 'نەزانراو'];
   const cleanField = (val) => {
     if (!val) return '';
-    const v = String(val).trim();
+    const v = normalizeKurdishText(String(val).trim());
     if (badWords.some(b => v === b || v === b + ':')) return '';
     return v;
   };
@@ -964,7 +1013,7 @@ function getDesignTheme(designObj) {
   };
 }
 
-function parseMixedLine(line) {
+function parseMixedLine(line, lineIndex = 0) {
   const trimmed = line.trim();
   const numPrefixMatch = trimmed.match(/^([٠-٩0-9]+[\.\-\)]\s*)(.+)$/);
   if (numPrefixMatch) {
@@ -972,7 +1021,8 @@ function parseMixedLine(line) {
     const hasLatin = /[A-Za-z]/.test(rest);
     const hasKurdish = /[\u0600-\u06FF]/.test(rest);
     if (hasLatin && !hasKurdish) {
-      return { prefix: numPrefixMatch[1], body: rest, isEnglishBody: true };
+      const englishNum = `${lineIndex + 1}.`;
+      return { prefix: englishNum, body: rest, isEnglishBody: true };
     }
   }
   const hasLatinOnly = /[A-Za-z]/.test(trimmed) && !/[\u0600-\u06FF]/.test(trimmed);
@@ -1004,6 +1054,7 @@ async function fetchSlideImageBase64(searchQuery, promptText) {
 
 async function applyKurdishTextToImage(base64Url, kurdishText) {
   if (!kurdishText || !kurdishText.trim()) return base64Url;
+  const cleanText = normalizeKurdishText(kurdishText.trim());
 
   try {
     await document.fonts.load('bold 40px "Noto Kufi Arabic"');
@@ -1036,7 +1087,7 @@ async function applyKurdishTextToImage(base64Url, kurdishText) {
       ctx.shadowColor = 'rgba(0,0,0,0.9)';
       ctx.shadowBlur = 10;
 
-      ctx.fillText(kurdishText.trim(), canvas.width / 2, canvas.height - bannerHeight * 0.52, canvas.width - 48);
+      ctx.fillText(cleanText, canvas.width / 2, canvas.height - bannerHeight * 0.52, canvas.width - 48);
 
       resolve(canvas.toDataURL('image/png'));
     };
@@ -1045,7 +1096,8 @@ async function applyKurdishTextToImage(base64Url, kurdishText) {
   });
 }
 
-async function buildWordBlob(data) {
+async function buildWordBlob(rawData) {
+  const data = sanitizeFileData(rawData);
   const { Document, Packer, Paragraph, TextRun, AlignmentType, BorderStyle } = docx;
   const cov = cleanCoverData(data.cover);
   const theme = getDesignTheme(data.design);
@@ -1124,13 +1176,13 @@ async function buildWordBlob(data) {
       })
     );
     const lines = String(sec.content || '').split('\n').filter(l => l.trim());
-    lines.forEach(line => {
-      const parsed = parseMixedLine(line);
+    lines.forEach((line, idx) => {
+      const parsed = parseMixedLine(line, idx);
       if (parsed.isEnglishBody) {
         bodyChildren.push(
           new Paragraph({
             children: [
-              ...(parsed.prefix ? [new TextRun({ text: parsed.prefix, bold: true, size: 24, color: theme.primary })] : []),
+              ...(parsed.prefix ? [new TextRun({ text: parsed.prefix + ' ', bold: true, size: 24, color: theme.primary })] : []),
               new TextRun({ text: parsed.body, size: 24, color: "181410" })
             ],
             alignment: AlignmentType.LEFT,
@@ -1160,7 +1212,6 @@ async function buildWordBlob(data) {
   return await Packer.toBlob(doc);
 }
 
-// زیادکردنی ترانزیشن و جووڵەی فەرمی بۆ سلایدەکان
 async function injectPowerPointTransitions(rawBlob) {
   if (!window.JSZip) return rawBlob;
   try {
@@ -1193,8 +1244,8 @@ async function injectPowerPointTransitions(rawBlob) {
   }
 }
 
-// دروستکردنی PowerPoint خێرا و پڕۆفیشناڵ بە وێنە + چارت + جیاوازی + جووڵە
-async function buildPptBlob(data) {
+async function buildPptBlob(rawData) {
+  const data = sanitizeFileData(rawData);
   let pptx = new PptxGenJS();
   pptx.layout = 'LAYOUT_16x9';
   pptx.rtlMode = true;
@@ -1202,10 +1253,9 @@ async function buildPptBlob(data) {
   const theme = getDesignTheme(data.design);
   const slidesList = data.slides || [];
 
-  // هێنانی زۆرترین ٣ وێنەی پەیوەندیدار بە خێرایی تا چاوەڕوانی زۆر نەبێت
   let imgFetchCount = 0;
   const slideImages = await Promise.all(
-    slidesList.map((sl, idx) => {
+    slidesList.map((sl) => {
       if (sl.layout === 'comparison' || sl.layout === 'chart') return Promise.resolve(null);
       if (imgFetchCount >= 3) return Promise.resolve(null);
       imgFetchCount++;
@@ -1215,7 +1265,6 @@ async function buildPptBlob(data) {
     })
   );
 
-  // ١. سلایدی بەرگی پڕۆفیشناڵ
   let s1 = pptx.addSlide();
   s1.background = { color: theme.primary };
   s1.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 0.35, h: 5.625, fill: { color: theme.accent } });
@@ -1238,7 +1287,6 @@ async function buildPptBlob(data) {
     s1.addText(metaLines.join('   •   '), { x: 1.5, y: 3.8, w: 7.3, h: 0.85, fontSize: 14, bold: true, align: 'center', valign: 'middle', color: theme.primary });
   }
 
-  // ٢. سلایدەکانی ناوەڕۆک
   slidesList.forEach((sl, idx) => {
     let slide = pptx.addSlide();
     slide.background = { color: theme.bg };
@@ -1349,7 +1397,8 @@ function splitLongParagraph(text, maxChars = 280) {
   return chunks.length ? chunks : [text];
 }
 
-async function buildPdfBlob(data) {
+async function buildPdfBlob(rawData) {
+  const data = sanitizeFileData(rawData);
   await document.fonts.ready;
   const cov = cleanCoverData(data.cover);
   const theme = getDesignTheme(data.design);
@@ -1404,8 +1453,8 @@ async function buildPdfBlob(data) {
   (data.sections || []).forEach(sec => {
     items.push({ type: 'heading', text: sec.heading });
     const paras = String(sec.content || '').split('\n').filter(p => p.trim());
-    paras.forEach(p => {
-      const parsed = parseMixedLine(p);
+    paras.forEach((p, idx) => {
+      const parsed = parseMixedLine(p, idx);
       if (parsed.isEnglishBody) {
         items.push({ type: 'mixedEn', prefix: parsed.prefix, body: parsed.body });
       } else {
@@ -1506,7 +1555,6 @@ async function copyFileText(fileId, btn) {
   setTimeout(() => { btn.innerHTML = oldText; }, 2000);
 }
 
-// کردنەوەی فەرمیی iOS Share Sheet بۆ هەموو فایلەکان تا لە ناو ئەپی Google و Safari یەکسەر بکرێتەوە
 async function triggerNativeFileOpen(ready) {
   if (navigator.share) {
     try {
@@ -1554,7 +1602,8 @@ async function openOrDownloadFile(fileId, btn) {
   await triggerNativeFileOpen(ready);
 }
 
-async function prepareFileObject(fileId, data) {
+async function prepareFileObject(fileId, rawData) {
+  const data = sanitizeFileData(rawData);
   let blob, ext, mime;
   if (data.fileType === 'word') {
     blob = await buildWordBlob(data);
@@ -1577,7 +1626,8 @@ async function prepareFileObject(fileId, data) {
   return obj;
 }
 
-function renderFileCard(container, data, isNew = false) {
+function renderFileCard(container, rawData, isNew = false) {
+  const data = sanitizeFileData(rawData);
   container.classList.add('card-host');
   const fileId = 'file_' + Math.random().toString(36).slice(2, 9);
   generatedFiles[fileId] = data;
@@ -1754,7 +1804,7 @@ f.onsubmit = async e => {
               if (fullReply.includes('```') || fullReply.trim().startsWith('{') || fullReply.includes('"fileType"')) {
                 box.textContent = 'خەریکی ئامادەکردنی فایل و دیزاینەکەم...';
               } else {
-                box.textContent = fullReply.replace(/\*\*/g, '');
+                box.textContent = normalizeKurdishText(fullReply.replace(/\*\*/g, ''));
               }
               log.scrollTop = log.scrollHeight;
             }
@@ -1771,7 +1821,7 @@ f.onsubmit = async e => {
     }
 
     if (fullReply.includes('"fileType"')) {
-      const fileData = safeParseJson(fullReply);
+      const fileData = sanitizeFileData(safeParseJson(fullReply));
       if (fileData.fileType === 'quiz') {
         renderQuizCard(box, fileData);
       } else {
@@ -1783,9 +1833,10 @@ f.onsubmit = async e => {
       return;
     }
 
-    box.textContent = fullReply.replace(/\*\*/g, '');
-    attachMessageTools(box, fullReply);
-    history.push({ role: 'model', text: fullReply });
+    const cleanReply = normalizeKurdishText(fullReply.replace(/\*\*/g, ''));
+    box.textContent = cleanReply;
+    attachMessageTools(box, cleanReply);
+    history.push({ role: 'model', text: cleanReply });
     saveSessions();
   } catch (err) {
     box.textContent = 'کێشە: ' + err.message;
