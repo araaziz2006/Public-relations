@@ -104,70 +104,112 @@ footer{border-top:1px solid var(--line); padding:30px 24px; text-align:center; f
 
 <script>
   const FB_JSON_URL = 'https://rss.app/feeds/v1.1/TWc49qAiktpoLI29.json';
+  const ARCHIVE_KEY = 'pr_fb_posts_archive_v1';
+
+  function renderArchivedPosts(posts) {
+    const container = document.getElementById('fbAutoPosts');
+    container.innerHTML = '';
+
+    posts.forEach(post => {
+      const rawText = (post.content_text || post.title || '').trim();
+      if (!rawText && !post.image) return;
+
+      const lines = rawText.split('\n').filter(l => l.trim());
+      const firstLine = lines[0] || '';
+      const heading = firstLine.length > 110 ? firstLine.slice(0, 110) + '...' : (firstLine || 'چالاکی نوێی بەش');
+      const bodyText = lines.length > 1 ? lines.slice(1).join('\n') : (firstLine.length > 110 ? firstLine : '');
+
+      const dateObj = post.date_published ? new Date(post.date_published) : new Date();
+      const formattedDate = dateObj.toLocaleDateString('ckb-IQ', { year: 'numeric', month: 'long', day: 'numeric' });
+
+      const entry = document.createElement('div');
+      entry.className = 'entry';
+
+      const dateDiv = document.createElement('div');
+      dateDiv.className = 'date';
+      dateDiv.textContent = formattedDate;
+
+      const h4 = document.createElement('h4');
+      h4.textContent = heading;
+
+      entry.appendChild(dateDiv);
+      entry.appendChild(h4);
+
+      if (bodyText) {
+        const p = document.createElement('p');
+        p.textContent = bodyText;
+        entry.appendChild(p);
+      }
+
+      if (post.image) {
+        const img = document.createElement('img');
+        img.src = post.image;
+        img.alt = heading;
+        img.loading = 'lazy';
+        entry.appendChild(img);
+      }
+
+      if (post.url) {
+        const link = document.createElement('a');
+        link.href = post.url;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.className = 'fb-more-link';
+        link.textContent = 'بینینی پۆست لە فەیسبووک ↗';
+        entry.appendChild(link);
+      }
+
+      container.appendChild(entry);
+    });
+  }
 
   async function loadFacebookPosts() {
-    const container = document.getElementById('fbAutoPosts');
-    const loader = document.getElementById('fbLoading');
+    let savedPosts = [];
+    try {
+      savedPosts = JSON.parse(localStorage.getItem(ARCHIVE_KEY) || '[]');
+    } catch (e) {}
+
+    if (savedPosts.length > 0) {
+      renderArchivedPosts(savedPosts);
+    }
+
     try {
       const res = await fetch(FB_JSON_URL);
       if (!res.ok) throw new Error('Network error');
       const data = await res.json();
-      const items = data.items || [];
-      if (loader) loader.remove();
+      const freshItems = data.items || [];
 
-      items.forEach(post => {
-        const rawText = (post.content_text || post.title || '').trim();
-        if (!rawText && !post.image) return;
+      if (freshItems.length > 0) {
+        const mergedMap = new Map();
 
-        const lines = rawText.split('\n').filter(l => l.trim());
-        const firstLine = lines[0] || '';
-        const heading = firstLine.length > 110 ? firstLine.slice(0, 110) + '...' : (firstLine || 'چالاکی نوێی بەش');
-        const bodyText = lines.length > 1 ? lines.slice(1).join('\n') : (firstLine.length > 110 ? firstLine : '');
+        freshItems.forEach(item => {
+          const key = item.id || item.url || (item.content_text || '').slice(0, 60);
+          if (key) mergedMap.set(key, item);
+        });
 
-        const dateObj = post.date_published ? new Date(post.date_published) : new Date();
-        const formattedDate = dateObj.toLocaleDateString('ckb-IQ', { year: 'numeric', month: 'long', day: 'numeric' });
+        savedPosts.forEach(item => {
+          const key = item.id || item.url || (item.content_text || '').slice(0, 60);
+          if (key && !mergedMap.has(key)) mergedMap.set(key, item);
+        });
 
-        const entry = document.createElement('div');
-        entry.className = 'entry';
+        const finalArchive = Array.from(mergedMap.values())
+          .sort((a, b) => new Date(b.date_published || 0) - new Date(a.date_published || 0))
+          .slice(0, 50);
 
-        const dateDiv = document.createElement('div');
-        dateDiv.className = 'date';
-        dateDiv.textContent = formattedDate;
+        try {
+          localStorage.setItem(ARCHIVE_KEY, JSON.stringify(finalArchive));
+        } catch (e) {}
 
-        const h4 = document.createElement('h4');
-        h4.textContent = heading;
-
-        entry.appendChild(dateDiv);
-        entry.appendChild(h4);
-
-        if (bodyText) {
-          const p = document.createElement('p');
-          p.textContent = bodyText;
-          entry.appendChild(p);
-        }
-
-        if (post.image) {
-          const img = document.createElement('img');
-          img.src = post.image;
-          img.alt = heading;
-          img.loading = 'lazy';
-          entry.appendChild(img);
-        }
-
-        if (post.url) {
-          const link = document.createElement('a');
-          link.href = post.url;
-          link.target = '_blank';
-          link.rel = 'noopener';
-          link.className = 'fb-more-link';
-          link.textContent = 'بینینی پۆست لە فەیسبووک ↗';
-          entry.appendChild(link);
-        }
-
-        container.appendChild(entry);
-      });
+        renderArchivedPosts(finalArchive);
+      } else if (savedPosts.length === 0) {
+        const loader = document.getElementById('fbLoading');
+        if (loader) loader.remove();
+      }
     } catch (e) {
-      if (loader) loader.remove();
+      if (savedPosts.length === 0) {
+        const loader = document.getElementById('fbLoading');
+        if (loader) loader.remove();
+      }
     }
   }
 
