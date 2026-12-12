@@ -32,49 +32,25 @@ section{max-width:800px; margin:0 auto; padding:48px 24px;}
 .tag{display:inline-block; font-size:12px; font-weight:700; color:var(--red); text-transform:uppercase; letter-spacing:1px; margin-bottom:10px;}
 .title{font-size:26px; font-weight:900; margin-bottom:10px;}
 .sub{font-size:14.5px; color:var(--ink-soft); margin-bottom:30px; line-height:1.85;}
-
-/* بەشی پۆستە ڕاستەوخۆکانی فەیسبووک */
-.fb-feed-box{
-  background:#fff; border:1.5px solid var(--gold); border-radius:12px;
-  padding:20px; margin-bottom:42px; box-shadow:0 4px 16px rgba(24,20,16,0.06);
-}
-.fb-feed-header{
-  display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;
-  gap:10px; border-bottom:1px solid var(--line); padding-bottom:12px; margin-bottom:16px;
-}
-.fb-feed-title{
-  font-size:16px; font-weight:800; color:var(--black); display:flex; align-items:center; gap:8px;
-}
-.live-dot{
-  width:9px; height:9px; border-radius:50%; background:var(--green); display:inline-block;
-  box-shadow:0 0 0 3px rgba(28,107,69,0.2);
-}
-.fb-direct-link{
-  font-size:12px; font-weight:700; color:var(--red); text-decoration:none;
-  border:1px solid var(--red); padding:4px 10px; border-radius:6px;
-}
-.fb-direct-link:hover{background:var(--red); color:#fff;}
-.fb-wrapper{
-  width:100%; max-width:500px; margin:0 auto; overflow:hidden; text-align:center;
-}
-
 .log{border-right:2px solid var(--gold); padding-right:20px;}
+body.lang-en .log{border-right:none; border-left:2px solid var(--gold); padding-right:0; padding-left:20px;}
 .entry{position:relative; margin-bottom:32px;}
 .entry::before{content:""; position:absolute; right:-26px; top:4px; width:10px; height:10px; border-radius:50%; background:var(--red);}
+body.lang-en .entry::before{right:auto; left:-26px;}
 .entry .date{font-size:12.5px; font-weight:700; color:var(--green); margin-bottom:4px;}
-.entry h4{font-size:15.5px; margin-bottom:6px;}
-.entry p{font-size:13.5px; color:var(--ink-soft); line-height:1.8;}
-.entry img{width:100%; max-width:640px; border-radius:8px; margin-top:12px; display:block; box-shadow: 0 4px 12px rgba(0,0,0,0.08);}
+.entry h4{font-size:15.5px; margin-bottom:6px; line-height:1.6;}
+.entry p{font-size:13.5px; color:var(--ink-soft); line-height:1.85; white-space:pre-line;}
+.entry img{width:100%; max-width:640px; border-radius:10px; margin-top:12px; display:block; box-shadow: 0 4px 12px rgba(0,0,0,0.08);}
 .entry p + p{margin-top:10px;}
+.fb-more-link{display:inline-block; margin-top:10px; font-size:12px; font-weight:700; color:var(--red); text-decoration:none;}
+.fb-more-link:hover{text-decoration:underline;}
+.loading-posts{font-size:13px; color:var(--ink-soft); margin-bottom:24px; font-weight:600;}
 
 footer{border-top:1px solid var(--line); padding:30px 24px; text-align:center; font-size:12px; color:var(--ink-soft); max-width:1180px; margin:0 auto;}
-@media (max-width:768px){.nav-links{display:none;} section{padding:36px 20px;} .nav-actions { width: 100%; justify-content: center; margin-top: 10px; } .fb-feed-box{padding:14px;}}
+@media (max-width:768px){.nav-links{display:none;} section{padding:36px 20px;} .nav-actions { width: 100%; justify-content: center; margin-top: 10px; }}
 </style>
 </head>
 <body>
-
-<div id="fb-root"></div>
-<script async defer crossorigin="anonymous" src="https://connect.facebook.net/ar_AR/sdk.js#xfbml=1&version=v21.0"></script>
 
 <header>
   <nav>
@@ -100,33 +76,11 @@ footer{border-top:1px solid var(--line); padding:30px 24px; text-align:center; f
   <h2 class="title" data-i18n="title_log">کارو چالاکیەکانی بەش</h2>
   <p class="sub" data-i18n="sub_log">ئەمە تۆمارێکی زنجیرەییە — هەر ڕووداوێکی ڕاستی (بەشداری لە کۆنفڕانس، توێژینەوەی مامۆستا، وۆرکشۆپ...) وەک تۆمارێکی نوێ لەسەرەوە زیاد دەکرێت.</p>
 
-  <!-- بەشی پۆستە ڕاستەوخۆکانی پەیجی فەرمیی بەش لە فەیسبووک -->
-  <div class="fb-feed-box">
-    <div class="fb-feed-header">
-      <div class="fb-feed-title">
-        <span class="live-dot"></span>
-        <span data-i18n="fb_live_title">نوێترین پۆستەکانی پەیجی فەرمیی بەش (ڕاستەوخۆ)</span>
-      </div>
-      <a href="https://www.facebook.com/share/1Cv19Hyayg/?mibextid=wwXIfr" target="_blank" rel="noopener" class="fb-direct-link" data-i18n="fb_open_page">کردنەوەی پەیج ↗</a>
+  <div class="log" id="activityLog">
+    <div id="fbAutoPosts">
+      <div class="loading-posts" id="fbLoading">⏳ بارکردنی نوێترین چالاکییەکانی پەیجی بەش...</div>
     </div>
-    <div class="fb-wrapper">
-      <div class="fb-page" 
-           data-href="https://www.facebook.com/share/1Cv19Hyayg/?mibextid=wwXIfr" 
-           data-tabs="timeline" 
-           data-width="500" 
-           data-height="600" 
-           data-small-header="false" 
-           data-adapt-container-width="true" 
-           data-hide-cover="false" 
-           data-show-facepile="false">
-        <blockquote cite="https://www.facebook.com/share/1Cv19Hyayg/?mibextid=wwXIfr" class="fb-xfbml-parse-ignore">
-          <a href="https://www.facebook.com/share/1Cv19Hyayg/?mibextid=wwXIfr">بەشی پەیوەندییە گشتییەکان - زانکۆی سلێمانی</a>
-        </blockquote>
-      </div>
-    </div>
-  </div>
 
-  <div class="log">
     <div class="entry">
       <div class="date" data-i18n="d_date">١٥ی تشرینی یەکەمی ٢٠٢٦ (پێنجشەممە)</div>
       <h4 data-i18n="d_title">گفتوگۆی تێزی دکتۆراکەی مامۆستای بەش بە سەرکەوتوویی ئەنجامدرا</h4>
@@ -149,6 +103,76 @@ footer{border-top:1px solid var(--line); padding:30px 24px; text-align:center; f
 </footer>
 
 <script>
+  const FB_JSON_URL = 'https://rss.app/feeds/v1.1/TWc49qAiktpoLI29.json';
+
+  async function loadFacebookPosts() {
+    const container = document.getElementById('fbAutoPosts');
+    const loader = document.getElementById('fbLoading');
+    try {
+      const res = await fetch(FB_JSON_URL);
+      if (!res.ok) throw new Error('Network error');
+      const data = await res.json();
+      const items = data.items || [];
+      if (loader) loader.remove();
+
+      items.forEach(post => {
+        const rawText = (post.content_text || post.title || '').trim();
+        if (!rawText && !post.image) return;
+
+        const lines = rawText.split('\n').filter(l => l.trim());
+        const firstLine = lines[0] || '';
+        const heading = firstLine.length > 110 ? firstLine.slice(0, 110) + '...' : (firstLine || 'چالاکی نوێی بەش');
+        const bodyText = lines.length > 1 ? lines.slice(1).join('\n') : (firstLine.length > 110 ? firstLine : '');
+
+        const dateObj = post.date_published ? new Date(post.date_published) : new Date();
+        const formattedDate = dateObj.toLocaleDateString('ckb-IQ', { year: 'numeric', month: 'long', day: 'numeric' });
+
+        const entry = document.createElement('div');
+        entry.className = 'entry';
+
+        const dateDiv = document.createElement('div');
+        dateDiv.className = 'date';
+        dateDiv.textContent = formattedDate;
+
+        const h4 = document.createElement('h4');
+        h4.textContent = heading;
+
+        entry.appendChild(dateDiv);
+        entry.appendChild(h4);
+
+        if (bodyText) {
+          const p = document.createElement('p');
+          p.textContent = bodyText;
+          entry.appendChild(p);
+        }
+
+        if (post.image) {
+          const img = document.createElement('img');
+          img.src = post.image;
+          img.alt = heading;
+          img.loading = 'lazy';
+          entry.appendChild(img);
+        }
+
+        if (post.url) {
+          const link = document.createElement('a');
+          link.href = post.url;
+          link.target = '_blank';
+          link.rel = 'noopener';
+          link.className = 'fb-more-link';
+          link.textContent = 'بینینی پۆست لە فەیسبووک ↗';
+          entry.appendChild(link);
+        }
+
+        container.appendChild(entry);
+      });
+    } catch (e) {
+      if (loader) loader.remove();
+    }
+  }
+
+  loadFacebookPosts();
+
   const translations = {
     "ckb": {
       "lang_btn": "English",
@@ -158,8 +182,6 @@ footer{border-top:1px solid var(--line); padding:30px 24px; text-align:center; f
       "tag_log": "تۆماری ڕۆژانە",
       "title_log": "کارو چالاکیەکانی بەش",
       "sub_log": "ئەمە تۆمارێکی زنجیرەییە — هەر ڕووداوێکی ڕاستی (بەشداری لە کۆنفڕانس، توێژینەوەی مامۆستا، وۆرکشۆپ...) وەک تۆمارێکی نوێ لەسەرەوە زیاد دەکرێت.",
-      "fb_live_title": "نوێترین پۆستەکانی پەیجی فەرمیی بەش (ڕاستەوخۆ)",
-      "fb_open_page": "کردنەوەی پەیج ↗",
       "d_date": "١٥ی تشرینی یەکەمی ٢٠٢٦ (پێنجشەممە)",
       "d_title": "گفتوگۆی تێزی دکتۆراکەی مامۆستای بەش بە سەرکەوتوویی ئەنجامدرا",
       "d_desc": "ڕۆژی پێنجشەممە ١٥/١٠/٢٠٢٦ مامۆستای بەشەکەمان د. محەمەد کەریم بە سەرکەوتوویی گفتوگۆی تێزی دکتۆراکەی ئەنجامدا، بەناوی سەرۆکایەتی بەش و مامۆستایانەوە جوانترین پیرۆزبایی ئاراستە دەکەین، هیوادارین ئەم دەستکەوتە زانستییە ببێتە هۆی زیاتر پێشکەوتن و سەرکەوتن لە ژیانی زانستی و ئەکادیمیدا.",
@@ -177,8 +199,6 @@ footer{border-top:1px solid var(--line); padding:30px 24px; text-align:center; f
       "tag_log": "Daily Record",
       "title_log": "Department Activities & Events",
       "sub_log": "This is a chronological log — every real event (conference participation, staff research, workshop...) is added as a new entry at the top.",
-      "fb_live_title": "Latest Official Facebook Page Posts (Live)",
-      "fb_open_page": "Open Page ↗",
       "d_date": "October 15, 2026 (Thursday)",
       "d_title": "PhD Dissertation Defense of Department Lecturer Successfully Conducted",
       "d_desc": "On Thursday, October 15, 2026, our department lecturer Dr. Mohammed Karim successfully defended his PhD dissertation. On behalf of the department presidency and lecturers, we extend our warmest congratulations. We hope this scientific achievement leads to further progress and success in his academic and scientific life.",
