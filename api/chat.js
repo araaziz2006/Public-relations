@@ -1,3 +1,5 @@
+export const config = { runtime: 'nodejs' };
+
 const SITE_PAGES = [
   'https://publicrelationsdep.com',
   'https://publicrelationsdep.com/staff.html',
@@ -16,7 +18,9 @@ async function getLiveSiteContent() {
   let extractedText = '';
   for (const url of SITE_PAGES) {
     try {
-      const response = await fetch(url);
+      const response = await fetch(url, {
+        headers: { 'User-Agent': 'Mozilla/5.0 (compatible; PRBot/1.0)' }
+      });
       if (response.ok) {
         const html = await response.text();
         const cleanText = html
@@ -50,10 +54,9 @@ module.exports = async (req, res) => {
   const body = req.body || {};
   const { messages = [], action = 'chat', prompt = '', userProfile = null, attachment = null, audio = null } = body;
 
-  // ٠. گۆڕینی دەنگی کوردی بۆ نووسینی پاک لە ڕێگەی Gemini
   if (action === 'transcribe' && audio && audio.base64) {
     try {
-      const trRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent`, {
+      const trRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
         body: JSON.stringify({
@@ -75,10 +78,9 @@ module.exports = async (req, res) => {
 
   const isDocOrQuizRequest = /وۆرد|word|pdf|پی دی ئێف|پاوەرپۆینت|ppt|سڵاید|سلاید|ڕاپۆرت|توێژینەوە|سیمینار|تاقیکردنەوە|کویز|quiz/i.test(prompt);
 
-  // ١. دروستکردنی وێنەی پڕۆفیشناڵ
   if (!attachment && !isDocOrQuizRequest && (action === 'image' || (prompt && /وێنە|پۆستەر|لۆگۆ|image|draw|photo/i.test(prompt)))) {
     try {
-      const prepRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent`, {
+      const prepRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
         body: JSON.stringify({
@@ -217,7 +219,9 @@ ${userMemoryText}
 - پسپۆڕیت لە هەموو لقەکانی پەیوەندییە گشتییەکان، ڕاگەیاندن، مارکێتینگ، دیپلۆماسی، ڕای گشتی، بەیاننامەی ڕۆژنامەوانی (Press Release)، پلانی کەمپین، شیکردنەوەی مەلزەمە و فایلە بارکراوەکان، و فەرهەنگی زاراوە زانستییەکان.
 
 یاسای زۆر گرنگ بۆ نووسینی ڕاپۆرت، توێژینەوە و سیمیناری زانکۆ:
-- کاتێک داوای ڕاپۆرت، توێژینەوە، یان سیمینار دەکرێت، بە شێوازی داڕشتنی سروشتیی خوێندکارێکی ئەکادیمی بنووسە تا بە هیچ شێوەیەک هەست نەکرێت ژیریی دەستکرد نووسیویەتی.
+- کاتێک داوای ڕاپۆرت، توێژینەوە، یان سیمینار دەکرێت، دەبێت ناوەڕۆکەکە زۆر درێژ و پڕ لە زانیاری بێت (لانیکەم ٤٠٠ بۆ ٦٠٠ وشە بۆ هەر بەشێک).
+- هەرگیز بە کورتی و بە چەند دێرێک وەڵام مەدەرەوە. دەبێت هەر بەشێک (وەک پێشەکی، ناوەڕۆک، ئەنجام) بە تەواوی ڕوون بکرێتەوە. لە ناوەڕۆکەکەدا نموونەی زیندوو، زانیاری زانستی، و ڕوونکردنەوەی ورد بەکاربهێنە.
+- بە شێوازی داڕشتنی سروشتیی خوێندکارێکی ئەکادیمی بنووسە تا بە هیچ شێوەیەک هەست نەکرێت ژیریی دەستکرد نووسیویەتی.
 - بە هیچ جۆرێک پێشەکی و کۆتایی ڕۆبۆتی مەنووسە. ڕاستەوخۆ JSONـەکە بنووسە.
 - لە بەشی "cover" (بەرگ)ـدا: ئەگەر بەکارهێنەر ناوی وانە یان مامۆستای نەنووسیبوو، ئەو خانانە بە بەتاڵی "" جێبهێڵە و هەرگیز مەنووسە "ناوی وانە" یان "مامۆستای وانە".
 - لە کۆتایی هەموو ڕاپۆرت و سیمینارێکدا بەشێکی تایبەت بە ناوی "سەرچاوەکان" دابنێ و سەرچاوە زانستییە ڕاستەقینە و ناسراوەکانی ئەو بوارە بە شێوازی APA بنووسە.
@@ -322,7 +326,7 @@ ${liveSiteInfo}`;
       contents,
       generationConfig: {
         temperature: 0.65,
-        maxOutputTokens: 4096
+        maxOutputTokens: 8192
       }
     };
 
@@ -330,7 +334,7 @@ ${liveSiteInfo}`;
       ? basePayload
       : { ...basePayload, tools: [{ googleSearch: {} }] };
 
-    let r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:streamGenerateContent?alt=sse`, {
+    let r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:streamGenerateContent?alt=sse`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -340,7 +344,7 @@ ${liveSiteInfo}`;
     });
 
     if (!r.ok && searchPayload.tools) {
-      r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:streamGenerateContent?alt=sse`, {
+      r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:streamGenerateContent?alt=sse`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
