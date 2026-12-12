@@ -16,12 +16,16 @@ body{font-family:'Noto Kufi Arabic','Inter',Arial,sans-serif; background:var(--p
 body.lang-en { font-family:'Inter', Arial, sans-serif; }
 a{color:inherit;}
 header{background:var(--paper); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:100;}
-nav{max-width:1180px; margin:0 auto; padding:14px 24px; display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap;}
+nav{max-width:1180px; margin:0 auto; padding:14px 20px; display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;}
 .brand{display:flex; align-items:center; gap:10px; font-weight:700; font-size:15px;}
 .dept-logo{width:38px; height:38px; border-radius:50%; object-fit:cover; border:1px solid var(--line);}
-.nav-links{display:flex; gap:26px; list-style:none;}
-.nav-links a{text-decoration:none; font-weight:600; font-size:13.5px; color:var(--ink-soft); transition:color .2s;}
-.nav-links a.active, .nav-links a:hover{color:var(--red);}
+.nav-links{display:flex; gap:10px; list-style:none; flex-wrap:wrap; align-items:center;}
+.nav-links a{
+  text-decoration:none; font-weight:700; font-size:12.5px; color:var(--ink);
+  background:var(--paper-2); border:1px solid var(--line); padding:6px 12px; border-radius:6px;
+  transition:all .2s; display:inline-block;
+}
+.nav-links a.active, .nav-links a:hover{background:var(--red); border-color:var(--red); color:#fff;}
 .nav-actions { display: flex; gap: 8px; align-items: center; }
 .lang-btn {background: var(--black); color: var(--paper); border: 1px solid var(--black); padding: 6px 14px; border-radius: 4px; font-size: 12.5px; font-weight: 700; cursor: pointer; transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 6px;}
 .lang-btn:hover {background: var(--red); border-color: var(--red); color: #fff;}
@@ -32,17 +36,23 @@ nav{max-width:1180px; margin:0 auto; padding:14px 24px; display:flex; align-item
 .hero-wrap h1{font-size:34px; font-weight:900; margin-bottom:14px;}
 .hero-wrap p{max-width:640px; margin:0 auto; color:var(--ink-soft); font-size:15.5px; line-height:1.9;}
 
-section{max-width:1180px; margin:0 auto; padding:56px 24px;}
+section{max-width:1180px; margin:0 auto; padding:44px 24px 56px;}
 .grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(250px,1fr)); gap:24px;}
-.card{background:#fff; border:1px solid var(--line); border-radius:12px; padding:28px 20px; text-align:center; transition: transform .2s, box-shadow .2s; display: flex; flex-direction: column; align-items: center;}
+.card{background:#fff; border:1px solid var(--line); border-radius:12px; padding:28px 20px; text-align:center; transition: transform .2s, box-shadow .2s; display: flex; flex-direction: column; align-items: center; justify-content: center;}
 .card:hover{transform: translateY(-4px); box-shadow: 0 10px 24px rgba(24,20,16,0.08); border-color: var(--gold);}
 .avatar{width:100px; height:100px; border-radius:50%; margin:0 auto 16px; display:flex; align-items:center; justify-content:center; background:var(--paper-2); color:var(--red); font-weight:900; font-size:26px; border:2.5px solid var(--gold); object-fit: cover;}
-.card h3{font-size:16px; color:var(--black); margin-bottom:4px; line-height: 1.5;}
-.card .role{font-size:13px; color:var(--green); font-weight:700; margin-bottom:12px;}
-.card p{font-size:13px; color:var(--ink-soft); line-height:1.7;}
+.card h3{font-size:16px; color:var(--black); margin-bottom:6px; line-height: 1.5;}
+.card .role{font-size:13px; color:var(--green); font-weight:700;}
 
 footer{border-top:1px solid var(--line); padding:30px 24px; text-align:center; font-size:12px; color:var(--ink-soft); max-width:1180px; margin:0 auto;}
-@media (max-width:768px){.nav-links{display:none;} .hero-wrap h1{font-size:28px;} section{padding:36px 20px;} .nav-actions { width: 100%; justify-content: center; margin-top: 10px; }}
+@media (max-width:768px){
+  .hero-wrap{padding:36px 20px 10px;}
+  .hero-wrap h1{font-size:28px;}
+  section{padding:32px 20px;}
+  .nav-links{width:100%; justify-content:center; gap:6px;}
+  .nav-links a{font-size:12px; padding:5px 10px;}
+  .nav-actions { width: 100%; justify-content: center; margin-top: 4px; }
+}
 </style>
 </head>
 <body>
@@ -54,10 +64,10 @@ footer{border-top:1px solid var(--line); padding:30px 24px; text-align:center; f
       <span data-i18n="brand_name">بەشی پەیوەندییە گشتییەکان</span>
     </div>
     <ul class="nav-links">
-      <li><a href="index.html" data-i18n="nav_home">سەرەکی</a></li>
+      <li><a href="index.html" data-i18n="nav_home">⬅ سەرەکی</a></li>
       <li><a href="about.html" data-i18n="nav_about">زانیاری بەش</a></li>
-      <li><a href="staff.html" class="active" data-i18n="nav_staff">ستافی مامۆستایان</a></li>
       <li><a href="activities.html" data-i18n="nav_activities">چالاکی و ژیانی خوێندکار</a></li>
+      <li><a href="chat.html" data-i18n="nav_zana">🤖 زانا AI</a></li>
     </ul>
     <div class="nav-actions">
       <button class="lang-btn" onclick="toggleLanguage()">🌐 <span id="lang-btn-text">English</span></button>
@@ -77,67 +87,56 @@ footer{border-top:1px solid var(--line); padding:30px 24px; text-align:center; f
       <div class="avatar">لس</div>
       <h3 data-i18n="t1_name">د. لانە سابیر محەمەد سەعید</h3>
       <div class="role" data-i18n="t1_role">سەرۆکی بەش</div>
-      <p data-i18n="t1_spec">پسپۆڕی: [لێرەدا پسپۆڕی بنووسە]</p>
+    </div>
+    <div class="card">
+      <div class="avatar">ڕۆ</div>
+      <h3 data-i18n="t4_name">م. ڕۆژان</h3>
+      <div class="role" data-i18n="t4_role">بڕیاردەری بەش</div>
     </div>
     <div class="card">
       <div class="avatar">شۆ</div>
       <h3 data-i18n="t2_name">مامۆستا شۆخان</h3>
-      <div class="role" data-i18n="t2_role">بڕیاردەری بەش</div>
-      <p data-i18n="t2_spec">پسپۆڕی: [لێرەدا پسپۆڕی بنووسە]</p>
+      <div class="role" data-i18n="t2_role">مامۆستای بەش</div>
     </div>
     <div class="card">
       <div class="avatar">ئا</div>
       <h3 data-i18n="t3_name">مامۆستا ئاڤێستا</h3>
       <div class="role" data-i18n="t3_role">مامۆستای بەش</div>
-      <p data-i18n="t3_spec">پسپۆڕی: [لێرەدا پسپۆڕی بنووسە]</p>
-    </div>
-    <div class="card">
-      <div class="avatar">ڕۆ</div>
-      <h3 data-i18n="t4_name">م. ڕۆژان</h3>
-      <div class="role" data-i18n="t4_role">مامۆستای بەش</div>
-      <p data-i18n="t4_spec">پسپۆڕی: [لێرەدا پسپۆڕی بنووسە]</p>
     </div>
     <div class="card">
       <div class="avatar">خە</div>
       <h3 data-i18n="t5_name">م. خەندە</h3>
       <div class="role" data-i18n="t5_role">مامۆستای بەش</div>
-      <p data-i18n="t5_spec">پسپۆڕی: [لێرەدا پسپۆڕی بنووسە]</p>
     </div>
     <div class="card">
       <div class="avatar">دا</div>
       <h3 data-i18n="t6_name">م. دانا</h3>
       <div class="role" data-i18n="t6_role">مامۆستای بەش</div>
-      <p data-i18n="t6_spec">پسپۆڕی: [لێرەدا پسپۆڕی بنووسە]</p>
     </div>
     <div class="card">
       <div class="avatar">مح</div>
       <h3 data-i18n="t7_name">د. محەمەد</h3>
       <div class="role" data-i18n="t7_role">مامۆستای بەش</div>
-      <p data-i18n="t7_spec">پسپۆڕی: [لێرەدا پسپۆڕی بنووسە]</p>
     </div>
     <div class="card">
       <div class="avatar">چر</div>
       <h3 data-i18n="t8_name">د. چرۆ</h3>
       <div class="role" data-i18n="t8_role">مامۆستای بەش</div>
-      <p data-i18n="t8_spec">پسپۆڕی: [لێرەدا پسپۆڕی بنووسە]</p>
     </div>
     <div class="card">
       <div class="avatar">چن</div>
       <h3 data-i18n="t9_name">م. چنور</h3>
       <div class="role" data-i18n="t9_role">مامۆستای بەش</div>
-      <p data-i18n="t9_spec">پسپۆڕی: [لێرەدا پسپۆڕی بنووسە]</p>
     </div>
     <div class="card">
       <div class="avatar">دی</div>
       <h3 data-i18n="t10_name">د. دیاری</h3>
       <div class="role" data-i18n="t10_role">مامۆستای بەش</div>
-      <p data-i18n="t10_spec">پسپۆڕی: [لێرەدا پسپۆڕی بنووسە]</p>
     </div>
     <div class="card">
       <div class="avatar">شێ</div>
       <h3 data-i18n="t11_name">م. شێنێ</h3>
       <div class="role" data-i18n="t11_role">مامۆستای بەش</div>
-      <p data-i18n="t11_spec">پسپۆڕی: [لێرەدا پسپۆڕی بنووسە]</p>
     </div>
   </div>
 </section>
@@ -152,40 +151,40 @@ footer{border-top:1px solid var(--line); padding:30px 24px; text-align:center; f
       "lang_btn": "English",
       "btn_share": "هاوبەشکردن",
       "brand_name": "بەشی پەیوەندییە گشتییەکان",
-      "nav_home": "سەرەکی", "nav_about": "زانیاری بەش", "nav_staff": "ستافی مامۆستایان", "nav_activities": "چالاکی و ژیانی خوێندکار",
+      "nav_home": "⬅ سەرەکی", "nav_about": "زانیاری بەش", "nav_activities": "چالاکی و ژیانی خوێندکار", "nav_zana": "🤖 زانا AI",
       "hero_title": "ستافی مامۆستایان",
       "hero_desc": "مامۆستایانی بەشی پەیوەندییە گشتییەکان، کە ستوونی ئەکادیمی و ڕێبەری زانستی بەشەکەمانن بۆ ئامادەکردنی نەوەیەکی شارەزای ئەم بوارە.",
-      "t1_name": "د. لانە سابیر محەمەد سەعید", "t1_role": "سەرۆکی بەش", "t1_spec": "پسپۆڕی: [لێرەدا پسپۆڕی بنووسە]",
-      "t2_name": "مامۆستا شۆخان", "t2_role": "بڕیاردەری بەش", "t2_spec": "پسپۆڕی: [لێرەدا پسپۆڕی بنووسە]",
-      "t3_name": "مامۆستا ئاڤێستا", "t3_role": "مامۆستای بەش", "t3_spec": "پسپۆڕی: [لێرەدا پسپۆڕی بنووسە]",
-      "t4_name": "م. ڕۆژان", "t4_role": "مامۆستای بەش", "t4_spec": "پسپۆڕی: [لێرەدا پسپۆڕی بنووسە]",
-      "t5_name": "م. خەندە", "t5_role": "مامۆستای بەش", "t5_spec": "پسپۆڕی: [لێرەدا پسپۆڕی بنووسە]",
-      "t6_name": "م. دانا", "t6_role": "مامۆستای بەش", "t6_spec": "پسپۆڕی: [لێرەدا پسپۆڕی بنووسە]",
-      "t7_name": "د. محەمەد", "t7_role": "مامۆستای بەش", "t7_spec": "پسپۆڕی: [لێرەدا پسپۆڕی بنووسە]",
-      "t8_name": "د. چرۆ", "t8_role": "مامۆستای بەش", "t8_spec": "پسپۆڕی: [لێرەدا پسپۆڕی بنووسە]",
-      "t9_name": "م. چنور", "t9_role": "مامۆستای بەش", "t9_spec": "پسپۆڕی: [لێرەدا پسپۆڕی بنووسە]",
-      "t10_name": "د. دیاری", "t10_role": "مامۆستای بەش", "t10_spec": "پسپۆڕی: [لێرەدا پسپۆڕی بنووسە]",
-      "t11_name": "م. شێنێ", "t11_role": "مامۆستای بەش", "t11_spec": "پسپۆڕی: [لێرەدا پسپۆڕی بنووسە]",
+      "t1_name": "د. لانە سابیر محەمەد سەعید", "t1_role": "سەرۆکی بەش",
+      "t4_name": "م. ڕۆژان", "t4_role": "بڕیاردەری بەش",
+      "t2_name": "مامۆستا شۆخان", "t2_role": "مامۆستای بەش",
+      "t3_name": "مامۆستا ئاڤێستا", "t3_role": "مامۆستای بەش",
+      "t5_name": "م. خەندە", "t5_role": "مامۆستای بەش",
+      "t6_name": "م. دانا", "t6_role": "مامۆستای بەش",
+      "t7_name": "د. محەمەد", "t7_role": "مامۆستای بەش",
+      "t8_name": "د. چرۆ", "t8_role": "مامۆستای بەش",
+      "t9_name": "م. چنور", "t9_role": "مامۆستای بەش",
+      "t10_name": "د. دیاری", "t10_role": "مامۆستای بەش",
+      "t11_name": "م. شێنێ", "t11_role": "مامۆستای بەش",
       "footer_copy": "© ٢٠٢٦ بەشی پەیوەندییە گشتییەکان — زانکۆی سلێمانی"
     },
     "en": {
       "lang_btn": "کوردی",
       "btn_share": "Share",
       "brand_name": "Public Relations Dept.",
-      "nav_home": "Home", "nav_about": "About Dept.", "nav_staff": "Staff", "nav_activities": "Activities",
+      "nav_home": "⬅ Home", "nav_about": "About Dept.", "nav_activities": "Activities", "nav_zana": "🤖 Zana AI",
       "hero_title": "Teaching Staff",
       "hero_desc": "Lecturers of the Public Relations Department, who are the academic pillars and scientific guides of our department to prepare a knowledgeable generation in this field.",
-      "t1_name": "Dr. Lana Sabir Mohammed", "t1_role": "Head of Department", "t1_spec": "Specialty: [Write specialty here]",
-      "t2_name": "Lecturer Shokhan", "t2_role": "Department Representative", "t2_spec": "Specialty: [Write specialty here]",
-      "t3_name": "Lecturer Avesta", "t3_role": "Lecturer", "t3_spec": "Specialty: [Write specialty here]",
-      "t4_name": "Lecturer Rozhan", "t4_role": "Lecturer", "t4_spec": "Specialty: [Write specialty here]",
-      "t5_name": "Lecturer Khanda", "t5_role": "Lecturer", "t5_spec": "Specialty: [Write specialty here]",
-      "t6_name": "Lecturer Dana", "t6_role": "Lecturer", "t6_spec": "Specialty: [Write specialty here]",
-      "t7_name": "Dr. Mohammed", "t7_role": "Lecturer", "t7_spec": "Specialty: [Write specialty here]",
-      "t8_name": "Dr. Chiro", "t8_role": "Lecturer", "t8_spec": "Specialty: [Write specialty here]",
-      "t9_name": "Lecturer Chinur", "t9_role": "Lecturer", "t9_spec": "Specialty: [Write specialty here]",
-      "t10_name": "Dr. Diyari", "t10_role": "Lecturer", "t10_spec": "Specialty: [Write specialty here]",
-      "t11_name": "Lecturer Shene", "t11_role": "Lecturer", "t11_spec": "Specialty: [Write specialty here]",
+      "t1_name": "Dr. Lana Sabir Mohammed", "t1_role": "Head of Department",
+      "t4_name": "Lecturer Rozhan", "t4_role": "Department Representative",
+      "t2_name": "Lecturer Shokhan", "t2_role": "Lecturer",
+      "t3_name": "Lecturer Avesta", "t3_role": "Lecturer",
+      "t5_name": "Lecturer Khanda", "t5_role": "Lecturer",
+      "t6_name": "Lecturer Dana", "t6_role": "Lecturer",
+      "t7_name": "Dr. Mohammed", "t7_role": "Lecturer",
+      "t8_name": "Dr. Chiro", "t8_role": "Lecturer",
+      "t9_name": "Lecturer Chinur", "t9_role": "Lecturer",
+      "t10_name": "Dr. Diyari", "t10_role": "Lecturer",
+      "t11_name": "Lecturer Shene", "t11_role": "Lecturer",
       "footer_copy": "© 2026 Department of Public Relations — University of Sulaimani"
     }
   };
