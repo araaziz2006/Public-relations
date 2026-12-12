@@ -7,8 +7,8 @@ const SITE_PAGES = [
   'https://publicrelationsdep.com/activities.html'
 ];
 
-// خێراترین مۆدێلی جێگیر و فەرمیی گووگڵ
-const PRIMARY_MODEL = 'gemini-2.5-flash';
+// ناوی ڕاستەقینە و فەرمیی خێراترین مۆدێلی گووگڵ
+const PRIMARY_MODEL = 'gemini-3.5-flash-lite';
 
 let cachedSiteData = '';
 let lastFetchTime = 0;
@@ -60,7 +60,6 @@ module.exports = async (req, res) => {
     return res.status(500).json({ error: 'GEMINI_API_KEY لە Vercel دانەنراوە' });
   }
 
-  // نوێکردنەوەی زانیارییەکانی سایت لە پاشبنەمادا بەبێ دواخستنی وەڵام
   refreshSiteContentInBackground();
 
   const body = req.body || {};
@@ -78,8 +77,7 @@ module.exports = async (req, res) => {
               { text: "گۆڕینی ئەم دەنگە بۆ دەقی نووسراو بە زمانی کوردیی سۆرانیی پاک (ئەگەر بە ئینگلیزی یان عەرەبی قسە کرابوو بە هەمان زمان بینووسە). تەنها دەقی قسەکان بنووسە بەبێ هیچ زیادکردن و ڕوونکردنەوەیەک:" },
               { inlineData: { mimeType: audio.mimeType || 'audio/webm', data: audio.base64 } }
             ]
-          }],
-          generationConfig: { thinkingConfig: { thinkingBudget: 0 } }
+          }]
         })
       });
       const trData = await trRes.json();
@@ -106,8 +104,7 @@ Return ONLY a valid JSON object (no markdown, no explanation) with two fields:
 1. "visualPrompt": A highly detailed, photorealistic English prompt describing ONLY the visual scene/background (do NOT include any text, letters, or words inside the visualPrompt).
 2. "kurdishText": The exact Kurdish text the user asked to write on the image (or empty string "" if none was requested).`
             }]
-          }],
-          generationConfig: { thinkingConfig: { thinkingBudget: 0 } }
+          }]
         })
       });
 
@@ -336,23 +333,21 @@ ${cachedSiteData}`;
 
   const lastUserText = String(recentMessages[recentMessages.length - 1]?.text || '');
   const wantsJsonOutput = /وۆرد|word|pdf|پی دی ئێف|پاوەرپۆینت|ppt|سڵاید|سلاید|ڕاپۆرت|توێژینەوە|سیمینار|تاقیکردنەوە|کویز|quiz/i.test(lastUserText);
-  // گەڕانی گووگڵ تەنها کاتێک بکرێت کە پرسیار لەسەر هەواڵ، ئەمڕۆ، نرخ، یان ڕووداوە تازەکان بێت
   const needsLiveSearch = !wantsJsonOutput && /ئەمڕۆ|ئێستا|هەواڵ|نرخ|کەشوهەوا|یاری|٢٠٢٦|2026|تازەترین|نوێترین|news|price|weather|today/i.test(lastUserText);
 
   try {
-    const fastPayload = {
+    const basePayload = {
       systemInstruction: { parts: [{ text: SYSTEM }] },
       contents,
       generationConfig: {
         temperature: 0.7,
-        maxOutputTokens: 16384,
-        thinkingConfig: { thinkingBudget: 0 }
+        maxOutputTokens: 16384
       }
     };
 
     const requestPayload = needsLiveSearch
-      ? { ...fastPayload, tools: [{ googleSearch: {} }] }
-      : fastPayload;
+      ? { ...basePayload, tools: [{ googleSearch: {} }] }
+      : basePayload;
 
     let r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${PRIMARY_MODEL}:streamGenerateContent?alt=sse`, {
       method: 'POST',
@@ -370,7 +365,7 @@ ${cachedSiteData}`;
           'Content-Type': 'application/json',
           'x-goog-api-key': apiKey
         },
-        body: JSON.stringify(fastPayload)
+        body: JSON.stringify(basePayload)
       });
     }
 
