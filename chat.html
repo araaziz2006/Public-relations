@@ -66,7 +66,7 @@ header{
 }
 
 #sidebar{
-  position:fixed; top:0; right:0; bottom:0; width:275px;
+  position:fixed; top:0; right:0; bottom:0; width:290px;
   background:var(--paper-2); border-left:2px solid var(--gold); z-index:100;
   transform:translateX(100%); transition:transform 0.25s ease;
   display:flex; flex-direction:column; padding:14px;
@@ -74,7 +74,7 @@ header{
   box-shadow:-6px 0 25px rgba(24,20,16,0.18);
 }
 #sidebar.open{transform:translateX(0);}
-.sidebar-top{display:flex; gap:8px; margin-bottom:12px;}
+.sidebar-top{display:flex; gap:8px; margin-bottom:10px;}
 .new-btn{
   flex:1; background:var(--black); color:var(--paper); border:none;
   padding:9px; border-radius:6px; font-weight:700; cursor:pointer; font-size:13px; font-family:inherit;
@@ -82,15 +82,38 @@ header{
 .close-btn{
   background:var(--red); color:#fff; border:none; padding:8px 12px; border-radius:6px; cursor:pointer; font-weight:700;
 }
-.sidebar-label{font-size:12px; font-weight:700; color:var(--ink-soft); margin-bottom:8px;}
-#historyList{flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:8px;}
+.sidebar-tabs{
+  display:flex; gap:6px; margin-bottom:10px; background:#fff; padding:4px; border-radius:8px; border:1px solid var(--line);
+}
+.stab{
+  flex:1; padding:6px; border:none; border-radius:6px; background:transparent;
+  font-family:inherit; font-size:12px; font-weight:700; color:var(--ink-soft); cursor:pointer;
+}
+.stab.active{
+  background:var(--red); color:#fff;
+}
+#historyList, #archiveList{flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:8px;}
+#archiveList{display:none;}
 .h-item{
   background:#fff; padding:9px 12px; border-radius:8px; font-size:12.5px; color:var(--ink);
   display:flex; justify-content:space-between; align-items:center; cursor:pointer; border:1px solid var(--line);
 }
 .h-item.active{border-color:var(--red); background:#fcf8ee; font-weight:700;}
-.h-item span{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:195px;}
+.h-item span{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:205px;}
 .del-btn{background:none; border:none; color:var(--red); cursor:pointer; padding:2px 6px; font-size:14px; font-weight:700;}
+
+.arch-item{
+  background:#fff; padding:10px; border-radius:8px; border:1px solid var(--gold);
+  display:flex; flex-direction:column; gap:6px;
+}
+.arch-top{display:flex; justify-content:space-between; align-items:flex-start; gap:6px;}
+.arch-title{font-size:12.5px; font-weight:800; color:var(--black); line-height:1.4;}
+.arch-meta{font-size:10.5px; color:var(--ink-soft);}
+.arch-actions{display:flex; gap:6px;}
+.arch-open{
+  flex:1; background:var(--green); color:#fff; border:none; border-radius:6px;
+  padding:6px; font-family:inherit; font-size:11.5px; font-weight:700; cursor:pointer;
+}
 
 #log{
   flex:1; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:12px;
@@ -234,6 +257,9 @@ header{
   padding:4px 11px; border-radius:50px; font-size:11.5px; font-weight:700;
   cursor:pointer; white-space:nowrap; font-family:inherit;
 }
+.chip.special{
+  background:#fcf4e4; border-color:var(--red); color:var(--red);
+}
 body.kb-open .tools,
 body.kb-open .footer-note{display:none;}
 
@@ -274,8 +300,12 @@ button.send:disabled{opacity:.5;}
     <button class="new-btn" onclick="newChat()">+ گفتوگۆی نوێ</button>
     <button class="close-btn" onclick="toggleMenu()">✕</button>
   </div>
-  <div class="sidebar-label">گفتوگۆ کۆنەکان</div>
+  <div class="sidebar-tabs">
+    <button type="button" id="tabChats" class="stab active" onclick="switchSidebarTab('chats')">💬 چاتەکان</button>
+    <button type="button" id="tabFiles" class="stab" onclick="switchSidebarTab('files')">📁 فایلەکانم (<span id="fileCount">0</span>)</button>
+  </div>
   <div id="historyList"></div>
+  <div id="archiveList"></div>
 </div>
 
 <header>
@@ -289,7 +319,7 @@ button.send:disabled{opacity:.5;}
   <div class="header-actions">
     <button id="profileBtn" class="profile-btn" onclick="editUserProfile()">👤 خۆت بناسێنە</button>
     <button id="installAppBtn" class="install-btn" onclick="installApp()">📲 ئەپپ</button>
-    <button class="menu-btn" onclick="toggleMenu()">☰ چاتەکان</button>
+    <button class="menu-btn" onclick="toggleMenu()">☰ مینیۆ</button>
   </div>
 </header>
 
@@ -302,9 +332,9 @@ button.send:disabled{opacity:.5;}
   </div>
 
   <div class="tools">
+    <button type="button" class="chip special" onclick="startCrisisSimulator()">🎭 ڕاهێنانی قەیران (PR Simulator)</button>
     <button type="button" class="chip" onclick="triggerFileUpload()">📷 وێنەی مەلزەمە / PDF</button>
     <button type="button" class="chip" onclick="useTemplate('تاقیکردنەوەیەکی کارلێککار (کویز)م بۆ دروست بکە لەسەر: ')">📝 کویزی کارلێککار</button>
-    <button type="button" class="chip" onclick="useTemplate('پێناسە و واتای زانستیی ئەم زاراوەیەی پەیوەندییە گشتییەکانم پێ بڵێ لەگەڵ نموونە: ')">📖 فەرهەنگی زاراوەکان</button>
     <button type="button" class="chip" onclick="useTemplate('ڕاپۆرتێکی ئەکادیمیم بۆ بکە بە فایلی وۆرد بە بەرگ و دیزاینی جوانەوە لەسەر: ')">📄 ڕاپۆرتی Word</button>
     <button type="button" class="chip" onclick="useTemplate('ڕاپۆرتێکی ئەکادیمیم بۆ بکە بە فایلی PDF بە بەرگ و دیزاینی جوانەوە لەسەر: ')">📕 فایلی PDF</button>
     <button type="button" class="chip" onclick="useTemplate('سیمینارێکی ٦ سلایدیم بۆ بکە بە فایلی پاوەرپۆینت بە بەرگ و دیزاینی جوانەوە لەسەر: ')">📊 سیمیناری PPT</button>
@@ -346,12 +376,110 @@ async function installApp() {
 }
 
 let sessions = JSON.parse(localStorage.getItem('pr_chats') || '[]');
+let savedArchive = JSON.parse(localStorage.getItem('pr_files_archive') || '[]');
 let userProfile = JSON.parse(localStorage.getItem('pr_user_profile') || 'null');
 let currentId = Date.now();
 let history = [];
 let currentAttachment = null;
 const generatedFiles = {};
 const prebuiltFiles = {};
+
+function switchSidebarTab(tab) {
+  if (tab === 'chats') {
+    tabChats.classList.add('active');
+    tabFiles.classList.remove('active');
+    historyList.style.display = 'flex';
+    archiveList.style.display = 'none';
+  } else {
+    tabFiles.classList.add('active');
+    tabChats.classList.remove('active');
+    historyList.style.display = 'none';
+    archiveList.style.display = 'flex';
+    renderArchive();
+  }
+}
+
+function saveToArchive(fileData) {
+  if (!fileData || fileData.fileType === 'quiz') return;
+  const entry = {
+    id: Date.now(),
+    date: new Date().toLocaleDateString('ckb-IQ'),
+    data: fileData
+  };
+  savedArchive.unshift(entry);
+  if (savedArchive.length > 30) savedArchive.pop();
+  try {
+    localStorage.setItem('pr_files_archive', JSON.stringify(savedArchive));
+  } catch (e) {}
+  renderArchive();
+}
+
+function deleteArchiveItem(id) {
+  savedArchive = savedArchive.filter(x => x.id !== id);
+  localStorage.setItem('pr_files_archive', JSON.stringify(savedArchive));
+  renderArchive();
+}
+
+async function openArchivedFile(id, btn) {
+  const item = savedArchive.find(x => x.id === id);
+  if (!item) return;
+  const oldTxt = btn.textContent;
+  btn.textContent = '⏳ ئامادەکردن...';
+  btn.disabled = true;
+  try {
+    const tempId = 'arch_' + id;
+    const ready = await prepareFileObject(tempId, item.data);
+    btn.textContent = oldTxt;
+    btn.disabled = false;
+    if (navigator.canShare && navigator.canShare({ files: [ready.file] })) {
+      navigator.share({ files: [ready.file] }).catch(() => {});
+      return;
+    }
+    const url = URL.createObjectURL(ready.blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = ready.fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+  } catch (e) {
+    btn.textContent = oldTxt;
+    btn.disabled = false;
+  }
+}
+
+function renderArchive() {
+  fileCount.textContent = savedArchive.length;
+  archiveList.innerHTML = '';
+  if (!savedArchive.length) {
+    archiveList.innerHTML = '<div style="text-align:center; color:var(--ink-soft); font-size:12px; padding:20px;">هێشتا هیچ فایلێکت دروست نەکردووە.</div>';
+    return;
+  }
+  savedArchive.forEach(item => {
+    const typeLabel = item.data.fileType === 'word' ? 'Word (.docx)' : (item.data.fileType === 'ppt' ? 'PowerPoint (.pptx)' : 'PDF (.pdf)');
+    const div = document.createElement('div');
+    div.className = 'arch-item';
+    div.innerHTML = `
+      <div class="arch-top">
+        <div>
+          <div class="arch-title">${item.data.title}</div>
+          <div class="arch-meta">${typeLabel} • ${item.date}</div>
+        </div>
+        <button class="del-btn" onclick="deleteArchiveItem(${item.id})">✕</button>
+      </div>
+      <div class="arch-actions">
+        <button class="arch-open" onclick="openArchivedFile(${item.id}, this)">📂 کردنەوە / دابەزاندن</button>
+      </div>
+    `;
+    archiveList.append(div);
+  });
+}
+
+function startCrisisSimulator() {
+  q.value = 'ڕاهێنانێکی پراکتیکیی بەڕێوەبردنی قەیرانم (PR Crisis Simulator) بۆ دەستپێبکە و سیناریۆیەکی ڕاستەقینەم بدەرێ تا بڕیاری لەسەر بدەم.';
+  f.dispatchEvent(new Event('submit'));
+}
 
 function updateProfileButton() {
   if (userProfile && userProfile.name) {
@@ -1201,10 +1329,14 @@ async function prepareFileObject(fileId, data) {
   return obj;
 }
 
-function renderFileCard(container, data) {
+function renderFileCard(container, data, isNew = false) {
   const fileId = 'file_' + Math.random().toString(36).slice(2, 9);
   generatedFiles[fileId] = data;
   const type = data.fileType;
+
+  if (isNew) {
+    saveToArchive(data);
+  }
 
   let iconText = 'W', subText = 'فایلی Word قیاسی A4 (.docx)', btnText = '📂 کردنەوە لە Word';
   if (type === 'ppt') {
@@ -1399,7 +1531,7 @@ f.onsubmit = async e => {
       if (fileData.fileType === 'quiz') {
         renderQuizCard(box, fileData);
       } else {
-        renderFileCard(box, fileData);
+        renderFileCard(box, fileData, true);
       }
       history.push({ role: 'model', text: fileData.title, fileData: fileData });
       saveSessions();
@@ -1418,6 +1550,7 @@ f.onsubmit = async e => {
 };
 
 updateProfileButton();
+renderArchive();
 log.innerHTML = '';
 const initialMsg = getWelcomeMessage();
 const initialBox = add('model', initialMsg);
