@@ -7,23 +7,25 @@ const SITE_PAGES = [
   'https://publicrelationsdep.com/activities.html'
 ];
 
-const PRIMARY_MODEL = 'gemini-3.8-flash';
-const FALLBACK_MODEL = 'gemini-2.5-flash';
+// خێراترین مۆدێلی جێگیر و فەرمیی گووگڵ
+const PRIMARY_MODEL = 'gemini-2.5-flash';
 
 let cachedSiteData = '';
 let lastFetchTime = 0;
+let isFetchingSite = false;
 
-async function getLiveSiteContent() {
+function refreshSiteContentInBackground() {
   const ONE_HOUR = 60 * 60 * 1000;
-  if (cachedSiteData && (Date.now() - lastFetchTime < ONE_HOUR)) {
-    return cachedSiteData;
+  if (isFetchingSite || (cachedSiteData && (Date.now() - lastFetchTime < ONE_HOUR))) {
+    return;
   }
+  isFetchingSite = true;
 
-  let extractedText = '';
-  for (const url of SITE_PAGES) {
+  Promise.all(SITE_PAGES.map(async (url) => {
     try {
       const response = await fetch(url, {
-        headers: { 'User-Agent': 'Mozilla/5.0 (compatible; PRBot/1.0)' }
+        headers: { 'User-Agent': 'Mozilla/5.0 (compatible; PRBot/1.0)' },
+        signal: AbortSignal.timeout(2500)
       });
       if (response.ok) {
         const html = await response.text();
@@ -33,16 +35,19 @@ async function getLiveSiteContent() {
           .replace(/<[^>]+>/g, ' ')
           .replace(/\s+/g, ' ')
           .trim();
-        extractedText += `\n--- زانیاری لە ${url} ---\n${cleanText.slice(0, 6000)}\n`;
+        return `\n--- زانیاری لە ${url} ---\n${cleanText.slice(0, 4500)}\n`;
       }
     } catch (err) {}
-  }
-
-  if (extractedText) {
-    cachedSiteData = extractedText;
-    lastFetchTime = Date.now();
-  }
-  return cachedSiteData;
+    return '';
+  })).then((results) => {
+    const joined = results.join('');
+    if (joined) {
+      cachedSiteData = joined;
+      lastFetchTime = Date.now();
+    }
+  }).finally(() => {
+    isFetchingSite = false;
+  });
 }
 
 module.exports = async (req, res) => {
@@ -54,6 +59,9 @@ module.exports = async (req, res) => {
   if (!apiKey) {
     return res.status(500).json({ error: 'GEMINI_API_KEY لە Vercel دانەنراوە' });
   }
+
+  // نوێکردنەوەی زانیارییەکانی سایت لە پاشبنەمادا بەبێ دواخستنی وەڵام
+  refreshSiteContentInBackground();
 
   const body = req.body || {};
   const { messages = [], action = 'chat', prompt = '', userProfile = null, attachment = null, audio = null } = body;
@@ -193,8 +201,6 @@ Return ONLY a valid JSON object (no markdown, no explanation) with two fields:
     return res.status(400).json({ error: 'پەیامەکە بەتاڵە' });
   }
 
-  const liveSiteInfo = await getLiveSiteContent();
-
   let userMemoryText = '';
   if (userProfile && (userProfile.name || userProfile.info)) {
     userMemoryText = `
@@ -303,7 +309,7 @@ ${userMemoryText}
 - خوێندن ٤ ساڵە (٨ وەرزە)، تیۆری و پراکتیک.
 
 زانیارییە ڕاستەوخۆکانی ناو سایتەکە:
-${liveSiteInfo}`;
+${cachedSiteData}`;
 
   const contents = recentMessages.map((m, index) => {
     const isLast = index === recentMessages.length - 1;
@@ -330,9 +336,10 @@ ${liveSiteInfo}`;
 
   const lastUserText = String(recentMessages[recentMessages.length - 1]?.text || '');
   const wantsJsonOutput = /وۆرد|word|pdf|پی دی ئێف|پاوەرپۆینت|ppt|سڵاید|سلاید|ڕاپۆرت|توێژینەوە|سیمینار|تاقیکردنەوە|کویز|quiz/i.test(lastUserText);
+  // گەڕانی گووگڵ تەنها کاتێک بکرێت کە پرسیار لەسەر هەواڵ، ئەمڕۆ، نرخ، یان ڕووداوە تازەکان بێت
+  const needsLiveSearch = !wantsJsonOutput && /ئەمڕۆ|ئێستا|هەواڵ|نرخ|کەشوهەوا|یاری|٢٠٢٦|2026|تازەترین|نوێترین|news|price|weather|today/i.test(lastUserText);
 
   try {
-    // خێراکردنی وەڵام بە لابردنی دواکەوتنی thinkingBudget
     const fastPayload = {
       systemInstruction: { parts: [{ text: SYSTEM }] },
       contents,
@@ -343,50 +350,27 @@ ${liveSiteInfo}`;
       }
     };
 
-    const fallbackPayload = {
-      systemInstruction: { parts: [{ text: SYSTEM }] },
-      contents,
-      generationConfig: {
-        temperature: 0.7,
-        maxOutputTokens: 16384
-      }
-    };
+    const requestPayload = needsLiveSearch
+      ? { ...fastPayload, tools: [{ googleSearch: {} }] }
+      : fastPayload;
 
-    const searchPayload = wantsJsonOutput
-      ? fastPayload
-      : { ...fastPayload, tools: [{ googleSearch: {} }] };
-
-    // ١. هەوڵی یەکەم: مۆدێلی سەرەکی بە خێرایی بەرز
     let r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${PRIMARY_MODEL}:streamGenerateContent?alt=sse`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'x-goog-api-key': apiKey
       },
-      body: JSON.stringify(searchPayload)
+      body: JSON.stringify(requestPayload)
     });
 
-    // ٢. ئەگەر thinkingConfig یان tools لەگەڵ مۆدێلەکە نەگونجا، بە شێوازی ئاسایی بینێرە
-    if (!r.ok) {
+    if (!r.ok && needsLiveSearch) {
       r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${PRIMARY_MODEL}:streamGenerateContent?alt=sse`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'x-goog-api-key': apiKey
         },
-        body: JSON.stringify(fallbackPayload)
-      });
-    }
-
-    // ٣. هەوڵی یەدەگ ئەگەر مۆدێلی یەکەم سەرقاڵ بوو
-    if (!r.ok) {
-      r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${FALLBACK_MODEL}:streamGenerateContent?alt=sse`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': apiKey
-        },
-        body: JSON.stringify(fallbackPayload)
+        body: JSON.stringify(fastPayload)
       });
     }
 
