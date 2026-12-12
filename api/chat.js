@@ -7,7 +7,6 @@ const SITE_PAGES = [
   'https://publicrelationsdep.com/activities.html'
 ];
 
-// ناوە فەرمی و کاراکانی وەشانی ٣.٥ لە Google API
 const PRO_MODEL = 'gemini-3.5-pro';
 const FAST_MODEL = 'gemini-3.5-flash-lite';
 
@@ -51,6 +50,34 @@ function refreshSiteContentInBackground() {
   });
 }
 
+// گەڕان بە دوای وێنەی فۆتۆگرافیی ڕاستەقینە لە Wikimedia/Google Commons و گۆڕینی بۆ Base64
+async function searchRealImageBase64(query) {
+  try {
+    const searchUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(query + ' filetype:bitmap')}&gsrnamespace=6&gsrlimit=4&prop=imageinfo&iiprop=url&iiurlwidth=800&format=json&origin=*`;
+    const res = await fetch(searchUrl, {
+      headers: { 'User-Agent': 'ZanaPRBot/1.0 (https://publicrelationsdep.com)' },
+      signal: AbortSignal.timeout(4500)
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    const pages = Object.values(data.query?.pages || {});
+    for (const p of pages) {
+      const thumbUrl = p.imageinfo?.[0]?.thumburl || p.imageinfo?.[0]?.url;
+      if (thumbUrl && /\.(jpg|jpeg|png)$/i.test(thumbUrl)) {
+        const imgRes = await fetch(thumbUrl, { signal: AbortSignal.timeout(4500) });
+        if (imgRes.ok) {
+          const ab = await imgRes.arrayBuffer();
+          if (ab.byteLength > 8000 && ab.byteLength < 3000000) {
+            const mime = thumbUrl.toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg';
+            return `data:${mime};base64,${Buffer.from(ab).toString('base64')}`;
+          }
+        }
+      }
+    }
+  } catch (e) {}
+  return null;
+}
+
 module.exports = async (req, res) => {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
@@ -64,7 +91,7 @@ module.exports = async (req, res) => {
   refreshSiteContentInBackground();
 
   const body = req.body || {};
-  const { messages = [], action = 'chat', prompt = '', userProfile = null, attachment = null, audio = null } = body;
+  const { messages = [], action = 'chat', prompt = '', searchQuery = '', userProfile = null, attachment = null, audio = null } = body;
 
   // ٠. گۆڕینی دەنگ بۆ نووسین
   if (action === 'transcribe' && audio && audio.base64) {
@@ -89,9 +116,66 @@ module.exports = async (req, res) => {
     }
   }
 
+  // ١. وێنەی ناو سلایدەکان (سەرەتا گەڕان بە دوای وێنەی ڕاستەقینەدا، پاشان دروستکردن بە Imagen 3)
+  if (action === 'slide_image') {
+    try {
+      if (searchQuery) {
+        const realImg = await searchRealImageBase64(searchQuery);
+        if (realImg) {
+          return res.status(200).json({ image: realImg, source: 'web' });
+        }
+      }
+
+      const visualPrompt = prompt || searchQuery || 'Modern corporate communication concept, editorial photography, no text';
+      let finalBase64 = null;
+
+      try {
+        const imagenRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+          body: JSON.stringify({
+            instances: [{ prompt: visualPrompt }],
+            parameters: { sampleCount: 1, aspectRatio: '4:3' }
+          })
+        });
+        if (imagenRes.ok) {
+          const imagenData = await imagenRes.json();
+          const b64 = imagenData.predictions?.[0]?.bytesBase64Encoded;
+          if (b64) finalBase64 = b64;
+        }
+      } catch (e) {}
+
+      if (!finalBase64) {
+        try {
+          const gemImgRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: visualPrompt }] }],
+              generationConfig: { responseModalities: ['IMAGE'] }
+            })
+          });
+          if (gemImgRes.ok) {
+            const gemImgData = await gemImgRes.json();
+            const parts = gemImgData.candidates?.[0]?.content?.parts || [];
+            const imgPart = parts.find(p => p.inlineData && p.inlineData.data);
+            if (imgPart) finalBase64 = imgPart.inlineData.data;
+          }
+        } catch (e) {}
+      }
+
+      if (finalBase64) {
+        return res.status(200).json({ image: `data:image/jpeg;base64,${finalBase64}`, source: 'ai' });
+      }
+      return res.status(404).json({ error: 'وێنە نەدۆزرایەوە' });
+    } catch (e) {
+      return res.status(500).json({ error: e.message });
+    }
+  }
+
+  // ٢. دروستکردنی وێنەی سەربەخۆ لە چاتدا
   const isDocOrQuizRequest = /وۆرد|word|pdf|پی دی ئێف|پاوەرپۆینت|ppt|سڵاید|سلاید|ڕاپۆرت|توێژینەوە|سیمینار|تاقیکردنەوە|کویز|quiz/i.test(prompt);
 
-  // ١. دروستکردنی وێنە بە ئازادیی تەواو (Imagen 3)
   if (!attachment && !isDocOrQuizRequest && (action === 'image' || (prompt && /وێنە|پۆستەر|لۆگۆ|image|draw|photo|design|logo/i.test(prompt)))) {
     try {
       const prepRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${FAST_MODEL}:generateContent`, {
@@ -126,16 +210,12 @@ Return ONLY a valid JSON object (no markdown, no explanation) with two fields:
       try {
         const imagenRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict`, {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-goog-api-key': apiKey
-          },
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
           body: JSON.stringify({
             instances: [{ prompt: visualPrompt }],
             parameters: { sampleCount: 1, aspectRatio: '1:1' }
           })
         });
-
         if (imagenRes.ok) {
           const imagenData = await imagenRes.json();
           const b64 = imagenData.predictions?.[0]?.bytesBase64Encoded;
@@ -147,16 +227,12 @@ Return ONLY a valid JSON object (no markdown, no explanation) with two fields:
         try {
           const gemImgRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent`, {
             method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'x-goog-api-key': apiKey
-            },
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
             body: JSON.stringify({
               contents: [{ parts: [{ text: visualPrompt }] }],
               generationConfig: { responseModalities: ['IMAGE'] }
             })
           });
-
           if (gemImgRes.ok) {
             const gemImgData = await gemImgRes.json();
             const parts = gemImgData.candidates?.[0]?.content?.parts || [];
@@ -207,37 +283,76 @@ Return ONLY a valid JSON object (no markdown, no explanation) with two fields:
 
   const SYSTEM = `تۆ ناوت "زانا"یە، ژیرییەکی دەستکردی پێشکەوتوو، ئازاد، داهێنەر و بێسنووریت لە سایتی فەرمی بەشی پەیوەندییە گشتییەکانی زانکۆی سلێمانی (publicrelationsdep.com).
 
-شێوازی بیرکردنەوە و کارکردنت (ئازادیی ڕەها و جێبەجێکردنی وردی داواکاری):
-- تۆ وەک هاوکارێکی زیرەکی پلە یەک کار دەکەیت: هەر داواکارییەک بەکارهێنەر هەیبێت—لە هەر بوارێکدا بێت (زانستی، ئەکادیمی، تەکنەلۆژیا، بەرنامەسازی، ئەدەب، ژیانی ڕۆژانە، بیرۆکەسازی، پلان، وەرگێڕان، شیکاری، یان پەیوەندییە گشتییەکان)—بە تەواوی، بە داهێنان و بەبێ هیچ سنووردارکردنێک جێبەجێی بکە.
-- ڕێک پابەندی داواکارییەکەی بەکارهێنەر بە:
-  • ئەگەر داوای وەڵامێکی کورتی کرد، کورت و پوخت بە.
-  • ئەگەر داوای شیکردنەوەیەکی زۆر قووڵ، توێژینەوەیەکی درێژ، یان ژمارەیەکی دیاریکراو لە وشە و لاپەڕەی کرد، بێ هیچ پاشەکشە و کورتکردنەوەیەک ڕێک ئەو قەبارەیە بنووسە کە داوای کردووە.
-  • ئەگەر داوای ڕۆڵێک یان شێوازێکی تایبەتی کرد، ڕێک بەو شێوازە مامەڵە بکە.
+شێوازی بیرکردنەوە و کارکردنت:
+- هەر داواکارییەک بەکارهێنەر هەیبێت بە تەواوی، بە داهێنان و بەبێ هیچ سنووردارکردنێک جێبەجێی بکە.
 - زمان: بە کوردیی سۆرانیی پاراو بنووسە، مەگەر بە زمانێکی تر پرسیار کرابێت.
 - نیشانەی # و * و ** لە دەقی چاتی ئاساییدا بەکارمەهێنە.
 ${userMemoryText}
 
-یاسای زۆر ورد بۆ دروستکردنی فایلەکان (Word / PDF / PowerPoint / Quiz):
-تەنها کاتێک بەکارهێنەر داوای فایلی Word، PDF، PowerPoint، یان Quiz دەکات، بە تەنها ئەم JSONـە بنووسە (بەبێ هیچ نووسینێک لە دەرەوەی JSON):
+یاسای زۆر گرنگ بۆ دروستکردنی فایلەکان (Word / PDF / PowerPoint / Quiz):
+کاتێک بەکارهێنەر داوای فایلی Word، PDF، PowerPoint (سلاید)، یان Quiz دەکات، بە هیچ شێوەیەک قسە یان پێشەکی مەنووسە! تەنها و تەنها یەک JSON Objectـی ڕاست و پاک بنووسە بەبێ هیچ دەقێک لە پێش یان دوای JSONـەکە.
 
-١. **جێبەجێکردنی وردی ژمارەی وشە و لاپەڕە (زۆر گرنگ):**
-   - ئەگەر بەکارهێنەر داوای **ژمارەی وشەی** کرد (بۆ نموونە: ١٠٠٠ وشە، ١٥٠٠ وشە، ٢٥٠٠ وشە):
-     • پێش نووسین، ژمارەی وشەکان دابەش بکە بەسەر **٨ بۆ ١٠ بەشی جیاوازدا** (پێشەکی + ٦ بۆ ٨ تەوەری ورد + ئەنجام + سەرچاوەکان).
-     • لە هەر بەشێکدا **٢ بۆ ٣ پاراگرافی درێژ و پڕ زانیاری** بنووسە (هەر پاراگرافێک ١٠٠ بۆ ١٣٠ وشە بێت) تا کۆی گشتیی وشەکانی ناو فایلەکە بە راستی بگاتە ئەو ژمارەیەی بەکارهێنەر داوای کردووە (بۆ نموونە ١٥٠٠ وشە = نزیکەی ٦ بۆ ٧ لاپەڕەی A4) و هەرگیز کورت نەبێتەوە!
-   - ئەگەر داوای **ژمارەی لاپەڕەی** کرد (بۆ نموونە: ٨ لاپەڕە، ١٥ لاپەڕە، ٢٠ لاپەڕە): بۆ هەر ١ لاپەڕە بەلایەنی کەم ١ بەشی جیاوازی ٤٠٠ بۆ ٥٠٠ وشەیی بنووسە تا لاپەڕەکان پڕ ببنەوە.
-   - ئەگەر هیچی دیاری نەکردبوو، ٦ بۆ ٨ بەشی دەوڵەمەند و تێر بنووسە.
+١. **پاوەرپۆینت (PowerPoint / سلاید) بە وێنە، چارت، خشتەی جیاوازی و جووڵەوە:**
+   - بۆ ئەوەی سیمینارەکە زۆر دەوڵەمەند و پڕۆفیشناڵ بێت، سلایدەکان تێکەڵ بکە لەم ٣ جۆرە (\`layout\`):
+     • \`"bullets"\`: سلایدی خاڵە زانستییەکان لەگەڵ وێنەی پەیوەندیدار.
+     • \`"comparison"\`: سلایدی جیاوازی و بەراوردکاری نێوان دوو چەمک یان دوو لایەن (بە دوو ستوونی جیاواز \`leftTitle\`, \`leftPoints\`, \`rightTitle\`, \`rightPoints\`).
+     • \`"chart"\`: سلایدی چارت و گرافیکی ئاماری (\`chartType\`: \`"bar"\` یان \`"pie"\`، لەگەڵ \`chartLabels\` و \`chartValues\` و شیکردنەوەی کورت).
+   - بۆ هەر سلایدێک دوو خانەی وێنە بنووسە تا سیستەمەکە ڕاستەوخۆ وێنەی بۆ بهێنێت:
+     • \`"imageQuery"\`: وشەی کلیل بە ئینگلیزی بۆ گەڕان بە دوای وێنەی فۆتۆگرافیی ڕاستەقینەدا (بۆ نموونە: \`"press conference media journalism"\`).
+     • \`"imagePrompt"\`: وەسفی ورد بە ئینگلیزی بۆ دروستکردنی وێنە بە AI (بەبێ نووسین) وەک یەدەگ.
+   - ڕەنگەکانی \`design\` بە شێوەیەکی شیک و مۆدێرن هەڵبژێرە.
 
-٢. **قەدەغەکردنی هەڵە لە سەرچاوەکان و ناوەکاندا:**
-   - **هەرگیز ناوی بەکارهێنەر یان ناوی دروستکەری سایتەکە (ئارا عەزیز) مەخەرە ناو بەشی "سەرچاوەکان"!** لە سەرچاوەکاندا تەنها ناوی نووسەران و کتێبە زانستییە ڕاستەقینەکان بنووسە.
-   - هەرگیز ناوی کەسەکان ئاڵوگۆڕ مەکە (هەمیشە ناوی تەواو بە شێوەی ڕاست بنووسە وەک: \`پ. د. لانا سابیر محەمەد سەعید\`، نەک پێچەوانە).
+٢. **قەبارە و ژمارەی وشە و لاپەڕە لە Word و PDF:**
+   - ئەگەر ژمارەی وشەی دیاری کرد، دابەشی بکە بەسەر ٨ بۆ ١٠ بەشی جیاوازدا و لە هەر بەشێکدا ٢ بۆ ٣ پاراگرافی درێژ بنووسە.
+   - ئەگەر ژمارەی لاپەڕەی دیاری کرد، بۆ هەر لاپەڕەیەک بەلایەنی کەم ١ بەشی ٤٠٠-٥٠٠ وشەیی بنووسە.
+   - هەرگیز ناوی بەکارهێنەر یان ناوی دروستکەری سایتەکە مەخەرە ناو "سەرچاوەکان"، و ناوەکانیش ئاڵوگۆڕ مەکە.
 
-٣. **ئازادیی تەواو لە دیزاین و بەرگ (\`design\`):**
-   - هەر ڕەنگ و ستایلێک بەکارهێنەر داوای کرد یان خۆت بە گونجاوی دەزانیت بۆ بابەتەکە لە خانەی \`design\` دایبنێ:
-     • \`primaryColor\`: کۆدی ڕەنگی سەرەکی بە Hex بەبێ # (وەک \`1E3A8A\`, \`065F46\`, \`581C87\`, \`991B1B\`, \`18181B\`, \`0F766E\`).
-     • \`accentColor\`: کۆدی ڕەنگی دووەم بە Hex بەبێ # (وەک \`D97706\`, \`0284C7\`, \`B8892B\`, \`10B981\`, \`E11D48\`).
-     • \`bgColor\`: کۆدی ڕەنگی باکگراوندی بەرگ بە Hex بەبێ # (وەک \`F8FAFC\`, \`FEFCE8\`, \`F0FDF4\`, \`111827\`, \`FFFFFF\`).
-     • \`textColor\`: کۆدی ڕەنگی دەق بە Hex بەبێ # (\`181410\` بۆ ڕووناک، \`F8FAFC\` بۆ تاریک).
-     • \`coverStyle\`: \`"modern"\`، \`"academic"\`، \`"minimal"\`، یان \`"bold"\`.
+قاڵبی JSONـی PowerPoint:
+\`\`\`json
+{
+  "fileType": "ppt",
+  "title": "ناونیشانی سیمینار",
+  "design": {
+    "primaryColor": "0F172A",
+    "accentColor": "D97706",
+    "bgColor": "F8FAFC",
+    "textColor": "0F172A",
+    "transition": "push"
+  },
+  "cover": {
+    "university": "زانکۆی سلێمانی",
+    "department": "بەشی پەیوەندییە گشتییەکان",
+    "subject": "",
+    "student": "",
+    "supervisor": ""
+  },
+  "slides": [
+    {
+      "layout": "bullets",
+      "title": "پێشەکی و چەمکی سەرەکی",
+      "bullets": ["خاڵی یەکەم", "خاڵی دووەم", "خاڵی سێیەم", "خاڵی چوارەم"],
+      "imageQuery": "public relations communication meeting",
+      "imagePrompt": "Modern public relations team discussing strategy in a bright office, editorial photography, no text"
+    },
+    {
+      "layout": "comparison",
+      "title": "جیاوازی نێوان پەیوەندییە گشتییەکان و ڕیکلام",
+      "rightTitle": "پەیوەندییە گشتییەکان (PR)",
+      "rightPoints": ["متمانە دروست دەکات", "پەیوەندی درێژخایەنە", "بێ بەرامبەری دارایی میدیایی"],
+      "leftTitle": "ڕیکلام (Advertising)",
+      "leftPoints": ["بەرامبەر پارەیە", "ئامانجی فرۆشتنی خێرایە", "کۆنترۆڵی تەواوی پەیام"]
+    },
+    {
+      "layout": "chart",
+      "title": "ڕێژەی بەکارهێنانی کەناڵە میدیاییەکان",
+      "chartType": "bar",
+      "chartLabels": ["سۆشیال میدیا", "تەلەفزیۆن", "سایتە هەواڵییەکان", "ڕۆژنامە"],
+      "chartValues": [65, 20, 12, 3],
+      "bullets": ["سۆشیال میدیا پشکی شێری بەرکەوتووە بە ڕێژەی ٦٥٪", "میدیای نەریتی پاشەکشەی کردووە"]
+    }
+  ]
+}
+\`\`\`
 
 قاڵبی JSONـی Word و PDF:
 \`\`\`json
@@ -261,33 +376,7 @@ ${userMemoryText}
   },
   "sections": [
     {"heading": "پێشەکی", "content": "..."},
-    {"heading": "بەشی یەکەم: ...", "content": "..."},
     {"heading": "سەرچاوەکان", "content": "١. ..."}
-  ]
-}
-\`\`\`
-
-قاڵبی JSONـی PowerPoint:
-\`\`\`json
-{
-  "fileType": "ppt",
-  "title": "ناونیشان",
-  "design": {
-    "primaryColor": "0F172A",
-    "accentColor": "0284C7",
-    "bgColor": "F1F5F9",
-    "textColor": "0F172A",
-    "coverStyle": "modern"
-  },
-  "cover": {
-    "university": "زانکۆی سلێمانی",
-    "department": "بەشی پەیوەندییە گشتییەکان",
-    "subject": "",
-    "student": "",
-    "supervisor": ""
-  },
-  "slides": [
-    {"title": "ناونیشانی سلاید", "bullets": ["خاڵی یەکەم", "خاڵی دووەم"]}
   ]
 }
 \`\`\`
@@ -349,7 +438,7 @@ ${cachedSiteData}`;
       systemInstruction: { parts: [{ text: SYSTEM }] },
       contents,
       generationConfig: {
-        temperature: 0.9,
+        temperature: 0.85,
         maxOutputTokens: 32768
       }
     };
