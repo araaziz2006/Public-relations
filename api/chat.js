@@ -6,6 +6,9 @@ const SITE_PAGES = [
   'https://publicrelationsdep.com/about.html'
 ];
 
+// مۆدێلی نوێ کە گووگڵ پێشنیاری دەکات
+const GEMINI_MODEL = 'gemini-1.5-flash'; 
+
 let cachedSiteData = '';
 let lastFetchTime = 0;
 
@@ -54,9 +57,10 @@ module.exports = async (req, res) => {
   const body = req.body || {};
   const { messages = [], action = 'chat', prompt = '', userProfile = null, attachment = null, audio = null } = body;
 
+  // ٠. گۆڕینی دەنگی کوردی بۆ نووسینی پاک لە ڕێگەی Gemini
   if (action === 'transcribe' && audio && audio.base64) {
     try {
-      const trRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent`, {
+      const trRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
         body: JSON.stringify({
@@ -78,9 +82,10 @@ module.exports = async (req, res) => {
 
   const isDocOrQuizRequest = /وۆرد|word|pdf|پی دی ئێف|پاوەرپۆینت|ppt|سڵاید|سلاید|ڕاپۆرت|توێژینەوە|سیمینار|تاقیکردنەوە|کویز|quiz/i.test(prompt);
 
+  // ١. دروستکردنی وێنەی پڕۆفیشناڵ
   if (!attachment && !isDocOrQuizRequest && (action === 'image' || (prompt && /وێنە|پۆستەر|لۆگۆ|image|draw|photo/i.test(prompt)))) {
     try {
-      const prepRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent`, {
+      const prepRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
         body: JSON.stringify({
@@ -334,7 +339,7 @@ ${liveSiteInfo}`;
       ? basePayload
       : { ...basePayload, tools: [{ googleSearch: {} }] };
 
-    let r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:streamGenerateContent?alt=sse`, {
+    let r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:streamGenerateContent?alt=sse`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -344,7 +349,7 @@ ${liveSiteInfo}`;
     });
 
     if (!r.ok && searchPayload.tools) {
-      r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:streamGenerateContent?alt=sse`, {
+      r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:streamGenerateContent?alt=sse`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
