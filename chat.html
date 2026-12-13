@@ -147,8 +147,11 @@ header{
   cursor:pointer; font-family:inherit; display:inline-flex; align-items:center; gap:4px;
 }
 
+.user-thumbs-grid{
+  display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px;
+}
 .user-thumb{
-  max-width:180px; border-radius:8px; margin-bottom:6px; display:block; border:1px solid rgba(255,255,255,0.4);
+  width:85px; height:85px; object-fit:cover; border-radius:8px; border:1px solid rgba(255,255,255,0.5);
 }
 .user-file-badge{
   background:rgba(0,0,0,0.2); padding:4px 10px; border-radius:6px; font-size:12px; margin-bottom:6px; display:inline-block;
@@ -238,64 +241,124 @@ header{
   cursor:pointer; text-align:center; width:100%; max-width:290px;
 }
 
-#attachmentBar{
-  display:none; align-items:center; justify-content:space-between;
-  background:#fff; border-bottom:1px solid var(--line); padding:6px 12px;
-  font-size:12px; font-weight:700; color:var(--green);
+/* شریتی دۆخی چالاککراو و فایلە هاوپێچکراوەکان */
+#statusChipsBar{
+  display:none; flex-wrap:wrap; gap:6px; align-items:center;
+  padding:7px 12px 2px; background:var(--paper);
 }
-#attachmentBar.show{display:flex;}
-.remove-att{
-  background:var(--red); color:#fff; border:none; border-radius:4px;
-  padding:2px 8px; font-size:11px; cursor:pointer; font-weight:700;
+#statusChipsBar.show{display:flex;}
+.active-pill{
+  display:inline-flex; align-items:center; gap:6px;
+  background:#fff; border:1.5px solid var(--gold); color:var(--black);
+  padding:3px 10px; border-radius:50px; font-size:11.5px; font-weight:800;
+}
+.active-pill.file-pill{border-color:var(--green); color:var(--green);}
+.active-pill button{
+  background:none; border:none; color:var(--red); font-weight:900;
+  font-size:13px; cursor:pointer; padding:0 2px; line-height:1;
 }
 
+/* بۆکسی نووسینی پاک و مۆدێرن هاوشێوەی Gemini */
 .bottom-dock{
-  background:var(--paper-2); border-top:1px solid var(--line);
-  padding-bottom:env(safe-area-inset-bottom, 6px); flex-shrink:0;
+  background:var(--paper);
+  padding:6px 10px calc(6px + env(safe-area-inset-bottom, 4px));
+  flex-shrink:0;
 }
-.tools{
-  display:flex; gap:6px; padding:8px 12px 2px; overflow-x:auto; scrollbar-width:none;
+.composer-pill{
+  display:flex; align-items:flex-end; gap:6px;
+  background:#fff; border:1.5px solid var(--line);
+  border-radius:26px; padding:5px 7px;
+  box-shadow:0 2px 10px rgba(24,20,16,0.06);
 }
-.tools::-webkit-scrollbar{display:none;}
-.chip{
-  background:#fff; color:var(--black); border:1px solid var(--gold);
-  padding:4px 11px; border-radius:50px; font-size:11.5px; font-weight:700;
-  cursor:pointer; white-space:nowrap; font-family:inherit;
+.composer-pill:focus-within{
+  border-color:var(--gold);
 }
-.chip.special{
-  background:#fcf4e4; border-color:var(--red); color:var(--red);
+.plus-btn{
+  width:38px; height:38px; border-radius:50%;
+  background:var(--paper-2); color:var(--black); border:none;
+  font-size:22px; font-weight:700; display:flex; align-items:center; justify-content:center;
+  cursor:pointer; flex-shrink:0; transition:transform 0.2s;
 }
-body.kb-open .tools,
-body.kb-open .footer-note{display:none;}
+.plus-btn:active{transform:scale(0.92);}
 
-form{display:flex; gap:5px; padding:8px 8px; align-items:flex-end;}
-.icon-btn{
-  background:#fff; color:var(--black); border:1.5px solid var(--line);
-  border-radius:12px; width:40px; height:42px; font-size:17px;
-  display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0;
+textarea{
+  flex:1; min-width:0; background:transparent; color:var(--ink);
+  border:none; padding:7px 4px; outline:none; font-family:inherit;
+  font-size:15.5px; line-height:1.45; max-height:110px; resize:none; overflow-y:auto;
 }
-.icon-btn.recording{
-  background:var(--red); color:#fff; border-color:var(--red); animation:pulse 1s infinite;
+.mic-circle{
+  width:38px; height:38px; border-radius:50%;
+  background:transparent; color:var(--ink); border:none;
+  font-size:18px; display:flex; align-items:center; justify-content:center;
+  cursor:pointer; flex-shrink:0;
+}
+.mic-circle.recording{
+  background:var(--red); color:#fff; animation:pulse 1s infinite;
 }
 @keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.5;}}
 
-textarea{
-  flex:1; min-width:0; background:#fff; color:var(--ink);
-  border:1.5px solid var(--line); border-radius:12px;
-  padding:9px 11px; outline:none; font-family:inherit;
-  font-size:16px; line-height:1.45; max-height:110px; resize:none; overflow-y:auto;
+button.send-circle{
+  width:38px; height:38px; border-radius:50%;
+  background:var(--black); color:#fff; border:none;
+  font-size:16px; font-weight:800; display:flex; align-items:center; justify-content:center;
+  cursor:pointer; flex-shrink:0;
 }
-textarea:focus{border-color:var(--black);}
-button.send{
-  background:var(--black); color:#fff; border:none; border-radius:12px;
-  padding:10px 13px; font-family:inherit; font-size:13.5px; font-weight:700;
-  cursor:pointer; height:42px; flex-shrink:0;
-}
-button.send:disabled{opacity:.5;}
+button.send-circle:disabled{opacity:0.4;}
+
 .footer-note{
-  text-align:center; color:var(--ink-soft); padding:0 10px 6px; font-size:10.5px;
+  text-align:center; color:var(--ink-soft); padding-top:4px; font-size:10px;
 }
 .footer-note strong{color:var(--black);}
+body.kb-open .footer-note{display:none;}
+
+/* پەنجەرەی خوارەوە (Bottom Sheet) بۆ مینیۆی + */
+.sheet-backdrop{
+  display:none; position:fixed; inset:0; background:rgba(24,20,16,0.45);
+  z-index:200; backdrop-filter:blur(2px);
+}
+.sheet-backdrop.open{display:block;}
+.tools-sheet{
+  position:fixed; left:0; right:0; bottom:0; max-width:900px; margin:0 auto;
+  background:#fff; border-top-left-radius:22px; border-top-right-radius:22px;
+  border-top:2px solid var(--gold); z-index:201;
+  padding:12px 16px calc(18px + env(safe-area-inset-bottom, 10px));
+  transform:translateY(100%); transition:transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  box-shadow:0 -8px 30px rgba(0,0,0,0.18);
+}
+.tools-sheet.open{transform:translateY(0);}
+.sheet-handle{
+  width:40px; height:4px; background:var(--line); border-radius:4px;
+  margin:0 auto 14px;
+}
+.sheet-quick-row{
+  display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-bottom:14px;
+}
+.quick-box{
+  background:var(--paper); border:1px solid var(--line); border-radius:14px;
+  padding:12px 8px; display:flex; flex-direction:column; align-items:center; gap:4px;
+  cursor:pointer; font-family:inherit; color:var(--black);
+}
+.quick-box:active{background:var(--paper-2);}
+.quick-box .qb-ico{font-size:22px;}
+.quick-box .qb-lbl{font-size:12px; font-weight:800;}
+
+.sheet-list{
+  display:flex; flex-direction:column; gap:4px;
+}
+.sheet-item{
+  display:flex; align-items:center; gap:12px; width:100%;
+  background:transparent; border:none; border-radius:12px;
+  padding:10px 10px; text-align:right; cursor:pointer; font-family:inherit;
+}
+.sheet-item:active{background:var(--paper);}
+.si-icon{
+  width:38px; height:38px; border-radius:10px; background:var(--paper);
+  border:1px solid var(--line); display:flex; align-items:center; justify-content:center;
+  font-size:18px; flex-shrink:0;
+}
+.si-text{display:flex; flex-direction:column;}
+.si-title{font-size:13.5px; font-weight:800; color:var(--black); line-height:1.3;}
+.si-sub{font-size:11.5px; color:var(--ink-soft); line-height:1.3;}
 </style>
 </head>
 <body>
@@ -311,6 +374,77 @@ button.send:disabled{opacity:.5;}
   </div>
   <div id="historyList"></div>
   <div id="archiveList"></div>
+</div>
+
+<!-- پەنجەرەی خوارەوە بۆ مینیۆی + (هاوشێوەی Gemini) -->
+<div id="sheetBackdrop" class="sheet-backdrop" onclick="closeToolsSheet()"></div>
+<div id="toolsSheet" class="tools-sheet">
+  <div class="sheet-handle"></div>
+
+  <div class="sheet-quick-row">
+    <button type="button" class="quick-box" onclick="pickPhotos()">
+      <span class="qb-ico">🖼️</span>
+      <span class="qb-lbl">وێنەکان</span>
+    </button>
+    <button type="button" class="quick-box" onclick="pickCamera()">
+      <span class="qb-ico">📷</span>
+      <span class="qb-lbl">کامێرا</span>
+    </button>
+    <button type="button" class="quick-box" onclick="pickDocs()">
+      <span class="qb-ico">📎</span>
+      <span class="qb-lbl">فایل (PDF/Word)</span>
+    </button>
+  </div>
+
+  <div class="sheet-list">
+    <button type="button" class="sheet-item" onclick="selectToolMode('image', '🎨 دروستکردنی وێنە')">
+      <div class="si-icon">🎨</div>
+      <div class="si-text">
+        <span class="si-title">دروستکردنی وێنە و پۆستەر</span>
+        <span class="si-sub">بە وەسفی خۆت هەر وێنە و دیزاینێکت دەوێت دروستی بکە</span>
+      </div>
+    </button>
+
+    <button type="button" class="sheet-item" onclick="selectToolMode('ppt', '📊 سلاید و سیمینار (PPT)')">
+      <div class="si-icon">📊</div>
+      <div class="si-text">
+        <span class="si-title">دروستکردنی سلاید و سیمینار (PowerPoint)</span>
+        <span class="si-sub">سلایدی مۆدێرن بە وێنە، چارت، خشتەی جیاوازی و جووڵەوە</span>
+      </div>
+    </button>
+
+    <button type="button" class="sheet-item" onclick="selectToolMode('word', '📄 ڕاپۆرتی Word')">
+      <div class="si-icon">📄</div>
+      <div class="si-text">
+        <span class="si-title">نووسینی ڕاپۆرت و توێژینەوە (Word)</span>
+        <span class="si-sub">فایلی ئەکادیمی بە بەرگی فەرمی و سەرچاوەی APA</span>
+      </div>
+    </button>
+
+    <button type="button" class="sheet-item" onclick="selectToolMode('pdf', '📕 فایلی PDF')">
+      <div class="si-icon">📕</div>
+      <div class="si-text">
+        <span class="si-title">دروستکردنی فایلی PDF</span>
+        <span class="si-sub">دۆکیومێنتی ئامادە بۆ چاپ بە قیاسی A4</span>
+      </div>
+    </button>
+
+    <button type="button" class="sheet-item" onclick="selectToolMode('quiz', '📝 تاقیکردنەوە (Quiz)')">
+      <div class="si-icon">📝</div>
+      <div class="si-text">
+        <span class="si-title">تاقیکردنەوەی کارلێککار (Quiz)</span>
+        <span class="si-sub">هەڵسەنگاندنی خێرا بە پرسیار و نمرەدانان</span>
+      </div>
+    </button>
+
+    <button type="button" class="sheet-item" onclick="selectToolMode('crisis', '🎭 ڕاهێنانی قەیران (PR Simulator)')">
+      <div class="si-icon">🎭</div>
+      <div class="si-text">
+        <span class="si-title">ڕاهێنانی بەڕێوەبردنی قەیران (PR Simulator)</span>
+        <span class="si-sub">تاقیکردنەوەی بڕیاردان لە سیناریۆی قەیرانی ڕاستەقینەدا</span>
+      </div>
+    </button>
+  </div>
 </div>
 
 <header>
@@ -331,31 +465,17 @@ button.send:disabled{opacity:.5;}
 <div id="log" aria-live="polite" onclick="closeKeyboard()"></div>
 
 <div class="bottom-dock">
-  <div id="attachmentBar">
-    <span id="attachmentName">📎 فایل ئامادەیە</span>
-    <button type="button" class="remove-att" onclick="clearAttachment()">لابردن ✕</button>
-  </div>
+  <div id="statusChipsBar"></div>
 
-  <div class="tools">
-    <button type="button" class="chip special" onclick="startCrisisSimulator()">🎭 ڕاهێنانی قەیران (PR Simulator)</button>
-    <button type="button" class="chip" onclick="triggerFileUpload()">📷 وێنەی مەلزەمە / PDF</button>
-    <button type="button" class="chip" onclick="useTemplate('تاقیکردنەوەیەکی کارلێککار (کویز)م بۆ دروست بکە لەسەر: ')">📝 کویزی کارلێککار</button>
-    <button type="button" class="chip" onclick="useTemplate('ڕاپۆرتێکی ئەکادیمی درێژ و پڕ لە زانیاری بۆ بکە بە فایلی وۆرد بە دیزاینێکی مۆدێرن و بەرگی جوانەوە لەسەر: ')">📄 ڕاپۆرتی Word</button>
-    <button type="button" class="chip" onclick="useTemplate('ڕاپۆرتێکی ئەکادیمی درێژ و پڕ لە زانیاری بۆ بکە بە فایلی PDF بە دیزاینێکی مۆدێرن و بەرگی جوانەوە لەسەر: ')">📕 فایلی PDF</button>
-    <button type="button" class="chip" onclick="useTemplate('سیمینارێکی ٨ سلایدیم بۆ بکە بە فایلی پاوەرپۆینت بە دیزاینێکی پڕۆفیشناڵ، وێنەی ڕاستەقینە، چارت و جیاوازی لەسەر: ')">📊 سیمیناری PPT</button>
-    <button type="button" class="chip" onclick="useTemplate('بەیاننامەیەکی ڕۆژنامەوانی (Press Release) پڕۆفیشناڵم بۆ بنووسە لەسەر: ')">📰 بەیاننامەی ڕۆژنامەوانی</button>
-    <button type="button" class="chip" onclick="useTemplate('پلانێکی تەواوی کەمپینی پەیوەندییە گشتییەکانم بۆ دابنێ لەسەر: ')">📣 پلانی کەمپین</button>
-    <button type="button" class="chip" onclick="useTemplate('یارمەتیم بدە بۆ دیاریکردنی ناونیشان و پرسیارەکانی توێژینەوەی دەرچوون لەسەر: ')">🎓 توێژینەوەی دەرچوون</button>
-    <button type="button" class="chip" onclick="useTemplate('وێنەیەکم بۆ دروست بکە لەسەر: ')">🎨 دروستکردنی وێنە</button>
-  </div>
+  <input type="file" id="photoInput" accept="image/*" multiple style="display:none" onchange="handleFileSelect(event)">
+  <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleFileSelect(event)">
+  <input type="file" id="docInput" accept=".pdf,.docx,.txt,image/*" multiple style="display:none" onchange="handleFileSelect(event)">
 
-  <input type="file" id="fileInput" accept="image/*,.pdf,.docx,.txt" style="display:none" onchange="handleFileSelect(event)">
-
-  <form id="f">
-    <button type="button" class="icon-btn" onclick="triggerFileUpload()" title="ناردنی مەلزەمە یان فایل">📎</button>
-    <button type="button" id="micBtn" class="icon-btn" onclick="toggleVoiceInput()" title="پەنجە بنێ بۆ قسەکردن">🎙️</button>
-    <textarea id="q" rows="1" placeholder="پرسیار بنووسە یان بە مایک قسە بکە..." maxlength="4000" enterkeyhint="send"></textarea>
-    <button id="b" type="submit" class="send">ناردن</button>
+  <form id="f" class="composer-pill">
+    <button type="button" class="plus-btn" onclick="openToolsSheet()" title="ئامرازەکان">+</button>
+    <textarea id="q" rows="1" placeholder="پرسیار لە زانا بکە..." maxlength="4000" enterkeyhint="send"></textarea>
+    <button type="button" id="micBtn" class="mic-circle" onclick="toggleVoiceInput()" title="قسەکردن">🎙️</button>
+    <button id="b" type="submit" class="send-circle" title="ناردن">⬆</button>
   </form>
   <div class="footer-note">پەرەپێدراوە لەلایەن <strong>ئارا عەزیز</strong> — خوێندکاری قۆناغی دووەم</div>
 </div>
@@ -365,7 +485,6 @@ if (window.pdfjsLib) {
   pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 }
 
-// پاککردنەوەی خۆکاری ڕێنووسی کوردی تا هیچ پیتێکی عەرەبی تێکەڵ نەبێت
 function normalizeKurdishText(str) {
   if (!str) return '';
   return String(str)
@@ -433,9 +552,81 @@ let savedArchive = JSON.parse(localStorage.getItem('pr_files_archive') || '[]');
 let userProfile = JSON.parse(localStorage.getItem('pr_user_profile') || 'null');
 let currentId = Date.now();
 let history = [];
-let currentAttachment = null;
+let currentAttachments = [];
+let selectedMode = '';
+let selectedModeLabel = '';
 const generatedFiles = {};
 const prebuiltFiles = {};
+
+function openToolsSheet() {
+  closeKeyboard();
+  sheetBackdrop.classList.add('open');
+  toolsSheet.classList.add('open');
+}
+
+function closeToolsSheet() {
+  sheetBackdrop.classList.remove('open');
+  toolsSheet.classList.remove('open');
+}
+
+function pickPhotos() {
+  closeToolsSheet();
+  photoInput.click();
+}
+
+function pickCamera() {
+  closeToolsSheet();
+  cameraInput.click();
+}
+
+function pickDocs() {
+  closeToolsSheet();
+  docInput.click();
+}
+
+function selectToolMode(mode, label) {
+  closeToolsSheet();
+  selectedMode = mode;
+  selectedModeLabel = label;
+  renderStatusChips();
+  q.focus();
+}
+
+function clearToolMode() {
+  selectedMode = '';
+  selectedModeLabel = '';
+  renderStatusChips();
+}
+
+function renderStatusChips() {
+  statusChipsBar.innerHTML = '';
+  if (!selectedMode && currentAttachments.length === 0) {
+    statusChipsBar.classList.remove('show');
+    return;
+  }
+  statusChipsBar.classList.add('show');
+
+  if (selectedMode) {
+    const pill = document.createElement('span');
+    pill.className = 'active-pill';
+    pill.innerHTML = `<span>${selectedModeLabel}</span><button type="button" onclick="clearToolMode()">✕</button>`;
+    statusChipsBar.append(pill);
+  }
+
+  if (currentAttachments.length > 0) {
+    const imgCount = currentAttachments.filter(a => a.type === 'image').length;
+    const docCount = currentAttachments.filter(a => a.type === 'text').length;
+    let txt = '';
+    if (imgCount > 0 && docCount === 0) txt = `🖼️ ${imgCount} وێنە`;
+    else if (docCount > 0 && imgCount === 0) txt = `📎 ${docCount} فایل`;
+    else txt = `📎 ${currentAttachments.length} هاوپێچ`;
+
+    const fPill = document.createElement('span');
+    fPill.className = 'active-pill file-pill';
+    fPill.innerHTML = `<span>${txt}</span><button type="button" onclick="clearAttachment()">✕</button>`;
+    statusChipsBar.append(fPill);
+  }
+}
 
 function switchSidebarTab(tab) {
   if (tab === 'chats') {
@@ -454,10 +645,12 @@ function switchSidebarTab(tab) {
 
 function saveToArchive(fileData) {
   if (!fileData || fileData.fileType === 'quiz') return;
+  const slimCopy = JSON.parse(JSON.stringify(fileData));
+  delete slimCopy.userImages;
   const entry = {
     id: Date.now(),
     date: new Date().toLocaleDateString('ckb-IQ'),
-    data: fileData
+    data: slimCopy
   };
   savedArchive.unshift(entry);
   if (savedArchive.length > 30) savedArchive.pop();
@@ -505,11 +698,6 @@ function renderArchive() {
     div.innerHTML = `<div class="arch-top"><div><div class="arch-title">${item.data.title}</div><div class="arch-meta">${typeLabel} • ${item.date}</div></div><button class="del-btn" onclick="deleteArchiveItem(${item.id})">✕</button></div><div class="arch-actions"><button class="arch-open" onclick="openArchivedFile(${item.id}, this)">📂 کردنەوە / دابەزاندن</button></div>`;
     archiveList.append(div);
   });
-}
-
-function startCrisisSimulator() {
-  q.value = 'ڕاهێنانێکی پراکتیکیی بەڕێوەبردنی قەیرانم (PR Crisis Simulator) بۆ دەستپێبکە و سیناریۆیەکی ڕاستەقینەم بدەرێ تا بڕیاری لەسەر بدەم.';
-  f.dispatchEvent(new Event('submit'));
 }
 
 function updateProfileButton() {
@@ -616,7 +804,7 @@ async function toggleVoiceInput() {
     mediaRecorder.onstart = () => {
       isRecording = true;
       micBtn.classList.add('recording');
-      q.placeholder = '🎙️ قسە بکە... دووبارە پەنجە بنێ بە مایکرۆفۆن بۆ وەستان';
+      q.placeholder = '🎙️ قسە بکە... دووبارە پەنجە بنێ بۆ وەستان';
     };
 
     mediaRecorder.ondataavailable = (e) => {
@@ -632,7 +820,7 @@ async function toggleVoiceInput() {
       const mimeType = mediaRecorder.mimeType || (isApple ? 'audio/mp4' : 'audio/webm');
       const audioBlob = new Blob(audioChunks, { type: mimeType });
       if (audioBlob.size < 500) {
-        q.placeholder = 'پرسیار بنووسە یان بە مایک قسە بکە...';
+        q.placeholder = 'پرسیار لە زانا بکە...';
         return;
       }
 
@@ -657,13 +845,13 @@ async function toggleVoiceInput() {
             q.style.height = 'auto';
             q.style.height = Math.min(q.scrollHeight, 110) + 'px';
           }
-          q.placeholder = 'پرسیار بنووسە یان بە مایک قسە بکە...';
+          q.placeholder = 'پرسیار لە زانا بکە...';
           micBtn.disabled = false;
           q.focus();
         };
         reader.readAsDataURL(audioBlob);
       } catch (err) {
-        q.placeholder = 'پرسیار بنووسە یان بە مایک قسە بکە...';
+        q.placeholder = 'پرسیار لە زانا بکە...';
         micBtn.disabled = false;
       }
     };
@@ -674,93 +862,88 @@ async function toggleVoiceInput() {
   }
 }
 
-function triggerFileUpload() { fileInput.click(); }
-
 function clearAttachment() {
-  currentAttachment = null;
-  fileInput.value = '';
-  attachmentBar.classList.remove('show');
+  currentAttachments = [];
+  photoInput.value = '';
+  cameraInput.value = '';
+  docInput.value = '';
+  renderStatusChips();
+}
+
+function readImageCompressed(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxW = 1100;
+        const scale = img.width > maxW ? maxW / img.width : 1;
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        const compressedUrl = canvas.toDataURL('image/jpeg', 0.8);
+        resolve({
+          type: 'image',
+          name: file.name,
+          mimeType: 'image/jpeg',
+          base64: compressedUrl.split(',')[1],
+          previewUrl: compressedUrl
+        });
+      };
+      img.onerror = reject;
+      img.src = reader.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
 }
 
 async function handleFileSelect(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-
-  attachmentName.textContent = `⏳ خەریکی خوێندنەوەی ${file.name}...`;
-  attachmentBar.classList.add('show');
+  const files = Array.from(e.target.files || []).slice(0, 6);
+  if (!files.length) return;
 
   try {
-    if (file.type.startsWith('image/')) {
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          const maxW = 1280;
-          const scale = img.width > maxW ? maxW / img.width : 1;
-          const canvas = document.createElement('canvas');
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
-          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-          const compressedUrl = canvas.toDataURL('image/jpeg', 0.82);
-          currentAttachment = {
-            type: 'image',
-            name: file.name,
-            mimeType: 'image/jpeg',
-            base64: compressedUrl.split(',')[1],
-            previewUrl: compressedUrl
-          };
-          attachmentName.textContent = `📷 وێنە ئامادەیە: ${file.name}`;
-          if (!q.value.trim()) {
-            q.value = 'ئەم پەڕەیەم بۆ شی بکەرەوە و خاڵە گرنگەکانی پوختە بکە';
-          }
-          q.focus();
-        };
-        img.src = reader.result;
-      };
-      reader.readAsDataURL(file);
-    } else if (file.name.endsWith('.pdf')) {
-      const arrayBuffer = await file.arrayBuffer();
-      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-      let extractedText = '';
-      const maxPages = Math.min(pdf.numPages, 15);
-      for (let i = 1; i <= maxPages; i++) {
-        const page = await pdf.getPage(i);
-        const content = await page.getTextContent();
-        extractedText += content.items.map(item => item.str).join(' ') + '\n';
+    for (const file of files) {
+      if (currentAttachments.length >= 6) break;
+      if (file.type.startsWith('image/')) {
+        const imgObj = await readImageCompressed(file);
+        currentAttachments.push(imgObj);
+      } else if (file.name.endsWith('.pdf')) {
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        let extractedText = '';
+        const maxPages = Math.min(pdf.numPages, 15);
+        for (let i = 1; i <= maxPages; i++) {
+          const page = await pdf.getPage(i);
+          const content = await page.getTextContent();
+          extractedText += content.items.map(item => item.str).join(' ') + '\n';
+        }
+        currentAttachments.push({
+          type: 'text',
+          name: file.name,
+          content: extractedText.trim()
+        });
+      } else if (file.name.endsWith('.docx')) {
+        const arrayBuffer = await file.arrayBuffer();
+        const result = await mammoth.extractRawText({ arrayBuffer });
+        currentAttachments.push({
+          type: 'text',
+          name: file.name,
+          content: result.value.trim()
+        });
+      } else {
+        const textContent = await file.text();
+        currentAttachments.push({
+          type: 'text',
+          name: file.name,
+          content: textContent.trim()
+        });
       }
-      currentAttachment = {
-        type: 'text',
-        name: file.name,
-        content: extractedText.trim()
-      };
-      attachmentName.textContent = `📕 فایلی PDF ئامادەیە: ${file.name}`;
-      if (!q.value.trim()) {
-        q.value = 'ئەم مەلزەمەیەم بۆ پوختە بکە و خاڵە گرنگەکانی دەربهێنە';
-      }
-      q.focus();
-    } else if (file.name.endsWith('.docx')) {
-      const arrayBuffer = await file.arrayBuffer();
-      const result = await mammoth.extractRawText({ arrayBuffer });
-      currentAttachment = {
-        type: 'text',
-        name: file.name,
-        content: result.value.trim()
-      };
-      attachmentName.textContent = `📄 فایلی Word ئامادەیە: ${file.name}`;
-      if (!q.value.trim()) {
-        q.value = 'ئەم فایلەم بۆ پوختە بکە';
-      }
-      q.focus();
-    } else {
-      const textContent = await file.text();
-      currentAttachment = {
-        type: 'text',
-        name: file.name,
-        content: textContent.trim()
-      };
-      attachmentName.textContent = `📎 فایل ئامادەیە: ${file.name}`;
-      q.focus();
     }
+
+    renderStatusChips();
+    q.focus();
   } catch (err) {
     alert('نەتوانرا فایلەکە بخوێنرێتەوە: ' + err.message);
     clearAttachment();
@@ -800,7 +983,6 @@ q.addEventListener('keydown', function(e) {
 
 function closeKeyboard() { q.blur(); }
 function toggleMenu() { closeKeyboard(); sidebar.classList.toggle('open'); }
-function useTemplate(txt) { q.value = txt; q.style.height = 'auto'; q.focus(); }
 
 function saveSessions() {
   if (!history.length) return;
@@ -811,7 +993,15 @@ function saveSessions() {
   else sessions.unshift(item);
   const slimSessions = sessions.map(s => ({
     ...s,
-    messages: s.messages.map(m => m.image ? { role: m.role, text: '[وێنەی دروستکراو]' } : m)
+    messages: s.messages.map(m => {
+      if (m.image) return { role: m.role, text: '[وێنەی دروستکراو]' };
+      if (m.fileData && m.fileData.userImages) {
+        const cleanFd = { ...m.fileData };
+        delete cleanFd.userImages;
+        return { ...m, fileData: cleanFd };
+      }
+      return m;
+    })
   }));
   try {
     localStorage.setItem('pr_chats', JSON.stringify(slimSessions));
@@ -833,6 +1023,7 @@ function newChat() {
   currentId = Date.now();
   history = [];
   clearAttachment();
+  clearToolMode();
   log.innerHTML = '';
   const welcome = getWelcomeMessage();
   const box = add('model', welcome);
@@ -871,15 +1062,22 @@ function delChat(id) {
   else renderSidebar();
 }
 
-function add(role, text, att = null) {
+function add(role, text, atts = []) {
   const d = document.createElement('div');
   d.className = 'm ' + role;
-  if (att && att.type === 'image' && att.previewUrl) {
-    d.innerHTML = `<img src="${att.previewUrl}" class="user-thumb" alt="مەلزەمە"><div></div>`;
-    d.querySelector('div').textContent = text;
-  } else if (att && att.type === 'text') {
-    d.innerHTML = `<div class="user-file-badge">📎 ${att.name}</div><div></div>`;
-    d.querySelector('div:last-child').textContent = text;
+  if (Array.isArray(atts) && atts.length > 0) {
+    const imgs = atts.filter(a => a.type === 'image' && a.previewUrl);
+    const docs = atts.filter(a => a.type === 'text');
+    let html = '';
+    if (imgs.length) {
+      html += `<div class="user-thumbs-grid">${imgs.map(im => `<img src="${im.previewUrl}" class="user-thumb" alt="وێنە">`).join('')}</div>`;
+    }
+    docs.forEach(doc => {
+      html += `<div class="user-file-badge">📎 ${doc.name}</div> `;
+    });
+    html += `<div class="u-txt"></div>`;
+    d.innerHTML = html;
+    d.querySelector('.u-txt').textContent = text;
   } else {
     d.textContent = text;
   }
@@ -1252,13 +1450,21 @@ async function buildPptBlob(rawData) {
   const cov = cleanCoverData(data.cover);
   const theme = getDesignTheme(data.design);
   const slidesList = data.slides || [];
+  const uploadedImgs = Array.isArray(data.userImages) ? data.userImages : [];
 
-  let imgFetchCount = 0;
+  let userImgCursor = 0;
+  let webImgFetchCount = 0;
   const slideImages = await Promise.all(
     slidesList.map((sl) => {
       if (sl.layout === 'comparison' || sl.layout === 'chart') return Promise.resolve(null);
-      if (imgFetchCount >= 3) return Promise.resolve(null);
-      imgFetchCount++;
+      if (uploadedImgs.length > 0) {
+        if (userImgCursor < uploadedImgs.length) {
+          return Promise.resolve(uploadedImgs[userImgCursor++]);
+        }
+        return Promise.resolve(null);
+      }
+      if (webImgFetchCount >= 3) return Promise.resolve(null);
+      webImgFetchCount++;
       const qStr = sl.imageQuery || data.title;
       const pStr = sl.imagePrompt || `Modern clean editorial illustration about ${data.title}, no text`;
       return fetchSlideImageBase64(qStr, pStr);
@@ -1367,7 +1573,7 @@ async function buildPptBlob(rawData) {
         slide.addImage({
           data: imgData,
           x: 0.58, y: 1.45, w: 3.39, h: 3.64,
-          sizing: { type: 'cover', w: 3.39, h: 3.64 }
+          sizing: { type: 'contain', w: 3.39, h: 3.64 }
         });
       }
     }
@@ -1721,33 +1927,36 @@ function renderImageCard(container, imageUrl) {
 f.onsubmit = async e => {
   e.preventDefault();
   const text = q.value.trim();
-  if (!text && !currentAttachment) return;
+  if (!text && !currentAttachments.length) return;
 
-  const finalPrompt = text || 'ئەم فایلەم بۆ شی بکەرەوە';
-  const attToSend = currentAttachment;
+  const finalPrompt = text || 'ئەم هاوپێچانەم بۆ شی بکەرەوە';
+  const attsToSend = [...currentAttachments];
+  const modeToSend = selectedMode;
+  const uploadedPreviewUrls = attsToSend.filter(a => a.type === 'image' && a.previewUrl).map(a => a.previewUrl);
 
   extractAndSaveUserProfile(finalPrompt);
 
   q.value = '';
   q.style.height = 'auto';
   clearAttachment();
+  clearToolMode();
   closeKeyboard();
   b.disabled = true;
 
-  add('user', finalPrompt, attToSend);
+  add('user', finalPrompt, attsToSend);
   history.push({ role: 'user', text: finalPrompt });
   saveSessions();
 
   const box = add('model', '...');
-  const isDocOrQuizReq = /وۆرد|word|pdf|پی دی ئێف|پاوەرپۆینت|ppt|سڵاید|سلاید|ڕاپۆرت|توێژینەوە|سیمینار|تاقیکردنەوە|کویز|quiz/i.test(finalPrompt);
+  const isDocOrQuizReq = ['word', 'pdf', 'ppt', 'quiz'].includes(modeToSend) || /وۆرد|word|pdf|پی دی ئێف|پاوەرپۆینت|ppt|سڵاید|سلاید|ڕاپۆرت|توێژینەوە|سیمینار|تاقیکردنەوە|کویز|quiz/i.test(finalPrompt);
 
   try {
-    if (!attToSend && !isDocOrQuizReq && /وێنە|پۆستەر|لۆگۆ|image|draw|photo/i.test(finalPrompt)) {
+    if (!attsToSend.length && !isDocOrQuizReq && (modeToSend === 'image' || /وێنە|پۆستەر|لۆگۆ|image|draw|photo/i.test(finalPrompt))) {
       box.textContent = 'خەریکی دروستکردنی وێنەکەم...';
       const r = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'image', prompt: finalPrompt, userProfile })
+        body: JSON.stringify({ action: 'image', activeMode: modeToSend, prompt: finalPrompt, userProfile })
       });
       const data = await r.json();
       if (!r.ok || !data.image) throw new Error(data.error || 'هەڵە لە دروستکردنی وێنە');
@@ -1765,14 +1974,15 @@ f.onsubmit = async e => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         messages: history.slice(-10),
+        activeMode: modeToSend,
         userProfile,
-        attachment: attToSend ? {
-          type: attToSend.type,
-          name: attToSend.name,
-          mimeType: attToSend.mimeType,
-          base64: attToSend.base64,
-          content: attToSend.content
-        } : null
+        attachments: attsToSend.map(a => ({
+          type: a.type,
+          name: a.name,
+          mimeType: a.mimeType,
+          base64: a.base64,
+          content: a.content
+        }))
       })
     });
 
@@ -1822,6 +2032,9 @@ f.onsubmit = async e => {
 
     if (fullReply.includes('"fileType"')) {
       const fileData = sanitizeFileData(safeParseJson(fullReply));
+      if (uploadedPreviewUrls.length > 0) {
+        fileData.userImages = uploadedPreviewUrls;
+      }
       if (fileData.fileType === 'quiz') {
         renderQuizCard(box, fileData);
       } else {
