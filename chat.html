@@ -4,17 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, interactive-widget=resizes-content">
 <title>زانا | یاریدەدەری بەشی پەیوەندییە گشتییەکان</title>
-
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#181410">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="زانا AI">
 <link rel="apple-touch-icon" href="IMG_5496.jpeg">
-
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Noto+Kufi+Arabic:wght@400;500;600;700;900&display=swap" rel="stylesheet">
-
 <script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
@@ -22,340 +19,115 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-
 <style>
-:root{
-  --red:#A82823; --black:#181410; --green:#1C6B45; --gold:#B8892B;
-  --paper:#F6F1E6; --paper-2:#EFE7D6; --ink:#2A241C; --ink-soft:#5C5346; --line:rgba(24,20,16,0.14);
-}
-*{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
-html, body{
-  height:100%; width:100%; overflow:hidden; background:var(--paper);
-}
-body{
-  display:flex; flex-direction:column; max-width:900px; margin:0 auto;
-  color:var(--ink); font-family:'Noto Kufi Arabic','Inter',sans-serif;
-  line-height:1.8; position:fixed; inset:0;
-  padding-top:env(safe-area-inset-top, 0px);
-  border-left:1px solid var(--line); border-right:1px solid var(--line);
-}
-
-header{
-  background:var(--paper); padding:10px 12px; border-bottom:2px solid var(--gold);
-  display:flex; justify-content:space-between; align-items:center; gap:6px; flex-shrink:0;
-}
-.brand{display:flex; align-items:center; gap:8px; min-width:0;}
-.dept-logo{width:34px; height:34px; border-radius:50%; object-fit:cover; border:1.5px solid var(--red); background:#fff; flex-shrink:0;}
-.header-title{font-weight:800; font-size:13.5px; color:var(--black); line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
-.header-sub{color:var(--red); font-weight:700; text-decoration:none; font-size:11px;}
-
-.header-actions{display:flex; gap:5px; align-items:center; flex-shrink:0;}
-.profile-btn{
-  background:#fff; color:var(--black); border:1px solid var(--gold);
-  padding:5px 9px; border-radius:6px; cursor:pointer; font-size:11.5px; font-weight:700;
-  font-family:inherit; max-width:115px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-}
-.install-btn{
-  display:none; background:var(--green); color:#fff; border:none;
-  padding:5px 9px; border-radius:6px; cursor:pointer; font-size:11px; font-weight:700;
-  font-family:inherit;
-}
-.menu-btn{
-  background:var(--black); color:var(--paper); border:1px solid var(--black);
-  padding:5px 10px; border-radius:6px; cursor:pointer; font-size:11.5px; font-weight:700;
-  font-family:inherit; flex-shrink:0;
-}
-
-#sidebar{
-  position:fixed; top:0; right:0; bottom:0; width:290px;
-  background:var(--paper-2); border-left:2px solid var(--gold); z-index:100;
-  transform:translateX(100%); transition:transform 0.25s ease;
-  display:flex; flex-direction:column; padding:14px;
-  padding-top:calc(14px + env(safe-area-inset-top, 0px));
-  box-shadow:-6px 0 25px rgba(24,20,16,0.18);
-}
+:root{--red:#A82823;--black:#181410;--green:#1C6B45;--gold:#B8892B;--paper:#F6F1E6;--paper-2:#EFE7D6;--ink:#2A241C;--ink-soft:#5C5346;--line:rgba(24,20,16,0.14);}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;width:100%;overflow:hidden;background:var(--paper);}
+body{display:flex;flex-direction:column;max-width:900px;margin:0 auto;color:var(--ink);font-family:'Noto Kufi Arabic','Inter',sans-serif;line-height:1.8;position:fixed;inset:0;padding-top:env(safe-area-inset-top,0px);border-left:1px solid var(--line);border-right:1px solid var(--line);}
+header{background:var(--paper);padding:10px 12px;border-bottom:2px solid var(--gold);display:flex;justify-content:space-between;align-items:center;gap:6px;flex-shrink:0;}
+.brand{display:flex;align-items:center;gap:8px;min-width:0;}
+.dept-logo{width:34px;height:34px;border-radius:50%;object-fit:cover;border:1.5px solid var(--red);background:#fff;flex-shrink:0;}
+.header-title{font-weight:800;font-size:13.5px;color:var(--black);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.header-sub{color:var(--red);font-weight:700;text-decoration:none;font-size:11px;}
+.header-actions{display:flex;gap:5px;align-items:center;flex-shrink:0;}
+.profile-btn,.menu-btn,.install-btn{padding:5px 9px;border-radius:6px;cursor:pointer;font-size:11.5px;font-weight:700;font-family:inherit;flex-shrink:0;}
+.profile-btn{background:#fff;color:var(--black);border:1px solid var(--gold);max-width:115px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.install-btn{display:none;background:var(--green);color:#fff;border:none;font-size:11px;}
+.menu-btn{background:var(--black);color:var(--paper);border:1px solid var(--black);}
+#sidebar{position:fixed;top:0;right:0;bottom:0;width:290px;background:var(--paper-2);border-left:2px solid var(--gold);z-index:100;transform:translateX(100%);transition:transform .25s ease;display:flex;flex-direction:column;padding:14px;padding-top:calc(14px + env(safe-area-inset-top,0px));box-shadow:-6px 0 25px rgba(24,20,16,.18);}
 #sidebar.open{transform:translateX(0);}
-.sidebar-top{display:flex; gap:8px; margin-bottom:10px;}
-.new-btn{
-  flex:1; background:var(--black); color:var(--paper); border:none;
-  padding:9px; border-radius:6px; font-weight:700; cursor:pointer; font-size:13px; font-family:inherit;
-}
-.close-btn{
-  background:var(--red); color:#fff; border:none; padding:8px 12px; border-radius:6px; cursor:pointer; font-weight:700;
-}
-.sidebar-tabs{
-  display:flex; gap:6px; margin-bottom:10px; background:#fff; padding:4px; border-radius:8px; border:1px solid var(--line);
-}
-.stab{
-  flex:1; padding:6px; border:none; border-radius:6px; background:transparent;
-  font-family:inherit; font-size:12px; font-weight:700; color:var(--ink-soft); cursor:pointer;
-}
-.stab.active{
-  background:var(--red); color:#fff;
-}
-#historyList, #archiveList{flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:8px;}
+.sidebar-top{display:flex;gap:8px;margin-bottom:10px;}
+.new-btn{flex:1;background:var(--black);color:var(--paper);border:none;padding:9px;border-radius:6px;font-weight:700;cursor:pointer;font-size:13px;font-family:inherit;}
+.close-btn{background:var(--red);color:#fff;border:none;padding:8px 12px;border-radius:6px;cursor:pointer;font-weight:700;}
+.sidebar-tabs{display:flex;gap:6px;margin-bottom:10px;background:#fff;padding:4px;border-radius:8px;border:1px solid var(--line);}
+.stab{flex:1;padding:6px;border:none;border-radius:6px;background:transparent;font-family:inherit;font-size:12px;font-weight:700;color:var(--ink-soft);cursor:pointer;}
+.stab.active{background:var(--red);color:#fff;}
+#historyList,#archiveList{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;}
 #archiveList{display:none;}
-.h-item{
-  background:#fff; padding:9px 12px; border-radius:8px; font-size:12.5px; color:var(--ink);
-  display:flex; justify-content:space-between; align-items:center; cursor:pointer; border:1px solid var(--line);
-}
-.h-item.active{border-color:var(--red); background:#fcf8ee; font-weight:700;}
-.h-item span{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:205px;}
-.del-btn{background:none; border:none; color:var(--red); cursor:pointer; padding:2px 6px; font-size:14px; font-weight:700;}
-
-.arch-item{
-  background:#fff; padding:10px; border-radius:8px; border:1px solid var(--gold);
-  display:flex; flex-direction:column; gap:6px;
-}
-.arch-top{display:flex; justify-content:space-between; align-items:flex-start; gap:6px;}
-.arch-title{font-size:12.5px; font-weight:800; color:var(--black); line-height:1.4;}
-.arch-meta{font-size:10.5px; color:var(--ink-soft);}
-.arch-actions{display:flex; gap:6px;}
-.arch-open{
-  flex:1; background:var(--green); color:#fff; border:none; border-radius:6px;
-  padding:6px; font-family:inherit; font-size:11.5px; font-weight:700; cursor:pointer;
-}
-
-#log{
-  flex:1; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:12px;
-  scroll-behavior:smooth; -webkit-overflow-scrolling:touch;
-}
-.m{
-  padding:12px 14px; border-radius:14px; max-width:92%; font-size:14.5px;
-  white-space:pre-wrap; overflow-wrap:anywhere; unicode-bidi:plaintext;
-}
-.m.card-host{
-  white-space:normal; width:92%;
-}
-.user{
-  align-self:flex-start; background:var(--red); color:#fff;
-  border-bottom-right-radius:3px;
-}
-.model{
-  align-self:flex-end; background:#fff; color:var(--ink);
-  border:1px solid var(--line); border-right:3px solid var(--green);
-  border-bottom-left-radius:3px;
-}
-
-.msg-bar{
-  display:flex; gap:8px; margin-top:8px; padding-top:6px;
-  border-top:1px dashed var(--line); align-items:center;
-}
-.msg-copy-btn{
-  background:var(--paper); color:var(--black); border:1px solid var(--line);
-  border-radius:6px; padding:3px 10px; font-size:11.5px; font-weight:700;
-  cursor:pointer; font-family:inherit; display:inline-flex; align-items:center; gap:4px;
-}
-
-.user-thumbs-grid{
-  display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px;
-}
-.user-thumb{
-  width:85px; height:85px; object-fit:cover; border-radius:8px; border:1px solid rgba(255,255,255,0.5);
-}
-.user-file-badge{
-  background:rgba(0,0,0,0.2); padding:4px 10px; border-radius:6px; font-size:12px; margin-bottom:6px; display:inline-block;
-}
-
-.quiz-card{
-  background:var(--paper); border:1.5px solid var(--gold); border-radius:12px;
-  padding:14px; width:100%;
-}
-.quiz-header{
-  display:flex; justify-content:space-between; align-items:center;
-  border-bottom:1.5px solid var(--gold); padding-bottom:8px; margin-bottom:12px;
-}
-.quiz-title{font-weight:900; font-size:15px; color:var(--red);}
-.quiz-score{
-  background:var(--black); color:#fff; padding:3px 10px; border-radius:20px;
-  font-size:12px; font-weight:700;
-}
-.q-item{
-  background:#fff; border:1px solid var(--line); border-radius:10px;
-  padding:12px; margin-bottom:10px;
-}
-.q-text{font-weight:800; font-size:14px; color:var(--black); margin-bottom:8px;}
-.q-opts{display:flex; flex-direction:column; gap:6px;}
-.q-opt{
-  text-align:right; background:var(--paper); border:1px solid var(--line);
-  border-radius:8px; padding:8px 12px; font-family:inherit; font-size:13px;
-  color:var(--ink); cursor:pointer; transition:all 0.15s; font-weight:600;
-}
-.q-opt.correct{background:#d4edda; border-color:var(--green); color:#155724; font-weight:800;}
-.q-opt.wrong{background:#f8d7da; border-color:var(--red); color:#721c24;}
-.q-exp{
-  display:none; margin-top:8px; font-size:12px; color:var(--ink-soft);
-  background:#fcf8ee; padding:6px 10px; border-radius:6px; border-right:3px solid var(--gold);
-}
+.h-item,.arch-item{background:#fff;padding:9px 12px;border-radius:8px;font-size:12.5px;color:var(--ink);border:1px solid var(--line);}
+.h-item{display:flex;justify-content:space-between;align-items:center;cursor:pointer;}
+.h-item.active{border-color:var(--red);background:#fcf8ee;font-weight:700;}
+.h-item span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:205px;}
+.del-btn{background:none;border:none;color:var(--red);cursor:pointer;padding:2px 6px;font-size:14px;font-weight:700;}
+.arch-item{border-color:var(--gold);display:flex;flex-direction:column;gap:6px;}
+.arch-top{display:flex;justify-content:space-between;align-items:flex-start;gap:6px;}
+.arch-title{font-size:12.5px;font-weight:800;color:var(--black);line-height:1.4;}
+.arch-meta{font-size:10.5px;color:var(--ink-soft);}
+.arch-open{width:100%;background:var(--green);color:#fff;border:none;border-radius:6px;padding:6px;font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer;}
+#log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;}
+.m{padding:12px 14px;border-radius:14px;max-width:92%;font-size:14.5px;white-space:pre-wrap;overflow-wrap:anywhere;unicode-bidi:plaintext;}
+.m.card-host{white-space:normal;width:92%;}
+.user{align-self:flex-start;background:var(--red);color:#fff;border-bottom-right-radius:3px;}
+.model{align-self:flex-end;background:#fff;color:var(--ink);border:1px solid var(--line);border-right:3px solid var(--green);border-bottom-left-radius:3px;}
+.msg-bar{display:flex;gap:8px;margin-top:8px;padding-top:6px;border-top:1px dashed var(--line);}
+.msg-copy-btn{background:var(--paper);color:var(--black);border:1px solid var(--line);border-radius:6px;padding:3px 10px;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit;}
+.user-thumbs-grid{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;}
+.user-thumb{width:85px;height:85px;object-fit:cover;border-radius:8px;border:1px solid rgba(255,255,255,.5);}
+.user-file-badge{background:rgba(0,0,0,.2);padding:4px 10px;border-radius:6px;font-size:12px;margin-bottom:6px;display:inline-block;}
+.quiz-card,.doc-card{background:var(--paper);border:1.5px solid var(--gold);border-radius:12px;padding:13px;width:100%;}
+.quiz-header{display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid var(--gold);padding-bottom:8px;margin-bottom:12px;}
+.quiz-title{font-weight:900;font-size:15px;color:var(--red);}
+.quiz-score{background:var(--black);color:#fff;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;}
+.q-item{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;}
+.q-text{font-weight:800;font-size:14px;color:var(--black);margin-bottom:8px;}
+.q-opts{display:flex;flex-direction:column;gap:6px;}
+.q-opt{text-align:right;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-family:inherit;font-size:13px;color:var(--ink);cursor:pointer;font-weight:600;}
+.q-opt.correct{background:#d4edda;border-color:var(--green);color:#155724;font-weight:800;}
+.q-opt.wrong{background:#f8d7da;border-color:var(--red);color:#721c24;}
+.q-exp{display:none;margin-top:8px;font-size:12px;color:var(--ink-soft);background:#fcf8ee;padding:6px 10px;border-radius:6px;border-right:3px solid var(--gold);}
 .q-exp.show{display:block;}
-
-.doc-card{
-  background:var(--paper); border:1.5px solid var(--gold); border-radius:10px;
-  padding:12px; width:100%;
-}
-.doc-header{
-  display:flex; align-items:center; gap:10px; margin-bottom:10px;
-}
-.doc-icon{
-  width:40px; height:40px; border-radius:8px; display:flex; align-items:center;
-  justify-content:center; font-size:15px; font-weight:900; color:#fff; flex-shrink:0;
-}
-.doc-icon.word{background:#185ABD;}
-.doc-icon.ppt{background:#C43E1C;}
-.doc-icon.pdf{background:#B30B00;}
-.doc-title{font-weight:800; font-size:14px; color:var(--black); line-height:1.4;}
-.doc-sub{font-size:11.5px; color:var(--ink-soft);}
-
-.doc-actions{
-  display:flex; gap:6px; flex-wrap:wrap;
-}
-.btn-open-app{
-  flex:1; min-width:140px; padding:9px 10px; border-radius:8px; border:none;
-  font-family:inherit; font-size:12px; font-weight:700; cursor:pointer;
-  color:#fff; display:flex; align-items:center; justify-content:center; gap:5px;
-}
-.btn-open-app:disabled{opacity:0.65; cursor:wait;}
-.btn-open-app.word{background:#185ABD;}
-.btn-open-app.ppt{background:#C43E1C;}
-.btn-open-app.pdf{background:#B30B00;}
-.btn-preview, .btn-copy{
-  padding:9px 11px; border-radius:8px; border:1px solid var(--black);
-  background:#fff; color:var(--black); font-family:inherit; font-size:12px;
-  font-weight:700; cursor:pointer;
-}
-.btn-copy{border-color:var(--green); color:var(--green);}
-.preview-box{
-  display:none; margin-top:10px; padding:12px; background:#fff;
-  border-radius:8px; border:1px dashed var(--line); font-size:13.5px;
-  max-height:280px; overflow-y:auto; color:var(--ink); line-height:1.85;
-}
+.doc-header{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.doc-icon{width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;color:#fff;flex-shrink:0;}
+.doc-icon.word{background:#185ABD;}.doc-icon.ppt{background:#C43E1C;}.doc-icon.pdf{background:#B30B00;}
+.doc-title{font-weight:800;font-size:14px;color:var(--black);line-height:1.4;}
+.doc-sub{font-size:11.5px;color:var(--ink-soft);}
+.doc-actions{display:flex;gap:6px;flex-wrap:wrap;}
+.btn-open-app{flex:1;min-width:140px;padding:9px 10px;border-radius:8px;border:none;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;color:#fff;display:flex;align-items:center;justify-content:center;gap:5px;}
+.btn-open-app:disabled{opacity:.65;cursor:wait;}
+.btn-open-app.word{background:#185ABD;}.btn-open-app.ppt{background:#C43E1C;}.btn-open-app.pdf{background:#B30B00;}
+.btn-preview,.btn-copy{padding:9px 11px;border-radius:8px;border:1px solid var(--black);background:#fff;color:var(--black);font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;}
+.btn-copy{border-color:var(--green);color:var(--green);}
+.preview-box{display:none;margin-top:10px;padding:12px;background:#fff;border-radius:8px;border:1px dashed var(--line);font-size:13.5px;max-height:280px;overflow-y:auto;color:var(--ink);line-height:1.85;}
 .preview-box.open{display:block;}
-.preview-box h4{color:var(--red); margin-top:10px; margin-bottom:4px; font-size:14px;}
-.preview-box ul{padding-right:18px; margin-bottom:8px;}
-
-.img-wrap{display:flex; flex-direction:column; gap:8px;}
-.m img.ai-out{max-width:100%; width:290px; border-radius:10px; display:block; border:1.5px solid var(--gold);}
-.btn-save-img{
-  background:var(--green); color:#fff; border:none; border-radius:8px;
-  padding:9px 14px; font-family:inherit; font-size:12.5px; font-weight:700;
-  cursor:pointer; text-align:center; width:100%; max-width:290px;
-}
-
-#statusChipsBar{
-  display:none; flex-wrap:wrap; gap:6px; align-items:center;
-  padding:7px 12px 2px; background:var(--paper);
-}
+.preview-box h4{color:var(--red);margin:10px 0 4px;font-size:14px;}
+.preview-box ul{padding-right:18px;margin-bottom:8px;}
+.img-wrap{display:flex;flex-direction:column;gap:8px;}
+.m img.ai-out{max-width:100%;width:290px;border-radius:10px;display:block;border:1.5px solid var(--gold);}
+.btn-save-img{background:var(--green);color:#fff;border:none;border-radius:8px;padding:9px 14px;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;width:100%;max-width:290px;}
+#statusChipsBar{display:none;flex-wrap:wrap;gap:6px;align-items:center;padding:7px 12px 2px;background:var(--paper);}
 #statusChipsBar.show{display:flex;}
-.active-pill{
-  display:inline-flex; align-items:center; gap:6px;
-  background:#fff; border:1.5px solid var(--gold); color:var(--black);
-  padding:3px 10px; border-radius:50px; font-size:11.5px; font-weight:800;
-}
-.active-pill.file-pill{border-color:var(--green); color:var(--green);}
-.active-pill button{
-  background:none; border:none; color:var(--red); font-weight:900;
-  font-size:13px; cursor:pointer; padding:0 2px; line-height:1;
-}
-
-.bottom-dock{
-  background:var(--paper);
-  padding:6px 10px calc(6px + env(safe-area-inset-bottom, 4px));
-  flex-shrink:0;
-}
-.composer-pill{
-  display:flex; align-items:flex-end; gap:6px;
-  background:#fff; border:1.5px solid var(--line);
-  border-radius:26px; padding:5px 7px;
-  box-shadow:0 2px 10px rgba(24,20,16,0.06);
-}
-.composer-pill:focus-within{
-  border-color:var(--gold);
-}
-.plus-btn{
-  width:38px; height:38px; border-radius:50%;
-  background:var(--paper-2); color:var(--black); border:none;
-  font-size:22px; font-weight:700; display:flex; align-items:center; justify-content:center;
-  cursor:pointer; flex-shrink:0; transition:transform 0.2s;
-}
-.plus-btn:active{transform:scale(0.92);}
-
-textarea{
-  flex:1; min-width:0; background:transparent; color:var(--ink);
-  border:none; padding:7px 4px; outline:none; font-family:inherit;
-  font-size:15.5px; line-height:1.45; max-height:110px; resize:none; overflow-y:auto;
-}
-.mic-circle{
-  width:38px; height:38px; border-radius:50%;
-  background:transparent; color:var(--ink); border:none;
-  font-size:18px; display:flex; align-items:center; justify-content:center;
-  cursor:pointer; flex-shrink:0;
-}
-.mic-circle.recording{
-  background:var(--red); color:#fff; animation:pulse 1s infinite;
-}
-@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.5;}}
-
-button.send-circle{
-  width:38px; height:38px; border-radius:50%;
-  background:var(--black); color:#fff; border:none;
-  font-size:16px; font-weight:800; display:flex; align-items:center; justify-content:center;
-  cursor:pointer; flex-shrink:0;
-}
-button.send-circle:disabled{opacity:0.4;}
-
-.footer-note{
-  text-align:center; color:var(--ink-soft); padding-top:4px; font-size:10px;
-}
+.active-pill{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1.5px solid var(--gold);color:var(--black);padding:3px 10px;border-radius:50px;font-size:11.5px;font-weight:800;}
+.active-pill.file-pill{border-color:var(--green);color:var(--green);}
+.active-pill button{background:none;border:none;color:var(--red);font-weight:900;font-size:13px;cursor:pointer;padding:0 2px;line-height:1;}
+.bottom-dock{background:var(--paper);padding:6px 10px calc(6px + env(safe-area-inset-bottom,4px));flex-shrink:0;}
+.composer-pill{display:flex;align-items:flex-end;gap:6px;background:#fff;border:1.5px solid var(--line);border-radius:26px;padding:5px 7px;box-shadow:0 2px 10px rgba(24,20,16,.06);}
+.composer-pill:focus-within{border-color:var(--gold);}
+.plus-btn,.mic-circle,button.send-circle{width:38px;height:38px;border-radius:50%;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;}
+.plus-btn{background:var(--paper-2);color:var(--black);font-size:22px;font-weight:700;}
+.mic-circle{background:transparent;color:var(--ink);font-size:18px;}
+.mic-circle.recording{background:var(--red);color:#fff;animation:pulse 1s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.5;}}
+button.send-circle{background:var(--black);color:#fff;font-size:16px;font-weight:800;}
+button.send-circle:disabled{opacity:.4;}
+textarea{flex:1;min-width:0;background:transparent;color:var(--ink);border:none;padding:7px 4px;outline:none;font-family:inherit;font-size:15.5px;line-height:1.45;max-height:110px;resize:none;overflow-y:auto;}
+.footer-note{text-align:center;color:var(--ink-soft);padding-top:4px;font-size:10px;}
 .footer-note strong{color:var(--black);}
 body.kb-open .footer-note{display:none;}
-
-.sheet-backdrop{
-  display:none; position:fixed; inset:0; background:rgba(24,20,16,0.45);
-  z-index:200; backdrop-filter:blur(2px);
-}
+.sheet-backdrop{display:none;position:fixed;inset:0;background:rgba(24,20,16,.45);z-index:200;backdrop-filter:blur(2px);}
 .sheet-backdrop.open{display:block;}
-.tools-sheet{
-  position:fixed; left:0; right:0; bottom:0; max-width:900px; margin:0 auto;
-  background:#fff; border-top-left-radius:22px; border-top-right-radius:22px;
-  border-top:2px solid var(--gold); z-index:201;
-  padding:12px 16px calc(18px + env(safe-area-inset-bottom, 10px));
-  transform:translateY(100%); transition:transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
-  box-shadow:0 -8px 30px rgba(0,0,0,0.18);
-}
+.tools-sheet{position:fixed;left:0;right:0;bottom:0;max-width:900px;margin:0 auto;background:#fff;border-top-left-radius:22px;border-top-right-radius:22px;border-top:2px solid var(--gold);z-index:201;padding:12px 16px calc(18px + env(safe-area-inset-bottom,10px));transform:translateY(100%);transition:transform .25s cubic-bezier(.2,.8,.2,1);box-shadow:0 -8px 30px rgba(0,0,0,.18);}
 .tools-sheet.open{transform:translateY(0);}
-.sheet-handle{
-  width:40px; height:4px; background:var(--line); border-radius:4px;
-  margin:0 auto 14px;
-}
-.sheet-quick-row{
-  display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-bottom:14px;
-}
-.quick-box{
-  background:var(--paper); border:1px solid var(--line); border-radius:14px;
-  padding:12px 8px; display:flex; flex-direction:column; align-items:center; gap:4px;
-  cursor:pointer; font-family:inherit; color:var(--black);
-}
-.quick-box:active{background:var(--paper-2);}
-.quick-box .qb-ico{font-size:22px;}
-.quick-box .qb-lbl{font-size:12px; font-weight:800;}
-
-.sheet-list{
-  display:flex; flex-direction:column; gap:4px;
-}
-.sheet-item{
-  display:flex; align-items:center; gap:12px; width:100%;
-  background:transparent; border:none; border-radius:12px;
-  padding:10px 10px; text-align:right; cursor:pointer; font-family:inherit;
-}
+.sheet-handle{width:40px;height:4px;background:var(--line);border-radius:4px;margin:0 auto 14px;}
+.sheet-quick-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px;}
+.quick-box{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;font-family:inherit;color:var(--black);}
+.quick-box .qb-ico{font-size:22px;}.quick-box .qb-lbl{font-size:12px;font-weight:800;}
+.sheet-list{display:flex;flex-direction:column;gap:4px;}
+.sheet-item{display:flex;align-items:center;gap:12px;width:100%;background:transparent;border:none;border-radius:12px;padding:10px;text-align:right;cursor:pointer;font-family:inherit;}
 .sheet-item:active{background:var(--paper);}
-.si-icon{
-  width:38px; height:38px; border-radius:10px; background:var(--paper);
-  border:1px solid var(--line); display:flex; align-items:center; justify-content:center;
-  font-size:18px; flex-shrink:0;
-}
-.si-text{display:flex; flex-direction:column;}
-.si-title{font-size:13.5px; font-weight:800; color:var(--black); line-height:1.3;}
-.si-sub{font-size:11.5px; color:var(--ink-soft); line-height:1.3;}
+.si-icon{width:38px;height:38px;border-radius:10px;background:var(--paper);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.si-text{display:flex;flex-direction:column;}
+.si-title{font-size:13.5px;font-weight:800;color:var(--black);line-height:1.3;}
+.si-sub{font-size:11.5px;color:var(--ink-soft);line-height:1.3;}
 </style>
 </head>
 <body>
@@ -376,70 +148,18 @@ body.kb-open .footer-note{display:none;}
 <div id="sheetBackdrop" class="sheet-backdrop" onclick="closeToolsSheet()"></div>
 <div id="toolsSheet" class="tools-sheet">
   <div class="sheet-handle"></div>
-
   <div class="sheet-quick-row">
-    <button type="button" class="quick-box" onclick="pickPhotos()">
-      <span class="qb-ico">🖼️</span>
-      <span class="qb-lbl">وێنەکان</span>
-    </button>
-    <button type="button" class="quick-box" onclick="pickCamera()">
-      <span class="qb-ico">📷</span>
-      <span class="qb-lbl">کامێرا</span>
-    </button>
-    <button type="button" class="quick-box" onclick="pickDocs()">
-      <span class="qb-ico">📎</span>
-      <span class="qb-lbl">فایل (PDF/Word)</span>
-    </button>
+    <button type="button" class="quick-box" onclick="pickFile('photoInput')"><span class="qb-ico">🖼️</span><span class="qb-lbl">وێنەکان</span></button>
+    <button type="button" class="quick-box" onclick="pickFile('cameraInput')"><span class="qb-ico">📷</span><span class="qb-lbl">کامێرا</span></button>
+    <button type="button" class="quick-box" onclick="pickFile('docInput')"><span class="qb-ico">📎</span><span class="qb-lbl">فایل (PDF/Word)</span></button>
   </div>
-
   <div class="sheet-list">
-    <button type="button" class="sheet-item" onclick="selectToolMode('image', '🎨 دروستکردنی وێنە')">
-      <div class="si-icon">🎨</div>
-      <div class="si-text">
-        <span class="si-title">دروستکردنی وێنە و پۆستەر</span>
-        <span class="si-sub">بە وەسفی خۆت هەر وێنە و دیزاینێکت دەوێت دروستی بکە</span>
-      </div>
-    </button>
-
-    <button type="button" class="sheet-item" onclick="selectToolMode('ppt', '📊 سلاید و سیمینار (PPT)')">
-      <div class="si-icon">📊</div>
-      <div class="si-text">
-        <span class="si-title">دروستکردنی سلاید و سیمینار (PowerPoint)</span>
-        <span class="si-sub">سلایدی مۆدێرن بە دیزاینی جیاواز، چارت، وێنە و جووڵەوە</span>
-      </div>
-    </button>
-
-    <button type="button" class="sheet-item" onclick="selectToolMode('word', '📄 ڕاپۆرتی Word')">
-      <div class="si-icon">📄</div>
-      <div class="si-text">
-        <span class="si-title">نووسینی ڕاپۆرت و توێژینەوە (Word)</span>
-        <span class="si-sub">فایلی ئەکادیمی بە بەرگی فەرمی و سەرچاوەی APA</span>
-      </div>
-    </button>
-
-    <button type="button" class="sheet-item" onclick="selectToolMode('pdf', '📕 فایلی PDF')">
-      <div class="si-icon">📕</div>
-      <div class="si-text">
-        <span class="si-title">دروستکردنی فایلی PDF</span>
-        <span class="si-sub">دۆکیومێنتی ئامادە بۆ چاپ بە قیاسی A4</span>
-      </div>
-    </button>
-
-    <button type="button" class="sheet-item" onclick="selectToolMode('quiz', '📝 تاقیکردنەوە (Quiz)')">
-      <div class="si-icon">📝</div>
-      <div class="si-text">
-        <span class="si-title">تاقیکردنەوەی کارلێککار (Quiz)</span>
-        <span class="si-sub">هەڵسەنگاندنی خێرا بە پرسیار و نمرەدانان</span>
-      </div>
-    </button>
-
-    <button type="button" class="sheet-item" onclick="selectToolMode('crisis', '🎭 ڕاهێنانی قەیران (PR Simulator)')">
-      <div class="si-icon">🎭</div>
-      <div class="si-text">
-        <span class="si-title">ڕاهێنانی بەڕێوەبردنی قەیران (PR Simulator)</span>
-        <span class="si-sub">تاقیکردنەوەی بڕیاردان لە سیناریۆی قەیرانی ڕاستەقینەدا</span>
-      </div>
-    </button>
+    <button type="button" class="sheet-item" onclick="selectToolMode('image','🎨 دروستکردنی وێنە')"><div class="si-icon">🎨</div><div class="si-text"><span class="si-title">دروستکردنی وێنە و پۆستەر</span><span class="si-sub">بە وەسفی خۆت هەر وێنە و دیزاینێکت دەوێت دروستی بکە</span></div></button>
+    <button type="button" class="sheet-item" onclick="selectToolMode('ppt','📊 سلاید و سیمینار (PPT)')"><div class="si-icon">📊</div><div class="si-text"><span class="si-title">دروستکردنی سلاید و سیمینار (PowerPoint)</span><span class="si-sub">سلایدی مۆدێرن بە دیزاینی جیاواز، چارت، وێنە و جووڵەوە</span></div></button>
+    <button type="button" class="sheet-item" onclick="selectToolMode('word','📄 ڕاپۆرتی Word')"><div class="si-icon">📄</div><div class="si-text"><span class="si-title">نووسینی ڕاپۆرت و توێژینەوە (Word)</span><span class="si-sub">فایلی ئەکادیمی بە بەرگی فەرمی و سەرچاوەی APA</span></div></button>
+    <button type="button" class="sheet-item" onclick="selectToolMode('pdf','📕 فایلی PDF')"><div class="si-icon">📕</div><div class="si-text"><span class="si-title">دروستکردنی فایلی PDF</span><span class="si-sub">دۆکیومێنتی ئامادە بۆ چاپ بە قیاسی A4</span></div></button>
+    <button type="button" class="sheet-item" onclick="selectToolMode('quiz','📝 تاقیکردنەوە (Quiz)')"><div class="si-icon">📝</div><div class="si-text"><span class="si-title">تاقیکردنەوەی کارلێککار (Quiz)</span><span class="si-sub">هەڵسەنگاندنی خێرا بە پرسیار و نمرەدانان</span></div></button>
+    <button type="button" class="sheet-item" onclick="selectToolMode('crisis','🎭 ڕاهێنانی قەیران (PR Simulator)')"><div class="si-icon">🎭</div><div class="si-text"><span class="si-title">ڕاهێنانی بەڕێوەبردنی قەیران (PR Simulator)</span><span class="si-sub">تاقیکردنەوەی بڕیاردان لە سیناریۆی قەیرانی ڕاستەقینەدا</span></div></button>
   </div>
 </div>
 
@@ -458,15 +178,13 @@ body.kb-open .footer-note{display:none;}
   </div>
 </header>
 
-<div id="log" aria-live="polite" onclick="closeKeyboard()"></div>
+<div id="log" aria-live="polite" onclick="q.blur()"></div>
 
 <div class="bottom-dock">
   <div id="statusChipsBar"></div>
-
   <input type="file" id="photoInput" accept="image/*" multiple style="display:none" onchange="handleFileSelect(event)">
   <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleFileSelect(event)">
   <input type="file" id="docInput" accept=".pdf,.docx,.txt,image/*" multiple style="display:none" onchange="handleFileSelect(event)">
-
   <form id="f" class="composer-pill">
     <button type="button" class="plus-btn" onclick="openToolsSheet()" title="ئامرازەکان">+</button>
     <textarea id="q" rows="1" placeholder="پرسیار لە زانا بکە..." maxlength="4000" enterkeyhint="send"></textarea>
@@ -477,1772 +195,657 @@ body.kb-open .footer-note{display:none;}
 </div>
 
 <script>
-if (window.pdfjsLib) {
-  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-}
+if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
-function normalizeKurdishText(str) {
-  if (!str) return '';
-  return String(str)
-    .replace(/ي/g, 'ی')
-    .replace(/ى/g, 'ی')
-    .replace(/ك/g, 'ک')
-    .replace(/ھ/g, 'ه')
-    .replace(/ة/g, 'ە')
-    .replace(/([ئابپتجچحخدرڕزژسشعغفڤقکگلڵمنوۆهەیێ])ه(?=\s|[،.؟!:\)\]]|$)/g, '$1ە')
-    .replace(/\s+([،.؟!:])/g, '$1');
-}
+const norm = s => !s ? '' : String(s).replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/ھ/g,'ه').replace(/ة/g,'ە').replace(/([ئابپتجچحخدرڕزژسشعغفڤقکگلڵمنوۆهەیێ])ه(?=\s|[،.؟!:\)\]]|$)/g,'$1ە').replace(/\s+([،.؟!:])/g,'$1');
 
-function sanitizeFileData(data) {
-  if (!data || typeof data !== 'object') return data;
-  if (data.title) data.title = normalizeKurdishText(data.title);
-  if (data.cover) {
-    for (const k of Object.keys(data.cover)) {
-      data.cover[k] = normalizeKurdishText(data.cover[k]);
-    }
-  }
-  if (Array.isArray(data.sections)) {
-    data.sections.forEach(s => {
-      s.heading = normalizeKurdishText(s.heading);
-      s.content = normalizeKurdishText(s.content);
-    });
-  }
-  if (Array.isArray(data.slides)) {
-    data.slides.forEach(sl => {
-      sl.title = normalizeKurdishText(sl.title);
-      if (sl.badge) sl.badge = normalizeKurdishText(sl.badge);
-      if (Array.isArray(sl.bullets)) sl.bullets = sl.bullets.map(normalizeKurdishText);
-      if (sl.rightTitle) sl.rightTitle = normalizeKurdishText(sl.rightTitle);
-      if (sl.leftTitle) sl.leftTitle = normalizeKurdishText(sl.leftTitle);
-      if (Array.isArray(sl.rightPoints)) sl.rightPoints = sl.rightPoints.map(normalizeKurdishText);
-      if (Array.isArray(sl.leftPoints)) sl.leftPoints = sl.leftPoints.map(normalizeKurdishText);
-      if (Array.isArray(sl.chartLabels)) sl.chartLabels = sl.chartLabels.map(normalizeKurdishText);
-    });
-  }
-  if (Array.isArray(data.questions)) {
-    data.questions.forEach(q => {
-      q.q = normalizeKurdishText(q.q);
-      if (Array.isArray(q.options)) q.options = q.options.map(normalizeKurdishText);
-      if (q.explanation) q.explanation = normalizeKurdishText(q.explanation);
-    });
-  }
-  return data;
+function sanitizeFileData(d) {
+  if (!d || typeof d !== 'object') return d;
+  if (d.title) d.title = norm(d.title);
+  if (d.cover) Object.keys(d.cover).forEach(k => d.cover[k] = norm(d.cover[k]));
+  (d.sections || []).forEach(s => { s.heading = norm(s.heading); s.content = norm(s.content); });
+  (d.slides || []).forEach(sl => {
+    sl.title = norm(sl.title);
+    if (sl.badge) sl.badge = norm(sl.badge);
+    if (sl.rightTitle) sl.rightTitle = norm(sl.rightTitle);
+    if (sl.leftTitle) sl.leftTitle = norm(sl.leftTitle);
+    ['bullets','rightPoints','leftPoints','chartLabels'].forEach(k => { if (Array.isArray(sl[k])) sl[k] = sl[k].map(norm); });
+  });
+  (d.questions || []).forEach(x => { x.q = norm(x.q); if (Array.isArray(x.options)) x.options = x.options.map(norm); if (x.explanation) x.explanation = norm(x.explanation); });
+  return d;
 }
 
 let deferredPrompt = null;
-window.addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault();
-  deferredPrompt = e;
-  installAppBtn.style.display = 'inline-block';
-});
-
-async function installApp() {
-  if (!deferredPrompt) return;
-  deferredPrompt.prompt();
-  await deferredPrompt.userChoice;
-  deferredPrompt = null;
-  installAppBtn.style.display = 'none';
-}
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; installAppBtn.style.display = 'inline-block'; });
+async function installApp() { if (!deferredPrompt) return; deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; installAppBtn.style.display = 'none'; }
 
 let sessions = JSON.parse(localStorage.getItem('pr_chats') || '[]');
 let savedArchive = JSON.parse(localStorage.getItem('pr_files_archive') || '[]');
 let userProfile = JSON.parse(localStorage.getItem('pr_user_profile') || 'null');
-let currentId = Date.now();
-let history = [];
-let currentAttachments = [];
-let selectedMode = '';
-let selectedModeLabel = '';
-let lastSessionImages = [];
-const generatedFiles = {};
-const prebuiltFiles = {};
+let currentId = Date.now(), history = [], currentAttachments = [], selectedMode = '', selectedModeLabel = '', lastSessionImages = [];
+const generatedFiles = {}, prebuiltFiles = {};
 
-function openToolsSheet() {
-  closeKeyboard();
-  sheetBackdrop.classList.add('open');
-  toolsSheet.classList.add('open');
-}
-
-function closeToolsSheet() {
-  sheetBackdrop.classList.remove('open');
-  toolsSheet.classList.remove('open');
-}
-
-function pickPhotos() { closeToolsSheet(); photoInput.click(); }
-function pickCamera() { closeToolsSheet(); cameraInput.click(); }
-function pickDocs() { closeToolsSheet(); docInput.click(); }
-
-function selectToolMode(mode, label) {
-  closeToolsSheet();
-  selectedMode = mode;
-  selectedModeLabel = label;
-  renderStatusChips();
-  q.focus();
-}
-
-function clearToolMode() {
-  selectedMode = '';
-  selectedModeLabel = '';
-  renderStatusChips();
-}
+function openToolsSheet() { q.blur(); sheetBackdrop.classList.add('open'); toolsSheet.classList.add('open'); }
+function closeToolsSheet() { sheetBackdrop.classList.remove('open'); toolsSheet.classList.remove('open'); }
+function pickFile(id) { closeToolsSheet(); document.getElementById(id).click(); }
+function selectToolMode(m, lbl) { closeToolsSheet(); selectedMode = m; selectedModeLabel = lbl; renderStatusChips(); q.focus(); }
+function clearToolMode() { selectedMode = ''; selectedModeLabel = ''; renderStatusChips(); }
 
 function renderStatusChips() {
   statusChipsBar.innerHTML = '';
-  if (!selectedMode && currentAttachments.length === 0) {
-    statusChipsBar.classList.remove('show');
-    return;
-  }
+  if (!selectedMode && !currentAttachments.length) { statusChipsBar.classList.remove('show'); return; }
   statusChipsBar.classList.add('show');
-
-  if (selectedMode) {
-    const pill = document.createElement('span');
-    pill.className = 'active-pill';
-    pill.innerHTML = `<span>${selectedModeLabel}</span><button type="button" onclick="clearToolMode()">✕</button>`;
-    statusChipsBar.append(pill);
-  }
-
-  if (currentAttachments.length > 0) {
-    const imgCount = currentAttachments.filter(a => a.type === 'image').length;
-    const docCount = currentAttachments.filter(a => a.type === 'text').length;
-    let txt = '';
-    if (imgCount > 0 && docCount === 0) txt = `🖼️ ${imgCount} وێنە`;
-    else if (docCount > 0 && imgCount === 0) txt = `📎 ${docCount} فایل`;
-    else txt = `📎 ${currentAttachments.length} هاوپێچ`;
-
-    const fPill = document.createElement('span');
-    fPill.className = 'active-pill file-pill';
-    fPill.innerHTML = `<span>${txt}</span><button type="button" onclick="clearAttachment()">✕</button>`;
-    statusChipsBar.append(fPill);
+  if (selectedMode) statusChipsBar.innerHTML += `<span class="active-pill"><span>${selectedModeLabel}</span><button type="button" onclick="clearToolMode()">✕</button></span>`;
+  if (currentAttachments.length) {
+    const ic = currentAttachments.filter(a => a.type === 'image').length, dc = currentAttachments.filter(a => a.type === 'text').length;
+    const txt = (ic && !dc) ? `🖼️ ${ic} وێنە` : (dc && !ic) ? `📎 ${dc} فایل` : `📎 ${currentAttachments.length} هاوپێچ`;
+    statusChipsBar.innerHTML += `<span class="active-pill file-pill"><span>${txt}</span><button type="button" onclick="clearAttachment()">✕</button></span>`;
   }
 }
 
 function switchSidebarTab(tab) {
-  if (tab === 'chats') {
-    tabChats.classList.add('active');
-    tabFiles.classList.remove('active');
-    historyList.style.display = 'flex';
-    archiveList.style.display = 'none';
-  } else {
-    tabFiles.classList.add('active');
-    tabChats.classList.remove('active');
-    historyList.style.display = 'none';
-    archiveList.style.display = 'flex';
-    renderArchive();
-  }
+  const isChat = tab === 'chats';
+  tabChats.classList.toggle('active', isChat); tabFiles.classList.toggle('active', !isChat);
+  historyList.style.display = isChat ? 'flex' : 'none'; archiveList.style.display = isChat ? 'none' : 'flex';
+  if (!isChat) renderArchive();
 }
 
-function saveToArchive(fileData) {
-  if (!fileData || fileData.fileType === 'quiz') return;
-  const slimCopy = JSON.parse(JSON.stringify(fileData));
-  delete slimCopy.userImages;
-  const entry = {
-    id: Date.now(),
-    date: new Date().toLocaleDateString('ckb-IQ'),
-    data: slimCopy
-  };
-  savedArchive.unshift(entry);
+function saveToArchive(fd) {
+  if (!fd || fd.fileType === 'quiz') return;
+  const slim = JSON.parse(JSON.stringify(fd)); delete slim.userImages;
+  savedArchive.unshift({ id: Date.now(), date: new Date().toLocaleDateString('ckb-IQ'), data: slim });
   if (savedArchive.length > 30) savedArchive.pop();
-  try {
-    localStorage.setItem('pr_files_archive', JSON.stringify(savedArchive));
-  } catch (e) {}
+  try { localStorage.setItem('pr_files_archive', JSON.stringify(savedArchive)); } catch {}
   renderArchive();
 }
-
-function deleteArchiveItem(id) {
-  savedArchive = savedArchive.filter(x => x.id !== id);
-  localStorage.setItem('pr_files_archive', JSON.stringify(savedArchive));
-  renderArchive();
-}
-
+function deleteArchiveItem(id) { savedArchive = savedArchive.filter(x => x.id !== id); localStorage.setItem('pr_files_archive', JSON.stringify(savedArchive)); renderArchive(); }
 async function openArchivedFile(id, btn) {
-  const item = savedArchive.find(x => x.id === id);
-  if (!item) return;
-  const oldTxt = btn.textContent;
-  btn.textContent = '⏳ ئامادەکردن...';
-  btn.disabled = true;
-  try {
-    const tempId = 'arch_' + id;
-    const ready = await prepareFileObject(tempId, item.data);
-    btn.textContent = oldTxt;
-    btn.disabled = false;
-    triggerNativeFileOpen(ready);
-  } catch (e) {
-    btn.textContent = oldTxt;
-    btn.disabled = false;
-  }
+  const item = savedArchive.find(x => x.id === id); if (!item) return;
+  const old = btn.textContent; btn.textContent = '⏳ ئامادەکردن...'; btn.disabled = true;
+  try { const ready = await prepareFileObject('arch_' + id, item.data); triggerNativeFileOpen(ready); } catch {}
+  btn.textContent = old; btn.disabled = false;
 }
-
 function renderArchive() {
   fileCount.textContent = savedArchive.length;
-  archiveList.innerHTML = '';
-  if (!savedArchive.length) {
-    archiveList.innerHTML = '<div style="text-align:center; color:var(--ink-soft); font-size:12px; padding:20px;">هێشتا هیچ فایلێکت دروست نەکردووە.</div>';
-    return;
-  }
-  savedArchive.forEach(item => {
-    const typeLabel = item.data.fileType === 'word' ? 'Word (.docx)' : (item.data.fileType === 'ppt' ? 'PowerPoint (.pptx)' : 'PDF (.pdf)');
-    const div = document.createElement('div');
-    div.className = 'arch-item';
-    div.innerHTML = `<div class="arch-top"><div><div class="arch-title">${item.data.title}</div><div class="arch-meta">${typeLabel} • ${item.date}</div></div><button class="del-btn" onclick="deleteArchiveItem(${item.id})">✕</button></div><div class="arch-actions"><button class="arch-open" onclick="openArchivedFile(${item.id}, this)">📂 کردنەوە / دابەزاندن</button></div>`;
-    archiveList.append(div);
-  });
+  archiveList.innerHTML = savedArchive.length ? savedArchive.map(it => {
+    const tl = it.data.fileType === 'word' ? 'Word (.docx)' : it.data.fileType === 'ppt' ? 'PowerPoint (.pptx)' : 'PDF (.pdf)';
+    return `<div class="arch-item"><div class="arch-top"><div><div class="arch-title">${it.data.title}</div><div class="arch-meta">${tl} • ${it.date}</div></div><button class="del-btn" onclick="deleteArchiveItem(${it.id})">✕</button></div><button class="arch-open" onclick="openArchivedFile(${it.id}, this)">📂 کردنەوە / دابەزاندن</button></div>`;
+  }).join('') : '<div style="text-align:center;color:var(--ink-soft);font-size:12px;padding:20px;">هێشتا هیچ فایلێکت دروست نەکردووە.</div>';
 }
 
-function updateProfileButton() {
-  if (userProfile && userProfile.name) {
-    profileBtn.textContent = `👤 ${userProfile.name}`;
-  } else {
-    profileBtn.textContent = '👤 خۆت بناسێنە';
-  }
-}
-
+function updateProfileButton() { profileBtn.textContent = (userProfile && userProfile.name) ? `👤 ${userProfile.name}` : '👤 خۆت بناسێنە'; }
 function editUserProfile() {
-  const currentName = (userProfile && userProfile.name) ? userProfile.name : '';
-  const currentInfo = (userProfile && userProfile.info) ? userProfile.info : '';
-  const newName = prompt('ناوی خۆت بنووسە تا زانا هەمیشە لە یادی بێت:', currentName);
-  if (newName === null) return;
-  if (!newName.trim()) {
-    userProfile = null;
-    localStorage.removeItem('pr_user_profile');
-  } else {
-    const newInfo = prompt('قۆناغەکەت بنووسە (بۆ نموونە: قۆناغی دووەم):', currentInfo) || '';
-    userProfile = { name: normalizeKurdishText(newName.trim()), info: normalizeKurdishText(newInfo.trim()) };
+  const n = prompt('ناوی خۆت بنووسە تا زانا هەمیشە لە یادی بێت:', userProfile?.name || ''); if (n === null) return;
+  if (!n.trim()) { userProfile = null; localStorage.removeItem('pr_user_profile'); }
+  else {
+    const inf = prompt('قۆناغەکەت بنووسە (بۆ نموونە: قۆناغی دووەم):', userProfile?.info || '') || '';
+    userProfile = { name: norm(n.trim()), info: norm(inf.trim()) };
     localStorage.setItem('pr_user_profile', JSON.stringify(userProfile));
   }
-  updateProfileButton();
-  if (!history.length) {
-    newChat();
-  }
+  updateProfileButton(); if (!history.length) newChat();
 }
-
 function extractAndSaveUserProfile(text) {
-  let extractedName = '';
   const m1 = text.match(/(?:من\s+)?ناوم\s+([^\n،,.؟!]+?)(?:\s+ـە|\s+ە|\s+و\s+|\s+خوێندکار|$)/);
   const m2 = text.match(/^من\s+([^\n،,.؟!]+?)(?:\s+م|\s+ـم|\s+و\s+|\s+خوێندکار|$)/);
-
-  if (m1 && m1[1]) {
-    extractedName = m1[1].trim().replace(/(?:ـە|ە)$/, '').trim();
-  } else if (m2 && m2[1] && !/پرسیار|ڕاپۆرت|وێنە|سڵاو|چۆن|کێ/.test(m2[1])) {
-    extractedName = m2[1].trim().replace(/(?:ـم|م)$/, '').trim();
-  }
-
-  if (extractedName && extractedName.length >= 2 && extractedName.length <= 40) {
-    userProfile = userProfile || {};
-    userProfile.name = normalizeKurdishText(extractedName);
-  }
-
-  const stageMatch = text.match(/(قۆناغی\s+[^\n،,.؟!]+)/);
-  if (stageMatch && userProfile) {
-    userProfile.info = normalizeKurdishText(stageMatch[1].trim());
-  }
-
-  if (userProfile && userProfile.name) {
-    localStorage.setItem('pr_user_profile', JSON.stringify(userProfile));
-    updateProfileButton();
-  }
+  let name = m1?.[1] ? m1[1].trim().replace(/(?:ـە|ە)$/, '') : (m2?.[1] && !/پرسیار|ڕاپۆرت|وێنە|سڵاو|چۆن|کێ/.test(m2[1])) ? m2[1].trim().replace(/(?:ـم|م)$/, '') : '';
+  if (name.length >= 2 && name.length <= 40) { userProfile = userProfile || {}; userProfile.name = norm(name.trim()); }
+  const st = text.match(/(قۆناغی\s+[^\n،,.؟!]+)/);
+  if (st && userProfile) userProfile.info = norm(st[1].trim());
+  if (userProfile?.name) { localStorage.setItem('pr_user_profile', JSON.stringify(userProfile)); updateProfileButton(); }
 }
 
-function getWelcomeMessage() {
-  if (userProfile && userProfile.name) {
-    return `سڵاو ${userProfile.name}! من زانام، تایبەتم بە بەشی پەیوەندییە گشتییەکان، چۆن دەتوانم یارمەتیت بدەم؟`;
-  }
-  return 'سڵاو من زانام تایبەتم بە بەشی پەیوەندییە گشتییەکان چۆن دەتوانم یارمەتیت بدەم؟';
-}
+const getWelcomeMessage = () => userProfile?.name ? `سڵاو ${userProfile.name}! من زانام، تایبەتم بە بەشی پەیوەندییە گشتییەکان، چۆن دەتوانم یارمەتیت بدەم؟` : 'سڵاو من زانام تایبەتم بە بەشی پەیوەندییە گشتییەکان چۆن دەتوانم یارمەتیت بدەم؟';
 
 function attachMessageTools(box, text) {
-  const bar = document.createElement('div');
-  bar.className = 'msg-bar';
-
-  const copyBtn = document.createElement('button');
-  copyBtn.type = 'button';
-  copyBtn.className = 'msg-copy-btn';
-  copyBtn.innerHTML = '📋 کۆپی';
-  copyBtn.onclick = async () => {
-    try {
-      await navigator.clipboard.writeText(text);
-      copyBtn.innerHTML = '✅ کۆپی کرا';
-      setTimeout(() => { copyBtn.innerHTML = '📋 کۆپی'; }, 1800);
-    } catch (e) {}
-  };
-
-  bar.append(copyBtn);
-  box.append(bar);
+  const bar = document.createElement('div'); bar.className = 'msg-bar';
+  const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'msg-copy-btn'; btn.innerHTML = '📋 کۆپی';
+  btn.onclick = async () => { try { await navigator.clipboard.writeText(text); btn.innerHTML = '✅ کۆپی کرا'; setTimeout(() => btn.innerHTML = '📋 کۆپی', 1800); } catch {} };
+  bar.append(btn); box.append(bar);
 }
 
-let mediaRecorder = null;
-let audioChunks = [];
-let isRecording = false;
-
+let mediaRecorder = null, audioChunks = [], isRecording = false;
 async function toggleVoiceInput() {
-  if (isRecording && mediaRecorder) {
-    mediaRecorder.stop();
-    return;
-  }
-
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    alert('وێبگەڕەکەت ڕێگە بە مایکرۆفۆن نادات.');
-    return;
-  }
-
+  if (isRecording && mediaRecorder) { mediaRecorder.stop(); return; }
+  if (!navigator.mediaDevices?.getUserMedia) return alert('وێبگەڕەکەت ڕێگە بە مایکرۆفۆن نادات.');
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    audioChunks = [];
-    mediaRecorder = new MediaRecorder(stream);
-
-    mediaRecorder.onstart = () => {
-      isRecording = true;
-      micBtn.classList.add('recording');
-      q.placeholder = '🎙️ قسە بکە... دووبارە پەنجە بنێ بۆ وەستان';
-    };
-
-    mediaRecorder.ondataavailable = (e) => {
-      if (e.data.size > 0) audioChunks.push(e.data);
-    };
-
+    audioChunks = []; mediaRecorder = new MediaRecorder(stream);
+    mediaRecorder.onstart = () => { isRecording = true; micBtn.classList.add('recording'); q.placeholder = '🎙️ قسە بکە... دووبارە پەنجە بنێ بۆ وەستان'; };
+    mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
     mediaRecorder.onstop = async () => {
-      isRecording = false;
-      micBtn.classList.remove('recording');
-      stream.getTracks().forEach(t => t.stop());
-
-      const isApple = /iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent);
-      const mimeType = mediaRecorder.mimeType || (isApple ? 'audio/mp4' : 'audio/webm');
-      const audioBlob = new Blob(audioChunks, { type: mimeType });
-      if (audioBlob.size < 500) {
-        q.placeholder = 'پرسیار لە زانا بکە...';
-        return;
-      }
-
-      q.placeholder = '⏳ خەریکی نووسینەوەی قسەکانتەم...';
-      micBtn.disabled = true;
-
-      try {
-        const reader = new FileReader();
-        reader.onloadend = async () => {
-          const base64Audio = reader.result.split(',')[1];
-          const res = await fetch('/api/chat', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              action: 'transcribe',
-              audio: { base64: base64Audio, mimeType }
-            })
-          });
+      isRecording = false; micBtn.classList.remove('recording'); stream.getTracks().forEach(t => t.stop());
+      const mimeType = mediaRecorder.mimeType || (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent) ? 'audio/mp4' : 'audio/webm');
+      const blob = new Blob(audioChunks, { type: mimeType });
+      if (blob.size < 500) { q.placeholder = 'پرسیار لە زانا بکە...'; return; }
+      q.placeholder = '⏳ خەریکی نووسینەوەی قسەکانتەم...'; micBtn.disabled = true;
+      const reader = new FileReader();
+      reader.onloadend = async () => {
+        try {
+          const res = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'transcribe', audio: { base64: reader.result.split(',')[1], mimeType } }) });
           const data = await res.json();
-          if (data.text) {
-            q.value = (q.value ? q.value + ' ' : '') + normalizeKurdishText(data.text);
-            q.style.height = 'auto';
-            q.style.height = Math.min(q.scrollHeight, 110) + 'px';
-          }
-          q.placeholder = 'پرسیار لە زانا بکە...';
-          micBtn.disabled = false;
-          q.focus();
-        };
-        reader.readAsDataURL(audioBlob);
-      } catch (err) {
-        q.placeholder = 'پرسیار لە زانا بکە...';
-        micBtn.disabled = false;
-      }
+          if (data.text) { q.value = (q.value ? q.value + ' ' : '') + norm(data.text); q.style.height = 'auto'; q.style.height = Math.min(q.scrollHeight, 110) + 'px'; }
+        } catch {}
+        q.placeholder = 'پرسیار لە زانا بکە...'; micBtn.disabled = false; q.focus();
+      };
+      reader.readAsDataURL(blob);
     };
-
     mediaRecorder.start();
-  } catch (err) {
-    alert('تکایە ڕێگە بە مایکرۆفۆن بدە لە ڕێکخستنەکانی وێبگەڕەکەتدا.');
-  }
+  } catch { alert('تکایە ڕێگە بە مایکرۆفۆن بدە.'); }
 }
 
-function clearAttachment() {
-  currentAttachments = [];
-  photoInput.value = '';
-  cameraInput.value = '';
-  docInput.value = '';
-  renderStatusChips();
-}
+function clearAttachment() { currentAttachments = []; photoInput.value = ''; cameraInput.value = ''; docInput.value = ''; renderStatusChips(); }
 
 function readImageCompressed(file) {
   return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
+    const r = new FileReader();
+    r.onload = () => {
       const img = new Image();
       img.onload = () => {
-        const maxW = 1100;
-        const scale = img.width > maxW ? maxW / img.width : 1;
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.round(img.width * scale);
-        canvas.height = Math.round(img.height * scale);
-        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-        const compressedUrl = canvas.toDataURL('image/jpeg', 0.8);
-        resolve({
-          type: 'image',
-          name: file.name,
-          mimeType: 'image/jpeg',
-          base64: compressedUrl.split(',')[1],
-          previewUrl: compressedUrl
-        });
+        const s1 = img.width > 650 ? 650 / img.width : 1;
+        const c1 = document.createElement('canvas'); c1.width = Math.round(img.width * s1); c1.height = Math.round(img.height * s1);
+        c1.getContext('2d').drawImage(img, 0, 0, c1.width, c1.height);
+        const apiUrl = c1.toDataURL('image/jpeg', 0.62);
+
+        const s2 = img.width > 1050 ? 1050 / img.width : 1;
+        const c2 = document.createElement('canvas'); c2.width = Math.round(img.width * s2); c2.height = Math.round(img.height * s2);
+        c2.getContext('2d').drawImage(img, 0, 0, c2.width, c2.height);
+        const hdUrl = c2.toDataURL('image/jpeg', 0.82);
+
+        resolve({ type: 'image', name: file.name, mimeType: 'image/jpeg', base64: apiUrl.split(',')[1], previewUrl: hdUrl });
       };
-      img.onerror = reject;
-      img.src = reader.result;
+      img.onerror = reject; img.src = r.result;
     };
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
+    r.onerror = reject; r.readAsDataURL(file);
   });
 }
 
 async function handleFileSelect(e) {
-  const files = Array.from(e.target.files || []).slice(0, 8);
+  const files = Array.from(e.target.files || []).slice(0, 6);
   if (!files.length) return;
-
   try {
-    for (const file of files) {
-      if (currentAttachments.length >= 8) break;
-      if (file.type.startsWith('image/')) {
-        const imgObj = await readImageCompressed(file);
-        currentAttachments.push(imgObj);
-      } else if (file.name.endsWith('.pdf')) {
-        const arrayBuffer = await file.arrayBuffer();
-        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-        let extractedText = '';
-        const maxPages = Math.min(pdf.numPages, 15);
-        for (let i = 1; i <= maxPages; i++) {
-          const page = await pdf.getPage(i);
-          const content = await page.getTextContent();
-          extractedText += content.items.map(item => item.str).join(' ') + '\n';
-        }
-        currentAttachments.push({
-          type: 'text',
-          name: file.name,
-          content: extractedText.trim()
-        });
-      } else if (file.name.endsWith('.docx')) {
-        const arrayBuffer = await file.arrayBuffer();
-        const result = await mammoth.extractRawText({ arrayBuffer });
-        currentAttachments.push({
-          type: 'text',
-          name: file.name,
-          content: result.value.trim()
-        });
-      } else {
-        const textContent = await file.text();
-        currentAttachments.push({
-          type: 'text',
-          name: file.name,
-          content: textContent.trim()
-        });
-      }
+    for (const f of files) {
+      if (currentAttachments.length >= 6) break;
+      if (f.type.startsWith('image/')) currentAttachments.push(await readImageCompressed(f));
+      else if (f.name.endsWith('.pdf')) {
+        const pdf = await pdfjsLib.getDocument({ data: await f.arrayBuffer() }).promise;
+        let txt = '';
+        for (let i = 1; i <= Math.min(pdf.numPages, 15); i++) txt += (await (await pdf.getPage(i)).getTextContent()).items.map(it => it.str).join(' ') + '\n';
+        currentAttachments.push({ type: 'text', name: f.name, content: txt.trim() });
+      } else if (f.name.endsWith('.docx')) {
+        const res = await mammoth.extractRawText({ arrayBuffer: await f.arrayBuffer() });
+        currentAttachments.push({ type: 'text', name: f.name, content: res.value.trim() });
+      } else currentAttachments.push({ type: 'text', name: f.name, content: (await f.text()).trim() });
     }
-
-    renderStatusChips();
-    q.focus();
-  } catch (err) {
-    alert('نەتوانرا فایلەکە بخوێنرێتەوە: ' + err.message);
-    clearAttachment();
-  }
+    renderStatusChips(); q.focus();
+  } catch (err) { alert('نەتوانرا فایلەکە بخوێنرێتەوە: ' + err.message); clearAttachment(); }
 }
 
-function adjustViewport() {
-  if (window.visualViewport) {
-    document.body.style.height = window.visualViewport.height + 'px';
-    window.scrollTo(0, 0);
-    log.scrollTop = log.scrollHeight;
-  }
-}
-if (window.visualViewport) {
-  window.visualViewport.addEventListener('resize', adjustViewport);
-  window.visualViewport.addEventListener('scroll', adjustViewport);
-}
-
-q.addEventListener('focus', () => {
-  document.body.classList.add('kb-open');
-  setTimeout(adjustViewport, 100);
-});
-q.addEventListener('blur', () => {
-  document.body.classList.remove('kb-open');
-  document.body.style.height = '100%';
-});
-q.addEventListener('input', function() {
-  this.style.height = 'auto';
-  this.style.height = Math.min(this.scrollHeight, 110) + 'px';
-});
-q.addEventListener('keydown', function(e) {
-  if (e.key === 'Enter' && !e.shiftKey) {
-    e.preventDefault();
-    f.dispatchEvent(new Event('submit'));
-  }
-});
-
-function closeKeyboard() { q.blur(); }
-function toggleMenu() { closeKeyboard(); sidebar.classList.toggle('open'); }
+function adjustViewport() { if (window.visualViewport) { document.body.style.height = window.visualViewport.height + 'px'; window.scrollTo(0, 0); log.scrollTop = log.scrollHeight; } }
+if (window.visualViewport) { window.visualViewport.addEventListener('resize', adjustViewport); window.visualViewport.addEventListener('scroll', adjustViewport); }
+q.addEventListener('focus', () => { document.body.classList.add('kb-open'); setTimeout(adjustViewport, 100); });
+q.addEventListener('blur', () => { document.body.classList.remove('kb-open'); document.body.style.height = '100%'; });
+q.addEventListener('input', function() { this.style.height = 'auto'; this.style.height = Math.min(this.scrollHeight, 110) + 'px'; });
+q.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); f.dispatchEvent(new Event('submit')); } });
+function toggleMenu() { q.blur(); sidebar.classList.toggle('open'); }
 
 function saveSessions() {
   if (!history.length) return;
   const idx = sessions.findIndex(s => s.id === currentId);
-  const title = history[0].text.slice(0, 28) + (history[0].text.length > 28 ? '...' : '');
-  const item = { id: currentId, title, messages: history };
-  if (idx > -1) sessions[idx] = item;
-  else sessions.unshift(item);
-  const slimSessions = sessions.map(s => ({
-    ...s,
-    messages: s.messages.map(m => {
-      if (m.image) return { role: m.role, text: '[وێنەی دروستکراو]' };
-      if (m.fileData && m.fileData.userImages) {
-        const cleanFd = { ...m.fileData };
-        delete cleanFd.userImages;
-        return { ...m, fileData: cleanFd };
-      }
-      return m;
-    })
-  }));
-  try {
-    localStorage.setItem('pr_chats', JSON.stringify(slimSessions));
-  } catch (e) {}
+  const item = { id: currentId, title: history[0].text.slice(0, 28) + (history[0].text.length > 28 ? '...' : ''), messages: history };
+  if (idx > -1) sessions[idx] = item; else sessions.unshift(item);
+  const slim = sessions.map(s => ({ ...s, messages: s.messages.map(m => m.image ? { role: m.role, text: '[وێنە]' } : m.fileData?.userImages ? { ...m, fileData: { ...m.fileData, userImages: undefined } } : m) }));
+  try { localStorage.setItem('pr_chats', JSON.stringify(slim)); } catch {}
   renderSidebar();
 }
-
 function renderSidebar() {
-  historyList.innerHTML = '';
-  sessions.forEach(s => {
-    const div = document.createElement('div');
-    div.className = 'h-item' + (s.id === currentId ? ' active' : '');
-    div.innerHTML = `<span onclick="loadChat(${s.id})">${s.title}</span><button class="del-btn" onclick="delChat(${s.id})">✕</button>`;
-    historyList.append(div);
-  });
+  historyList.innerHTML = sessions.map(s => `<div class="h-item ${s.id === currentId ? 'active' : ''}"><span onclick="loadChat(${s.id})">${s.title}</span><button class="del-btn" onclick="delChat(${s.id})">✕</button></div>`).join('');
 }
-
 function newChat() {
-  currentId = Date.now();
-  history = [];
-  lastSessionImages = [];
-  clearAttachment();
-  clearToolMode();
-  log.innerHTML = '';
-  const welcome = getWelcomeMessage();
-  const box = add('model', welcome);
-  attachMessageTools(box, welcome);
-  renderSidebar();
-  sidebar.classList.remove('open');
+  currentId = Date.now(); history = []; lastSessionImages = []; clearAttachment(); clearToolMode(); log.innerHTML = '';
+  const w = getWelcomeMessage(); attachMessageTools(add('model', w), w); renderSidebar(); sidebar.classList.remove('open');
 }
-
 function loadChat(id) {
-  const s = sessions.find(x => x.id === id);
-  if (!s) return;
-  currentId = s.id;
-  history = [...s.messages];
-  lastSessionImages = [];
-  log.innerHTML = '';
+  const s = sessions.find(x => x.id === id); if (!s) return;
+  currentId = s.id; history = [...s.messages]; lastSessionImages = []; log.innerHTML = '';
   history.forEach(m => {
-    if (m.fileData) {
-      const box = add('model', '');
-      if (m.fileData.fileType === 'quiz') renderQuizCard(box, m.fileData);
-      else renderFileCard(box, m.fileData);
-    } else if (m.image) {
-      const box = add('model', '');
-      renderImageCard(box, m.image);
-    } else {
-      const box = add(m.role, m.text);
-      if (m.role === 'model') attachMessageTools(box, m.text);
-    }
+    if (m.fileData) { const b = add('model', ''); m.fileData.fileType === 'quiz' ? renderQuizCard(b, m.fileData) : renderFileCard(b, m.fileData); }
+    else if (m.image) renderImageCard(add('model', ''), m.image);
+    else { const b = add(m.role, m.text); if (m.role === 'model') attachMessageTools(b, m.text); }
   });
-  renderSidebar();
-  sidebar.classList.remove('open');
+  renderSidebar(); sidebar.classList.remove('open');
 }
-
-function delChat(id) {
-  sessions = sessions.filter(x => x.id !== id);
-  localStorage.setItem('pr_chats', JSON.stringify(sessions));
-  if (id === currentId) newChat();
-  else renderSidebar();
-}
+function delChat(id) { sessions = sessions.filter(x => x.id !== id); localStorage.setItem('pr_chats', JSON.stringify(sessions)); id === currentId ? newChat() : renderSidebar(); }
 
 function add(role, text, atts = []) {
-  const d = document.createElement('div');
-  d.className = 'm ' + role;
-  if (Array.isArray(atts) && atts.length > 0) {
-    const imgs = atts.filter(a => a.type === 'image' && a.previewUrl);
-    const docs = atts.filter(a => a.type === 'text');
-    let html = '';
-    if (imgs.length) {
-      html += `<div class="user-thumbs-grid">${imgs.map(im => `<img src="${im.previewUrl}" class="user-thumb" alt="وێنە">`).join('')}</div>`;
-    }
-    docs.forEach(doc => {
-      html += `<div class="user-file-badge">📎 ${doc.name}</div> `;
-    });
-    html += `<div class="u-txt"></div>`;
-    d.innerHTML = html;
+  const d = document.createElement('div'); d.className = 'm ' + role;
+  if (atts.length) {
+    const imgs = atts.filter(a => a.type === 'image' && a.previewUrl), docs = atts.filter(a => a.type === 'text');
+    d.innerHTML = (imgs.length ? `<div class="user-thumbs-grid">${imgs.map(im => `<img src="${im.previewUrl}" class="user-thumb">`).join('')}</div>` : '') + docs.map(dc => `<div class="user-file-badge">📎 ${dc.name}</div> `).join('') + `<div class="u-txt"></div>`;
     d.querySelector('.u-txt').textContent = text;
-  } else {
-    d.textContent = text;
-  }
-  log.append(d);
-  log.scrollTop = log.scrollHeight;
-  return d;
+  } else d.textContent = text;
+  log.append(d); log.scrollTop = log.scrollHeight; return d;
 }
 
 function renderQuizCard(container, rawData) {
-  const data = sanitizeFileData(rawData);
-  container.classList.add('card-host');
-  const questions = data.questions || [];
-  let score = 0;
-
-  const card = document.createElement('div');
-  card.className = 'quiz-card';
-  card.innerHTML = `<div class="quiz-header"><div class="quiz-title">📝 ${data.title || 'تاقیکردنەوەی خێرا'}</div><div class="quiz-score">نمرە: <span class="sc-val">0</span> / ${questions.length}</div></div>`;
-
-  const scoreSpan = card.querySelector('.sc-val');
-
-  questions.forEach((item, qIdx) => {
-    const qDiv = document.createElement('div');
-    qDiv.className = 'q-item';
-    qDiv.innerHTML = `<div class="q-text">${qIdx + 1}. ${item.q}</div><div class="q-opts"></div><div class="q-exp">💡 ${item.explanation || ''}</div>`;
-
-    const optsDiv = qDiv.querySelector('.q-opts');
-    const expDiv = qDiv.querySelector('.q-exp');
-    let answered = false;
-
-    (item.options || []).forEach((optText, oIdx) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'q-opt';
-      btn.textContent = optText;
-
+  const data = sanitizeFileData(rawData); container.classList.add('card-host');
+  const qs = data.questions || []; let score = 0;
+  const card = document.createElement('div'); card.className = 'quiz-card';
+  card.innerHTML = `<div class="quiz-header"><div class="quiz-title">📝 ${data.title || 'تاقیکردنەوە'}</div><div class="quiz-score">نمرە: <span class="sc-val">0</span> / ${qs.length}</div></div>`;
+  const scSpan = card.querySelector('.sc-val');
+  qs.forEach((it, qi) => {
+    const qd = document.createElement('div'); qd.className = 'q-item';
+    qd.innerHTML = `<div class="q-text">${qi + 1}. ${it.q}</div><div class="q-opts"></div><div class="q-exp">💡 ${it.explanation || ''}</div>`;
+    const od = qd.querySelector('.q-opts'), ed = qd.querySelector('.q-exp'); let ans = false;
+    (it.options || []).forEach((ot, oi) => {
+      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'q-opt'; btn.textContent = ot;
       btn.onclick = () => {
-        if (answered) return;
-        answered = true;
-        const allBtns = optsDiv.querySelectorAll('.q-opt');
-        if (oIdx === item.answerIndex) {
-          btn.classList.add('correct');
-          score++;
-          scoreSpan.textContent = score;
-        } else {
-          btn.classList.add('wrong');
-          if (allBtns[item.answerIndex]) allBtns[item.answerIndex].classList.add('correct');
-        }
-        if (item.explanation) expDiv.classList.add('show');
+        if (ans) return; ans = true;
+        if (oi === it.answerIndex) { btn.classList.add('correct'); scSpan.textContent = ++score; }
+        else { btn.classList.add('wrong'); od.children[it.answerIndex]?.classList.add('correct'); }
+        if (it.explanation) ed.classList.add('show');
       };
-
-      optsDiv.append(btn);
+      od.append(btn);
     });
-
-    card.append(qDiv);
+    card.append(qd);
   });
-
-  container.innerHTML = '';
-  container.append(card);
+  container.innerHTML = ''; container.append(card);
 }
 
-function safeParseJson(rawStr) {
-  let clean = rawStr.trim();
-  const blockMatch = clean.match(/```(?:json)?\s*([\s\S]*?)\s*```/);
-  if (blockMatch) {
-    clean = blockMatch[1].trim();
-  } else {
-    const keyIdx = clean.indexOf('"fileType"');
-    const start = keyIdx !== -1 ? clean.lastIndexOf('{', keyIdx) : clean.indexOf('{');
-    const end = clean.lastIndexOf('}');
-    if (start !== -1 && end !== -1 && end > start) {
-      clean = clean.slice(start, end + 1);
+function safeParseJson(raw) {
+  let clean = raw.trim();
+  const bm = clean.match(/```(?:json)?\s*([\s\S]*?)\s*```/);
+  if (bm) clean = bm[1].trim();
+  else {
+    const ki = clean.indexOf('"fileType"'), st = ki !== -1 ? clean.lastIndexOf('{', ki) : clean.indexOf('{'), en = clean.lastIndexOf('}');
+    if (st !== -1 && en > st) clean = clean.slice(st, en + 1);
+  }
+  try { return JSON.parse(clean); } catch {
+    let inS = false, esc = false, fix = '';
+    for (const ch of clean) {
+      if (esc) { fix += ch; esc = false; continue; }
+      if (ch === '\\') { fix += ch; esc = true; continue; }
+      if (ch === '"') { inS = !inS; fix += ch; continue; }
+      fix += inS ? (ch === '\n' ? '\\n' : ch === '\r' ? '' : ch) : (/[٠-٩]/.test(ch) ? '٠١٢٣٤٥٦٧٨٩'.indexOf(ch) : ch);
     }
+    return JSON.parse(fix.replace(/,\s*([}\]])/g, '$1'));
   }
+}
 
+function cleanCoverData(cov = {}) {
+  const bad = ['ناوی وانە', 'ناوی ئامادەکار', 'ناوی مامۆستا', 'مامۆستای وانە', 'بەتاڵ', 'نەزانراو'];
+  const cf = v => { const s = norm(String(v || '').trim()); return (!s || bad.some(b => s === b || s === b + ':')) ? '' : s; };
+  return { university: cf(cov.university) || 'زانکۆی سلێمانی', department: cf(cov.department) || 'بەشی پەیوەندییە گشتییەکان', subject: cf(cov.subject), student: cf(cov.student), supervisor: cf(cov.supervisor), year: cf(cov.year) || '٢٠٢٦' };
+}
+
+function getDesignTheme(d = {}) {
+  const hex = (h, fb) => { const x = String(h || '').replace(/[^0-9A-Fa-f]/g, ''); return x.length === 6 ? x : fb; };
+  return { primary: hex(d.primaryColor, '0F172A'), accent: hex(d.accentColor, 'D97706'), bg: hex(d.bgColor, 'F8FAFC'), text: hex(d.textColor, '0F172A'), style: d.coverStyle || 'modern' };
+}
+
+function parseMixedLine(line, idx = 0) {
+  const t = line.trim(), m = t.match(/^([٠-٩0-9]+[\.\-\)]\s*)(.+)$/);
+  if (m && /[A-Za-z]/.test(m[2]) && !/[\u0600-\u06FF]/.test(m[2])) return { prefix: `${idx + 1}.`, body: m[2], isEn: true };
+  return { prefix: '', body: t, isEn: /[A-Za-z]/.test(t) && !/[\u0600-\u06FF]/.test(t) };
+}
+
+async function fetchSlideImageBase64(searchQuery, prompt) {
   try {
-    return JSON.parse(clean);
-  } catch (e) {
-    let inString = false;
-    let escaped = false;
-    let fixed = '';
-    for (let i = 0; i < clean.length; i++) {
-      const ch = clean[i];
-      if (escaped) { fixed += ch; escaped = false; continue; }
-      if (ch === '\\') { fixed += ch; escaped = true; continue; }
-      if (ch === '"') { inString = !inString; fixed += ch; continue; }
-      if (inString) {
-        if (ch === '\n') { fixed += '\\n'; continue; }
-        if (ch === '\r') { continue; }
-        fixed += ch;
-      } else {
-        fixed += /[٠-٩]/.test(ch) ? '٠١٢٣٤٥٦٧٨٩'.indexOf(ch) : ch;
-      }
-    }
-    fixed = fixed.replace(/,\s*([}\]])/g, '$1');
-    return JSON.parse(fixed);
-  }
+    const ctrl = new AbortController(), tm = setTimeout(() => ctrl.abort(), 9000);
+    const res = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctrl.signal, body: JSON.stringify({ action: 'slide_image', searchQuery: searchQuery || '', prompt: prompt || '' }) });
+    clearTimeout(tm); return res.ok ? (await res.json()).image || null : null;
+  } catch { return null; }
 }
 
-function cleanCoverData(cov) {
-  const c = cov || {};
-  const badWords = ['ناوی وانە', 'ناوی ئامادەکار', 'ناوی مامۆستا', 'مامۆستای وانە', 'بەتاڵ', 'نەزانراو'];
-  const cleanField = (val) => {
-    if (!val) return '';
-    const v = normalizeKurdishText(String(val).trim());
-    if (badWords.some(b => v === b || v === b + ':')) return '';
-    return v;
-  };
-  return {
-    university: cleanField(c.university) || 'زانکۆی سلێمانی',
-    department: cleanField(c.department) || 'بەشی پەیوەندییە گشتییەکان',
-    subject: cleanField(c.subject),
-    student: cleanField(c.student),
-    supervisor: cleanField(c.supervisor),
-    year: cleanField(c.year) || '٢٠٢٦'
-  };
-}
-
-function getDesignTheme(designObj) {
-  const d = designObj || {};
-  const cleanHex = (h, fallback) => {
-    if (!h) return fallback;
-    const hex = String(h).replace(/[^0-9A-Fa-f]/g, '');
-    return hex.length === 6 ? hex : fallback;
-  };
-  return {
-    themeStyle: d.themeStyle || 'editorial',
-    primary: cleanHex(d.primaryColor, '0F172A'),
-    accent: cleanHex(d.accentColor, 'D97706'),
-    bg: cleanHex(d.bgColor, 'F8FAFC'),
-    text: cleanHex(d.textColor, '0F172A'),
-    style: d.coverStyle || 'modern'
-  };
-}
-
-function parseMixedLine(line, lineIndex = 0) {
-  const trimmed = line.trim();
-  const numPrefixMatch = trimmed.match(/^([٠-٩0-9]+[\.\-\)]\s*)(.+)$/);
-  if (numPrefixMatch) {
-    const rest = numPrefixMatch[2];
-    const hasLatin = /[A-Za-z]/.test(rest);
-    const hasKurdish = /[\u0600-\u06FF]/.test(rest);
-    if (hasLatin && !hasKurdish) {
-      const englishNum = `${lineIndex + 1}.`;
-      return { prefix: englishNum, body: rest, isEnglishBody: true };
-    }
-  }
-  const hasLatinOnly = /[A-Za-z]/.test(trimmed) && !/[\u0600-\u06FF]/.test(trimmed);
-  return { prefix: '', body: trimmed, isEnglishBody: hasLatinOnly };
-}
-
-async function fetchSlideImageBase64(searchQuery, promptText) {
-  try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 9000);
-    const res = await fetch('/api/chat', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      signal: controller.signal,
-      body: JSON.stringify({
-        action: 'slide_image',
-        searchQuery: searchQuery || '',
-        prompt: promptText || ''
-      })
-    });
-    clearTimeout(timer);
-    if (!res.ok) return null;
-    const data = await res.json();
-    return data.image || null;
-  } catch (e) {
-    return null;
-  }
-}
-
-async function applyKurdishTextToImage(base64Url, kurdishText) {
-  if (!kurdishText || !kurdishText.trim()) return base64Url;
-  const cleanText = normalizeKurdishText(kurdishText.trim());
-
-  try {
-    await document.fonts.load('bold 40px "Noto Kufi Arabic"');
-  } catch(e) {}
+async function applyKurdishTextToImage(url, txt) {
+  if (!txt?.trim()) return url;
+  const clean = norm(txt.trim());
+  try { await document.fonts.load('bold 40px "Noto Kufi Arabic"'); } catch {}
   await document.fonts.ready;
-
-  return new Promise((resolve) => {
+  return new Promise(res => {
     const img = new Image();
     img.onload = () => {
-      const canvas = document.createElement('canvas');
-      canvas.width = img.width;
-      canvas.height = img.height;
-      const ctx = canvas.getContext('2d');
-
-      ctx.drawImage(img, 0, 0);
-
-      const bannerHeight = Math.max(90, Math.round(canvas.height * 0.16));
-      const grad = ctx.createLinearGradient(0, canvas.height - bannerHeight * 1.4, 0, canvas.height);
-      grad.addColorStop(0, 'rgba(0,0,0,0)');
-      grad.addColorStop(0.4, 'rgba(0,0,0,0.65)');
-      grad.addColorStop(1, 'rgba(0,0,0,0.88)');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, canvas.height - bannerHeight * 1.4, canvas.width, bannerHeight * 1.4);
-
-      const fontSize = Math.max(28, Math.round(canvas.width * 0.052));
-      ctx.font = `bold ${fontSize}px "Noto Kufi Arabic", sans-serif`;
-      ctx.fillStyle = '#FFFFFF';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.shadowColor = 'rgba(0,0,0,0.9)';
-      ctx.shadowBlur = 10;
-
-      ctx.fillText(cleanText, canvas.width / 2, canvas.height - bannerHeight * 0.52, canvas.width - 48);
-
-      resolve(canvas.toDataURL('image/png'));
+      const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+      const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0);
+      const bh = Math.max(90, Math.round(c.height * 0.16)), g = ctx.createLinearGradient(0, c.height - bh * 1.4, 0, c.height);
+      g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.4, 'rgba(0,0,0,0.65)'); g.addColorStop(1, 'rgba(0,0,0,0.88)');
+      ctx.fillStyle = g; ctx.fillRect(0, c.height - bh * 1.4, c.width, bh * 1.4);
+      ctx.font = `bold ${Math.max(28, Math.round(c.width * 0.052))}px "Noto Kufi Arabic", sans-serif`;
+      ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.shadowColor = 'rgba(0,0,0,.9)'; ctx.shadowBlur = 10;
+      ctx.fillText(clean, c.width / 2, c.height - bh * 0.52, c.width - 48);
+      res(c.toDataURL('image/png'));
     };
-    img.onerror = () => resolve(base64Url);
-    img.src = base64Url;
+    img.onerror = () => res(url); img.src = url;
   });
 }
 
 async function buildWordBlob(rawData) {
-  const data = sanitizeFileData(rawData);
-  const { Document, Packer, Paragraph, TextRun, AlignmentType, BorderStyle } = docx;
-  const cov = cleanCoverData(data.cover);
-  const theme = getDesignTheme(data.design);
+  const data = sanitizeFileData(rawData), { Document, Packer, Paragraph, TextRun, AlignmentType, BorderStyle } = docx;
+  const cov = cleanCoverData(data.cover), theme = getDesignTheme(data.design);
+  const a4 = { size: { width: 11906, height: 16838 }, margin: { top: 1440, right: 1440, bottom: 1440, left: 1440 } };
+  const pCenter = (txt, sz, col, sp = {}) => new Paragraph({ children: [new TextRun({ text: txt, bold: true, size: sz, color: col })], alignment: AlignmentType.CENTER, bidirectional: true, ...sp });
 
-  const a4PageProps = {
-    size: { width: 11906, height: 16838 },
-    margin: { top: 1440, right: 1440, bottom: 1440, left: 1440 }
-  };
-
-  const coverChildren = [
-    new Paragraph({
-      children: [new TextRun({ text: cov.university, bold: true, size: 32, color: theme.primary })],
-      alignment: AlignmentType.CENTER,
-      bidirectional: true,
-      spacing: { before: 400, after: 120 }
-    }),
-    new Paragraph({
-      children: [new TextRun({ text: cov.department, bold: true, size: 28, color: "181410" })],
-      alignment: AlignmentType.CENTER,
-      bidirectional: true,
-      spacing: { after: 1300 }
-    }),
-    new Paragraph({
-      children: [new TextRun({ text: data.title, bold: true, size: 42, color: theme.primary })],
-      alignment: AlignmentType.CENTER,
-      bidirectional: true,
-      border: {
-        top: { color: theme.accent, space: 14, style: BorderStyle.SINGLE, size: 16 },
-        bottom: { color: theme.accent, space: 14, style: BorderStyle.SINGLE, size: 16 }
-      },
-      spacing: { before: 400, after: 1500 }
-    })
+  const cover = [
+    pCenter(cov.university, 32, theme.primary, { spacing: { before: 400, after: 120 } }),
+    pCenter(cov.department, 28, '181410', { spacing: { after: 1300 } }),
+    pCenter(data.title, 42, theme.primary, { border: { top: { color: theme.accent, space: 14, style: BorderStyle.SINGLE, size: 16 }, bottom: { color: theme.accent, space: 14, style: BorderStyle.SINGLE, size: 16 } }, spacing: { before: 400, after: 1500 } })
   ];
+  if (cov.subject) cover.push(pCenter(`ناوی وانە: ${cov.subject}`, 28, '2A241C', { spacing: { after: 200 } }));
+  if (cov.student) cover.push(pCenter(`ئامادەکردنی: ${cov.student}`, 28, '181410', { spacing: { after: 200 } }));
+  if (cov.supervisor) cover.push(pCenter(`سەرپەرشتیار: ${cov.supervisor}`, 28, theme.primary, { spacing: { after: 400 } }));
+  cover.push(pCenter(cov.year, 26, '5C5346', { spacing: { before: 600 } }));
 
-  if (cov.subject) {
-    coverChildren.push(new Paragraph({
-      children: [new TextRun({ text: `ناوی وانە: ${cov.subject}`, bold: true, size: 28, color: "2A241C" })],
-      alignment: AlignmentType.CENTER,
-      bidirectional: true,
-      spacing: { after: 200 }
-    }));
-  }
-  if (cov.student) {
-    coverChildren.push(new Paragraph({
-      children: [new TextRun({ text: `ئامادەکردنی: ${cov.student}`, bold: true, size: 28, color: "181410" })],
-      alignment: AlignmentType.CENTER,
-      bidirectional: true,
-      spacing: { after: 200 }
-    }));
-  }
-  if (cov.supervisor) {
-    coverChildren.push(new Paragraph({
-      children: [new TextRun({ text: `سەرپەرشتیار: ${cov.supervisor}`, bold: true, size: 28, color: theme.primary })],
-      alignment: AlignmentType.CENTER,
-      bidirectional: true,
-      spacing: { after: 400 }
-    }));
-  }
-  coverChildren.push(new Paragraph({
-    children: [new TextRun({ text: cov.year, bold: true, size: 26, color: "5C5346" })],
-    alignment: AlignmentType.CENTER,
-    bidirectional: true,
-    spacing: { before: 600 }
-  }));
-
-  const bodyChildren = [];
+  const body = [];
   (data.sections || []).forEach(sec => {
-    bodyChildren.push(
-      new Paragraph({
-        children: [new TextRun({ text: sec.heading, bold: true, size: 30, color: theme.primary })],
-        alignment: AlignmentType.RIGHT,
-        bidirectional: true,
-        keepNext: true,
-        border: { bottom: { color: theme.accent, space: 4, style: BorderStyle.SINGLE, size: 8 } },
-        spacing: { before: 280, after: 140 }
-      })
-    );
-    const lines = String(sec.content || '').split('\n').filter(l => l.trim());
-    lines.forEach((line, idx) => {
-      const parsed = parseMixedLine(line, idx);
-      if (parsed.isEnglishBody) {
-        bodyChildren.push(
-          new Paragraph({
-            children: [
-              ...(parsed.prefix ? [new TextRun({ text: parsed.prefix + ' ', bold: true, size: 24, color: theme.primary })] : []),
-              new TextRun({ text: parsed.body, size: 24, color: "181410" })
-            ],
-            alignment: AlignmentType.LEFT,
-            bidirectional: false,
-            spacing: { after: 140, line: 340 }
-          })
-        );
-      } else {
-        bodyChildren.push(
-          new Paragraph({
-            children: [new TextRun({ text: line.trim(), size: 26, color: "181410" })],
-            alignment: AlignmentType.RIGHT,
-            bidirectional: true,
-            spacing: { after: 160, line: 360 }
-          })
-        );
-      }
+    body.push(new Paragraph({ children: [new TextRun({ text: sec.heading, bold: true, size: 30, color: theme.primary })], alignment: AlignmentType.RIGHT, bidirectional: true, keepNext: true, border: { bottom: { color: theme.accent, space: 4, style: BorderStyle.SINGLE, size: 8 } }, spacing: { before: 280, after: 140 } }));
+    String(sec.content || '').split('\n').filter(l => l.trim()).forEach((line, idx) => {
+      const p = parseMixedLine(line, idx);
+      body.push(p.isEn
+        ? new Paragraph({ children: [...(p.prefix ? [new TextRun({ text: p.prefix + ' ', bold: true, size: 24, color: theme.primary })] : []), new TextRun({ text: p.body, size: 24, color: '181410' })], alignment: AlignmentType.LEFT, bidirectional: false, spacing: { after: 140, line: 340 } })
+        : new Paragraph({ children: [new TextRun({ text: line.trim(), size: 26, color: '181410' })], alignment: AlignmentType.RIGHT, bidirectional: true, spacing: { after: 160, line: 360 } }));
     });
   });
 
-  const doc = new Document({
-    sections: [
-      { properties: { page: a4PageProps }, children: coverChildren },
-      { properties: { page: a4PageProps }, children: bodyChildren }
-    ]
-  });
-  return await Packer.toBlob(doc);
+  return await Packer.toBlob(new Document({ sections: [{ properties: { page: a4 }, children: cover }, { properties: { page: a4 }, children: body }] }));
 }
 
-// زیادکردنی هەم ترانزیشنی سلایدەکان و هەم جووڵەی هاتنەناوەوەی توخمەکانی ناو سلاید (Motion & Animations)
 async function injectPowerPointMotion(rawBlob) {
   if (!window.JSZip) return rawBlob;
   try {
     const zip = await JSZip.loadAsync(rawBlob);
-    const slideFiles = Object.keys(zip.files).filter(f => /^ppt\/slides\/slide\d+\.xml$/.test(f));
-
-    const transitions = [
-      '<p:transition spd="med"><p:push dir="l"/></p:transition>',
-      '<p:transition spd="med"><p:wipe dir="l"/></p:transition>',
-      '<p:transition spd="med"><p:cover dir="l"/></p:transition>',
-      '<p:transition spd="med"><p:fade/></p:transition>'
-    ];
-
-    for (let i = 0; i < slideFiles.length; i++) {
-      const fileName = slideFiles[i];
-      let xml = await zip.file(fileName).async('string');
-
-      const spIds = [];
-      const idRegex = /<p:cNvPr\s+id="(\d+)"/g;
-      let match;
-      while ((match = idRegex.exec(xml)) !== null) {
-        const idNum = parseInt(match[1], 10);
-        if (idNum > 1) spIds.push(idNum);
-      }
-
-      const transXml = transitions[i % transitions.length];
-      let timingXml = '';
-
-      if (spIds.length > 0 && spIds.length <= 16) {
-        const animNodes = spIds.map((spid, idx) => `
-          <p:par>
-            <p:ctn id="${20 + idx * 3}" presetID="10" presetClass="entr" presetSubtype="0" fill="hold" nodeType="${idx === 0 ? 'afterEffect' : 'withEffect'}">
-              <p:stCondLst><p:cond delay="${idx * 140}"/></p:stCondLst>
-              <p:childTnLst>
-                <p:set>
-                  <p:cBhvr>
-                    <p:cTn id="${21 + idx * 3}" dur="1" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst></p:cTn>
-                    <p:tgtEl><p:spTgt spid="${spid}"/></p:tgtEl>
-                    <p:attrNameLst><p:attrName>style.visibility</p:attrName></p:attrNameLst>
-                  </p:cBhvr>
-                  <p:to><p:strVal val="visible"/></p:to>
-                </p:set>
-                <p:animEffect transition="in" filter="wipe(left)">
-                  <p:cBhvr>
-                    <p:cTn id="${22 + idx * 3}" dur="450"/>
-                    <p:tgtEl><p:spTgt spid="${spid}"/></p:tgtEl>
-                  </p:cBhvr>
-                </p:animEffect>
-              </p:childTnLst>
-            </p:ctn>
-          </p:par>`).join('');
-
-        timingXml = `
-          <p:timing>
-            <p:tnLst>
-              <p:par>
-                <p:ctn id="1" dur="indefinite" restart="never" nodeType="tmRoot">
-                  <p:childTnLst>
-                    <p:seq concurrent="1" nextAc="seek">
-                      <p:ctn id="2" dur="indefinite" nodeType="mainSeq">
-                        <p:childTnLst>${animNodes}</p:childTnLst>
-                      </p:ctn>
-                      <p:prevCondLst><p:cond evt="onPrev" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:prevCondLst>
-                      <p:nextCondLst><p:cond evt="onNext" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:nextCondLst>
-                    </p:seq>
-                  </p:childTnLst>
-                </p:ctn>
-              </p:par>
-            </p:tnLst>
-          </p:timing>`;
-      }
-
-      if (xml.includes('</p:sld>')) {
-        xml = xml.replace('</p:sld>', `${transXml}${timingXml}</p:sld>`);
-        zip.file(fileName, xml);
-      }
+    const files = Object.keys(zip.files).filter(f => /^ppt\/slides\/slide\d+\.xml$/.test(f));
+    const trans = ['<p:transition spd="med"><p:push dir="l"/></p:transition>', '<p:transition spd="med"><p:wipe dir="l"/></p:transition>', '<p:transition spd="med"><p:cover dir="l"/></p:transition>', '<p:transition spd="med"><p:fade/></p:transition>'];
+    for (let i = 0; i < files.length; i++) {
+      let xml = await zip.file(files[i]).async('string');
+      const ids = [...xml.matchAll(/<p:cNvPr\s+id="(\d+)"/g)].map(m => +m[1]).filter(n => n > 1);
+      const timing = (ids.length && ids.length <= 16) ? `<p:timing><p:tnLst><p:par><p:ctn id="1" dur="indefinite" restart="never" nodeType="tmRoot"><p:childTnLst><p:seq concurrent="1" nextAc="seek"><p:ctn id="2" dur="indefinite" nodeType="mainSeq"><p:childTnLst>${ids.map((spid, idx) => `<p:par><p:ctn id="${20+idx*3}" presetID="10" presetClass="entr" presetSubtype="0" fill="hold" nodeType="${idx===0?'afterEffect':'withEffect'}"><p:stCondLst><p:cond delay="${idx*140}"/></p:stCondLst><p:childTnLst><p:set><p:cBhvr><p:cTn id="${21+idx*3}" dur="1" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst></p:cTn><p:tgtEl><p:spTgt spid="${spid}"/></p:tgtEl><p:attrNameLst><p:attrName>style.visibility</p:attrName></p:attrNameLst></p:cBhvr><p:to><p:strVal val="visible"/></p:to></p:set><p:animEffect transition="in" filter="wipe(left)"><p:cBhvr><p:cTn id="${22+idx*3}" dur="450"/><p:tgtEl><p:spTgt spid="${spid}"/></p:tgtEl></p:cBhvr></p:animEffect></p:childTnLst></p:ctn></p:par>`).join('')}</p:childTnLst></p:ctn><p:prevCondLst><p:cond evt="onPrev" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:prevCondLst><p:nextCondLst><p:cond evt="onNext" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:nextCondLst></p:seq></p:childTnLst></p:ctn></p:par></p:tnLst></p:timing>` : '';
+      if (xml.includes('</p:sld>')) zip.file(files[i], xml.replace('</p:sld>', `${trans[i % trans.length]}${timing}</p:sld>`));
     }
-
-    return await zip.generateAsync({
-      type: 'blob',
-      mimeType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
-    });
-  } catch (e) {
-    return rawBlob;
-  }
+    return await zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' });
+  } catch { return rawBlob; }
 }
 
-// دروستکردنی PowerPointـی مۆدێرن بە دیزاینی جۆراوجۆر بە پێی بابەت و هەموو وێنەکان
 async function buildPptBlob(rawData) {
-  const data = sanitizeFileData(rawData);
-  let pptx = new PptxGenJS();
-  pptx.layout = 'LAYOUT_16x9';
-  pptx.rtlMode = true;
-  const cov = cleanCoverData(data.cover);
-  const theme = getDesignTheme(data.design);
-  let slidesList = [...(data.slides || [])];
-  const uploadedImgs = Array.isArray(data.userImages) ? data.userImages : [];
+  const data = sanitizeFileData(rawData), pptx = new PptxGenJS();
+  pptx.layout = 'LAYOUT_16x9'; pptx.rtlMode = true;
+  const cov = cleanCoverData(data.cover), theme = getDesignTheme(data.design);
+  let slides = [...(data.slides || [])], upImgs = Array.isArray(data.userImages) ? data.userImages : [];
 
-  // گەرەنتی دابەشبوونی هەموو وێنەکانی بەکارهێنەر بەسەر سلایدەکاندا
-  if (uploadedImgs.length > 0) {
-    const imgEligibleCount = slidesList.filter(s => s.layout !== 'comparison' && s.layout !== 'chart').length;
-    if (imgEligibleCount < uploadedImgs.length) {
-      const missing = uploadedImgs.length - imgEligibleCount;
-      for (let m = 0; m < missing; m++) {
-        slidesList.splice(Math.max(0, slidesList.length - 1), 0, {
-          layout: 'hero_story',
-          badge: `دیمەنی ${imgEligibleCount + m + 1}`,
-          title: `${data.title} — بەشی ${imgEligibleCount + m + 1}`,
-          bullets: ['بەردەوامیی چیرۆک و ڕووداوە سەرەکییەکان', 'ڕۆڵی پەیوەندی و هاوکاری لە ژینگەی زانکۆدا']
-        });
-      }
+  if (upImgs.length > 0) {
+    const elig = slides.filter(s => s.layout !== 'comparison' && s.layout !== 'chart').length;
+    for (let m = 0; m < upImgs.length - elig; m++) {
+      slides.splice(Math.max(0, slides.length - 1), 0, { layout: 'hero_story', badge: `دیمەنی ${elig + m + 1}`, title: `${data.title} — بەشی ${elig + m + 1}`, bullets: ['بەردەوامیی چیرۆک و ڕووداوە سەرەکییەکان', 'ڕۆڵی پەیوەندی و هاوکاری لە ژینگەی زانکۆدا'] });
     }
   }
 
-  let userImgCursor = 0;
-  let webImgFetchCount = 0;
-  const slideImages = await Promise.all(
-    slidesList.map((sl) => {
-      if (sl.layout === 'comparison' || sl.layout === 'chart') return Promise.resolve(null);
-      if (uploadedImgs.length > 0) {
-        if (userImgCursor < uploadedImgs.length) {
-          return Promise.resolve(uploadedImgs[userImgCursor++]);
-        }
-        return Promise.resolve(null);
-      }
-      if (webImgFetchCount >= 3) return Promise.resolve(null);
-      webImgFetchCount++;
-      const qStr = sl.imageQuery || data.title;
-      const pStr = sl.imagePrompt || `Modern clean editorial illustration about ${data.title}, no text`;
-      return fetchSlideImageBase64(qStr, pStr);
-    })
-  );
+  let uCur = 0, wCnt = 0;
+  const imgs = await Promise.all(slides.map(sl => {
+    if (sl.layout === 'comparison' || sl.layout === 'chart') return null;
+    if (upImgs.length > 0) return uCur < upImgs.length ? upImgs[uCur++] : null;
+    if (wCnt >= 3) return null; wCnt++;
+    return fetchSlideImageBase64(sl.imageQuery || data.title, sl.imagePrompt || `Modern editorial illustration about ${data.title}, no text`);
+  }));
 
-  // ١. سلایدی بەرگی مۆدێرن (Split Editorial / Executive Cover)
-  let s1 = pptx.addSlide();
-  const coverImg = slideImages.find(im => Boolean(im));
-
-  if (coverImg) {
-    // بەرگی مۆدێرنی دوو بەش: لای ڕاست ناونیشان و زانیاری، لای چەپ وێنەی سەرەکی بە چوارچێوەی ڕازاوە
-    s1.background = { color: theme.primary };
+  const s1 = pptx.addSlide(), cImg = imgs.find(Boolean), meta = [cov.subject && `وانە: ${cov.subject}`, cov.student && `ئامادەکردنی: ${cov.student}`, cov.supervisor && `سەرپەرشتیار: ${cov.supervisor}`].filter(Boolean);
+  s1.background = { color: theme.primary };
+  if (cImg) {
     s1.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 4.3, h: 5.625, fill: { color: theme.accent } });
     s1.addShape(pptx.ShapeType.roundRect, { x: 0.35, y: 0.4, w: 3.6, h: 4.82, rectRadius: 0.14, fill: { color: 'FFFFFF' } });
-    s1.addImage({
-      data: coverImg,
-      x: 0.45, y: 0.5, w: 3.4, h: 4.62,
-      sizing: { type: 'cover', w: 3.4, h: 4.62 }
-    });
-
-    // لای ڕاستی بەرگ
+    s1.addImage({ data: cImg, x: 0.45, y: 0.5, w: 3.4, h: 4.62, sizing: { type: 'cover', w: 3.4, h: 4.62 } });
     s1.addShape(pptx.ShapeType.roundRect, { x: 4.65, y: 0.45, w: 4.9, h: 0.48, rectRadius: 0.2, fill: { color: 'FFFFFF' } });
     s1.addText(`${cov.university}  •  ${cov.department}`, { x: 4.75, y: 0.47, w: 4.7, h: 0.44, fontSize: 12.5, bold: true, align: 'center', color: theme.primary });
-
     s1.addText(data.title, { x: 4.65, y: 1.25, w: 4.9, h: 2.3, fontSize: 27, bold: true, align: 'right', valign: 'middle', color: 'FFFFFF' });
     s1.addShape(pptx.ShapeType.rect, { x: 7.75, y: 3.7, w: 1.8, h: 0.06, fill: { color: theme.accent } });
-
-    let metaParts = [];
-    if (cov.subject) metaParts.push(`وانە: ${cov.subject}`);
-    if (cov.student) metaParts.push(`ئامادەکردنی: ${cov.student}`);
-    if (cov.supervisor) metaParts.push(`سەرپەرشتیار: ${cov.supervisor}`);
-    if (metaParts.length) {
-      s1.addText(metaParts.join('\n'), { x: 4.65, y: 3.92, w: 4.9, h: 1.3, fontSize: 13.5, bold: true, align: 'right', valign: 'top', color: 'E2E8F0' });
-    }
+    if (meta.length) s1.addText(meta.join('\n'), { x: 4.65, y: 3.92, w: 4.9, h: 1.3, fontSize: 13.5, bold: true, align: 'right', valign: 'top', color: 'E2E8F0' });
   } else {
-    // بەرگی مۆدێرنی ئەندازەیی (كاتێک وێنە نییە)
-    s1.background = { color: theme.primary };
     s1.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 0.3, h: 5.625, fill: { color: theme.accent } });
     s1.addShape(pptx.ShapeType.roundRect, { x: 0.75, y: 0.55, w: 8.75, h: 4.5, rectRadius: 0.16, fill: { color: 'FFFFFF' } });
     s1.addShape(pptx.ShapeType.rect, { x: 0.75, y: 0.55, w: 8.75, h: 0.12, fill: { color: theme.accent } });
-
     s1.addText(`${cov.university} — ${cov.department}`, { x: 1.1, y: 0.9, w: 8.05, h: 0.45, fontSize: 16, bold: true, align: 'center', color: theme.primary });
-    s1.addShape(pptx.ShapeType.rect, { x: 3.8, y: 1.5, w: 2.65, h: 0.05, fill: { color: theme.accent } });
     s1.addText(data.title, { x: 1.1, y: 1.75, w: 8.05, h: 1.8, fontSize: 28, bold: true, align: 'center', valign: 'middle', color: '0F172A' });
-
-    let metaLines = [];
-    if (cov.subject) metaLines.push(`وانە: ${cov.subject}`);
-    if (cov.student) metaLines.push(`ئامادەکردنی: ${cov.student}`);
-    if (cov.supervisor) metaLines.push(`سەرپەرشتیار: ${cov.supervisor}`);
-    if (metaLines.length) {
+    if (meta.length) {
       s1.addShape(pptx.ShapeType.roundRect, { x: 1.35, y: 3.8, w: 7.55, h: 0.9, rectRadius: 0.1, fill: { color: theme.bg }, line: { color: theme.accent, width: 1.2 } });
-      s1.addText(metaLines.join('   •   '), { x: 1.45, y: 3.85, w: 7.35, h: 0.8, fontSize: 13.5, bold: true, align: 'center', valign: 'middle', color: theme.primary });
+      s1.addText(meta.join('   •   '), { x: 1.45, y: 3.85, w: 7.35, h: 0.8, fontSize: 13.5, bold: true, align: 'center', valign: 'middle', color: theme.primary });
     }
   }
 
-  // ٢. سلایدەکانی ناوەڕۆک بە جۆراوجۆریی مۆدێرن (تەنها یەک تێمپلەیت نییە!)
-  slidesList.forEach((sl, idx) => {
-    let slide = pptx.addSlide();
-    slide.background = { color: theme.bg };
+  slides.forEach((sl, idx) => {
+    const slide = pptx.addSlide(); slide.background = { color: theme.bg };
+    const imgData = imgs[idx], hasImg = Boolean(imgData);
+    const isComp = sl.layout === 'comparison' && sl.rightPoints?.length && sl.leftPoints?.length;
+    const isChart = sl.layout === 'chart' && sl.chartLabels?.length && sl.chartLabels.length === sl.chartValues?.length;
+    const lay = isComp ? 'comparison' : isChart ? 'chart' : (sl.layout || (idx % 3 === 0 ? 'hero_story' : idx % 3 === 1 ? 'split_cards' : 'bullets'));
 
-    const imgData = slideImages[idx];
-    const hasImg = Boolean(imgData);
-    const hasValidComparison = sl.layout === 'comparison' && Array.isArray(sl.rightPoints) && sl.rightPoints.length > 0 && Array.isArray(sl.leftPoints) && sl.leftPoints.length > 0;
-    const isChart = sl.layout === 'chart' && Array.isArray(sl.chartLabels) && Array.isArray(sl.chartValues) && sl.chartLabels.length === sl.chartValues.length;
-
-    // هەڵبژاردنی دیزاینی جیاواز بۆ هەر سلایدێک تا دووبارە نەبێتەوە
-    const effectiveLayout = hasValidComparison ? 'comparison' : (isChart ? 'chart' : (sl.layout || (idx % 3 === 0 ? 'hero_story' : (idx % 3 === 1 ? 'split_cards' : 'bullets'))));
-
-    if (effectiveLayout === 'hero_story' && hasImg) {
-      // دیزاینی ١: وێنەی تەواو-بەرزی مۆدێرن لە لای چەپ + ناونیشان و کارتی چیرۆک لە لای ڕاست (بێ هێدەری قورس)
+    if (lay === 'hero_story' && hasImg) {
       slide.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 4.35, h: 5.625, fill: { color: theme.primary } });
-      slide.addImage({
-        data: imgData,
-        x: 0.25, y: 0.25, w: 3.85, h: 5.125,
-        sizing: { type: 'contain', w: 3.85, h: 5.125 }
-      });
-
-      // باجی سەرەوە لە لای ڕاست
-      const badgeTxt = sl.badge || `بەشی ${idx + 1}`;
+      slide.addImage({ data: imgData, x: 0.25, y: 0.25, w: 3.85, h: 5.125, sizing: { type: 'contain', w: 3.85, h: 5.125 } });
       slide.addShape(pptx.ShapeType.roundRect, { x: 7.45, y: 0.35, w: 2.1, h: 0.38, rectRadius: 0.18, fill: { color: theme.accent } });
-      slide.addText(badgeTxt, { x: 7.45, y: 0.35, w: 2.1, h: 0.38, fontSize: 11.5, bold: true, align: 'center', valign: 'middle', color: 'FFFFFF' });
-
-      // ناونیشانی مۆدێرن
+      slide.addText(sl.badge || `بەشی ${idx + 1}`, { x: 7.45, y: 0.35, w: 2.1, h: 0.38, fontSize: 11.5, bold: true, align: 'center', valign: 'middle', color: 'FFFFFF' });
       slide.addText(sl.title, { x: 4.65, y: 0.85, w: 4.9, h: 0.9, fontSize: 21, bold: true, align: 'right', valign: 'top', color: theme.primary });
-      slide.addShape(pptx.ShapeType.rect, { x: 8.15, y: 1.82, w: 1.4, h: 0.05, fill: { color: theme.accent } });
-
-      // خاڵەکان وەک کارتی سپی ناسک
-      const items = (sl.bullets || sl.rightPoints || []).slice(0, 4);
-      items.forEach((bTxt, bIdx) => {
-        const yPos = 2.02 + bIdx * 0.78;
-        slide.addShape(pptx.ShapeType.roundRect, { x: 4.65, y: yPos, w: 4.9, h: 0.68, rectRadius: 0.08, fill: { color: 'FFFFFF' }, line: { color: 'E2E8F0', width: 0.8 } });
-        slide.addShape(pptx.ShapeType.rect, { x: 9.47, y: yPos + 0.12, w: 0.08, h: 0.44, fill: { color: bIdx % 2 === 0 ? theme.primary : theme.accent } });
-        slide.addText(bTxt, { x: 4.78, y: yPos + 0.04, w: 4.6, h: 0.6, fontSize: 13.5, align: 'right', valign: 'middle', color: '1E293B' });
+      (sl.bullets || sl.rightPoints || []).slice(0, 4).forEach((bTxt, bi) => {
+        const y = 2.02 + bi * 0.78;
+        slide.addShape(pptx.ShapeType.roundRect, { x: 4.65, y, w: 4.9, h: 0.68, rectRadius: 0.08, fill: { color: 'FFFFFF' }, line: { color: 'E2E8F0', width: 0.8 } });
+        slide.addShape(pptx.ShapeType.rect, { x: 9.47, y: y + 0.12, w: 0.08, h: 0.44, fill: { color: bi % 2 === 0 ? theme.primary : theme.accent } });
+        slide.addText(bTxt, { x: 4.78, y: y + 0.04, w: 4.6, h: 0.6, fontSize: 13.5, align: 'right', valign: 'middle', color: '1E293B' });
       });
-
-    } else if (effectiveLayout === 'split_cards') {
-      // دیزاینی ٢: هێدەری مۆدێرنی پاک + دابەشکردنی خاڵەکان بەسەر کارتی بچووکی سەربەخۆدا (لەگەڵ وێنە لە لای ڕاست یان چەپ بە ئاڵوگۆڕ)
-      const imgOnRight = idx % 2 === 1;
+    } else if (lay === 'split_cards') {
+      const imgR = idx % 2 === 1;
       slide.addShape(pptx.ShapeType.rect, { x: 0.45, y: 0.35, w: 0.12, h: 0.65, fill: { color: theme.accent } });
       slide.addText(sl.title, { x: 0.7, y: 0.3, w: 8.2, h: 0.7, fontSize: 21, bold: true, align: 'right', valign: 'middle', color: theme.primary });
       slide.addShape(pptx.ShapeType.roundRect, { x: 9.0, y: 0.42, w: 0.55, h: 0.48, rectRadius: 0.12, fill: { color: theme.primary } });
       slide.addText(`${idx + 1}`, { x: 9.0, y: 0.42, w: 0.55, h: 0.48, fontSize: 14, bold: true, align: 'center', valign: 'middle', color: 'FFFFFF' });
-
-      const cardsX = hasImg ? (imgOnRight ? 0.45 : 4.25) : 0.45;
-      const cardsW = hasImg ? 5.3 : 9.1;
-      const items = (sl.bullets || sl.rightPoints || []).slice(0, 4);
-
-      items.forEach((bTxt, bIdx) => {
-        const yPos = 1.25 + bIdx * 0.96;
-        slide.addShape(pptx.ShapeType.roundRect, { x: cardsX, y: yPos, w: cardsW, h: 0.84, rectRadius: 0.1, fill: { color: 'FFFFFF' }, line: { color: bIdx === 0 ? theme.accent : 'CBD5E1', width: 1.1 } });
-        slide.addShape(pptx.ShapeType.roundRect, { x: cardsX + cardsW - 0.52, y: yPos + 0.22, w: 0.38, h: 0.38, rectRadius: 0.19, fill: { color: bIdx % 2 === 0 ? theme.primary : theme.accent } });
-        slide.addText(`${bIdx + 1}`, { x: cardsX + cardsW - 0.52, y: yPos + 0.22, w: 0.38, h: 0.38, fontSize: 11, bold: true, align: 'center', valign: 'middle', color: 'FFFFFF' });
-        slide.addText(bTxt, { x: cardsX + 0.15, y: yPos + 0.06, w: cardsW - 0.78, h: 0.72, fontSize: 14, align: 'right', valign: 'middle', color: '0F172A' });
+      const cX = hasImg ? (imgR ? 0.45 : 4.25) : 0.45, cW = hasImg ? 5.3 : 9.1;
+      (sl.bullets || sl.rightPoints || []).slice(0, 4).forEach((bTxt, bi) => {
+        const y = 1.25 + bi * 0.96;
+        slide.addShape(pptx.ShapeType.roundRect, { x: cX, y, w: cW, h: 0.84, rectRadius: 0.1, fill: { color: 'FFFFFF' }, line: { color: bi === 0 ? theme.accent : 'CBD5E1', width: 1.1 } });
+        slide.addShape(pptx.ShapeType.roundRect, { x: cX + cW - 0.52, y: y + 0.22, w: 0.38, h: 0.38, rectRadius: 0.19, fill: { color: bi % 2 === 0 ? theme.primary : theme.accent } });
+        slide.addText(`${bi + 1}`, { x: cX + cW - 0.52, y: y + 0.22, w: 0.38, h: 0.38, fontSize: 11, bold: true, align: 'center', valign: 'middle', color: 'FFFFFF' });
+        slide.addText(bTxt, { x: cX + 0.15, y: y + 0.06, w: cW - 0.78, h: 0.72, fontSize: 14, align: 'right', valign: 'middle', color: '0F172A' });
       });
-
       if (hasImg) {
-        const imgBoxX = imgOnRight ? 6.0 : 0.45;
-        slide.addShape(pptx.ShapeType.roundRect, { x: imgBoxX, y: 1.25, w: 3.55, h: 3.85, rectRadius: 0.14, fill: { color: 'FFFFFF' }, line: { color: theme.primary, width: 1.5 } });
-        slide.addImage({
-          data: imgData,
-          x: imgBoxX + 0.12, y: 1.37, w: 3.31, h: 3.61,
-          sizing: { type: 'contain', w: 3.31, h: 3.61 }
-        });
+        const ix = imgR ? 6.0 : 0.45;
+        slide.addShape(pptx.ShapeType.roundRect, { x: ix, y: 1.25, w: 3.55, h: 3.85, rectRadius: 0.14, fill: { color: 'FFFFFF' }, line: { color: theme.primary, width: 1.5 } });
+        slide.addImage({ data: imgData, x: ix + 0.12, y: 1.37, w: 3.31, h: 3.61, sizing: { type: 'contain', w: 3.31, h: 3.61 } });
       }
-
-    } else if (effectiveLayout === 'comparison') {
-      // دیزاینی ٣: بەراوردکاری دوو ستوونی پڕ و هاوسەنگ
+    } else if (lay === 'comparison') {
       slide.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 10, h: 0.95, fill: { color: theme.primary } });
       slide.addText(sl.title, { x: 0.5, y: 0.18, w: 9.0, h: 0.6, fontSize: 20, bold: true, align: 'right', color: 'FFFFFF' });
-
-      slide.addShape(pptx.ShapeType.roundRect, { x: 5.15, y: 1.22, w: 4.4, h: 3.95, rectRadius: 0.12, fill: { color: 'FFFFFF' }, line: { color: theme.primary, width: 1.5 } });
-      slide.addShape(pptx.ShapeType.rect, { x: 5.15, y: 1.22, w: 4.4, h: 0.55, fill: { color: theme.primary } });
-      slide.addText(sl.rightTitle || 'لایەنی یەکەم', { x: 5.25, y: 1.25, w: 4.2, h: 0.48, fontSize: 16, bold: true, align: 'center', color: 'FFFFFF' });
-
-      const rBullets = sl.rightPoints.map(b => ({
-        text: b, options: { bullet: { type: 'bullet', code: '2714' }, align: 'right', fontSize: 14.5, color: '1E293B', breakLine: true, paraSpaceAfter: 9 }
-      }));
-      slide.addText(rBullets, { x: 5.3, y: 1.9, w: 4.1, h: 3.15, align: 'right', valign: 'top' });
-
-      slide.addShape(pptx.ShapeType.roundRect, { x: 0.45, y: 1.22, w: 4.4, h: 3.95, rectRadius: 0.12, fill: { color: 'FFFFFF' }, line: { color: theme.accent, width: 1.5 } });
-      slide.addShape(pptx.ShapeType.rect, { x: 0.45, y: 1.22, w: 4.4, h: 0.55, fill: { color: theme.accent } });
-      slide.addText(sl.leftTitle || 'لایەنی دووەم', { x: 0.55, y: 1.25, w: 4.2, h: 0.48, fontSize: 16, bold: true, align: 'center', color: 'FFFFFF' });
-
-      const lBullets = sl.leftPoints.map(b => ({
-        text: b, options: { bullet: { type: 'bullet', code: '25C6' }, align: 'right', fontSize: 14.5, color: '1E293B', breakLine: true, paraSpaceAfter: 9 }
-      }));
-      slide.addText(lBullets, { x: 0.6, y: 1.9, w: 4.1, h: 3.15, align: 'right', valign: 'top' });
-
-    } else if (effectiveLayout === 'chart') {
-      // دیزاینی ٤: چارت و گرافیکی ئاماری
+      const drawCol = (x, col, ttl, pts) => {
+        slide.addShape(pptx.ShapeType.roundRect, { x, y: 1.22, w: 4.4, h: 3.95, rectRadius: 0.12, fill: { color: 'FFFFFF' }, line: { color: col, width: 1.5 } });
+        slide.addShape(pptx.ShapeType.rect, { x, y: 1.22, w: 4.4, h: 0.55, fill: { color: col } });
+        slide.addText(ttl, { x: x + 0.1, y: 1.25, w: 4.2, h: 0.48, fontSize: 16, bold: true, align: 'center', color: 'FFFFFF' });
+        slide.addText(pts.map(b => ({ text: b, options: { bullet: { type: 'bullet', code: '25C6' }, align: 'right', fontSize: 14.5, color: '1E293B', breakLine: true, paraSpaceAfter: 9 } })), { x: x + 0.15, y: 1.9, w: 4.1, h: 3.15, align: 'right', valign: 'top' });
+      };
+      drawCol(5.15, theme.primary, sl.rightTitle || 'لایەنی یەکەم', sl.rightPoints);
+      drawCol(0.45, theme.accent, sl.leftTitle || 'لایەنی دووەم', sl.leftPoints);
+    } else if (lay === 'chart') {
       slide.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 10, h: 0.95, fill: { color: theme.primary } });
       slide.addText(sl.title, { x: 0.5, y: 0.18, w: 9.0, h: 0.6, fontSize: 20, bold: true, align: 'right', color: 'FFFFFF' });
-
-      const chartData = [{
-        name: sl.title,
-        labels: sl.chartLabels.map(l => String(l)),
-        values: sl.chartValues.map(v => Number(v) || 0)
-      }];
-
-      const chartType = sl.chartType === 'pie' ? pptx.ChartType.pie : pptx.ChartType.bar;
       slide.addShape(pptx.ShapeType.roundRect, { x: 0.45, y: 1.22, w: 5.35, h: 3.95, rectRadius: 0.12, fill: { color: 'FFFFFF' }, line: { color: 'E2E8F0', width: 1 } });
-      slide.addChart(chartType, chartData, {
-        x: 0.6, y: 1.35, w: 5.05, h: 3.7,
-        chartColors: [theme.primary, theme.accent, '1C6B45', '0284C7', '9333EA'],
-        showValue: true,
-        showLegend: sl.chartType === 'pie',
-        legendPos: 'b'
-      });
-
+      slide.addChart(sl.chartType === 'pie' ? pptx.ChartType.pie : pptx.ChartType.bar, [{ name: sl.title, labels: sl.chartLabels.map(String), values: sl.chartValues.map(v => +v || 0) }], { x: 0.6, y: 1.35, w: 5.05, h: 3.7, chartColors: [theme.primary, theme.accent, '1C6B45', '0284C7'], showValue: true, showLegend: sl.chartType === 'pie', legendPos: 'b' });
       slide.addShape(pptx.ShapeType.roundRect, { x: 6.0, y: 1.22, w: 3.55, h: 3.95, rectRadius: 0.12, fill: { color: 'FFFFFF' }, line: { color: theme.accent, width: 1.2 } });
-      const cBullets = (sl.bullets || []).map(b => ({
-        text: b, options: { bullet: { type: 'bullet', code: '25C6' }, align: 'right', fontSize: 14.5, color: '1E293B', breakLine: true, paraSpaceAfter: 10 }
-      }));
-      slide.addText(cBullets, { x: 6.15, y: 1.4, w: 3.25, h: 3.6, align: 'right', valign: 'top' });
-
+      slide.addText((sl.bullets || []).map(b => ({ text: b, options: { bullet: { type: 'bullet', code: '25C6' }, align: 'right', fontSize: 14.5, color: '1E293B', breakLine: true, paraSpaceAfter: 10 } })), { x: 6.15, y: 1.4, w: 3.25, h: 3.6, align: 'right', valign: 'top' });
     } else {
-      // دیزاینی ٥: سلایدی پاک و مۆدێرن بە باج و کارت
       slide.addShape(pptx.ShapeType.roundRect, { x: 0.45, y: 0.35, w: 0.55, h: 0.5, rectRadius: 0.12, fill: { color: theme.accent } });
       slide.addText(`${idx + 1}`, { x: 0.45, y: 0.35, w: 0.55, h: 0.5, fontSize: 15, bold: true, align: 'center', valign: 'middle', color: 'FFFFFF' });
       slide.addText(sl.title, { x: 1.15, y: 0.3, w: 8.4, h: 0.6, fontSize: 21, bold: true, align: 'right', valign: 'middle', color: theme.primary });
       slide.addShape(pptx.ShapeType.rect, { x: 0.45, y: 1.0, w: 9.1, h: 0.04, fill: { color: theme.accent } });
-
-      const cardX = hasImg ? 4.35 : 0.45;
-      const cardW = hasImg ? 5.2 : 9.1;
-      slide.addShape(pptx.ShapeType.roundRect, {
-        x: cardX, y: 1.22, w: cardW, h: 3.95, rectRadius: 0.12,
-        fill: { color: 'FFFFFF' },
-        line: { color: 'E2E8F0', width: 1 }
-      });
-
-      const fallbackBullets = sl.bullets || sl.rightPoints || ['ناوەڕۆکی سلاید'];
-      const bullets = fallbackBullets.map(b => ({
-        text: b,
-        options: { bullet: { type: 'bullet', code: '25C6' }, align: 'right', fontSize: 15, color: '1E293B', breakLine: true, paraSpaceAfter: 10 }
-      }));
-      slide.addText(bullets, { x: cardX + 0.2, y: 1.4, w: cardW - 0.4, h: 3.6, align: 'right', valign: 'top' });
-
+      const cX = hasImg ? 4.35 : 0.45, cW = hasImg ? 5.2 : 9.1;
+      slide.addShape(pptx.ShapeType.roundRect, { x: cX, y: 1.22, w: cW, h: 3.95, rectRadius: 0.12, fill: { color: 'FFFFFF' }, line: { color: 'E2E8F0', width: 1 } });
+      slide.addText((sl.bullets || sl.rightPoints || ['ناوەڕۆکی سلاید']).map(b => ({ text: b, options: { bullet: { type: 'bullet', code: '25C6' }, align: 'right', fontSize: 15, color: '1E293B', breakLine: true, paraSpaceAfter: 10 } })), { x: cX + 0.2, y: 1.4, w: cW - 0.4, h: 3.6, align: 'right', valign: 'top' });
       if (hasImg) {
-        slide.addShape(pptx.ShapeType.roundRect, {
-          x: 0.45, y: 1.22, w: 3.65, h: 3.95, rectRadius: 0.12,
-          fill: { color: 'FFFFFF' },
-          line: { color: theme.accent, width: 1.5 }
-        });
-        slide.addImage({
-          data: imgData,
-          x: 0.57, y: 1.34, w: 3.41, h: 3.71,
-          sizing: { type: 'contain', w: 3.41, h: 3.71 }
-        });
+        slide.addShape(pptx.ShapeType.roundRect, { x: 0.45, y: 1.22, w: 3.65, h: 3.95, rectRadius: 0.12, fill: { color: 'FFFFFF' }, line: { color: theme.accent, width: 1.5 } });
+        slide.addImage({ data: imgData, x: 0.57, y: 1.34, w: 3.41, h: 3.71, sizing: { type: 'contain', w: 3.41, h: 3.71 } });
       }
     }
-
     slide.addText(`${cov.department}  •  ${data.title}`, { x: 0.45, y: 5.3, w: 9.1, h: 0.25, fontSize: 9.5, align: 'right', color: '64748B' });
   });
 
-  const rawPptBlob = await pptx.write({ outputType: 'blob' });
-  return await injectPowerPointMotion(rawPptBlob);
+  return await injectPowerPointMotion(await pptx.write({ outputType: 'blob' }));
 }
 
-function splitLongParagraph(text, maxChars = 280) {
-  if (text.length <= maxChars) return [text];
-  const sentences = text.split(/(?<=[.؟!،])\s+/);
-  const chunks = [];
-  let current = '';
-
-  for (const s of sentences) {
-    if ((current + ' ' + s).trim().length > maxChars && current.length > 0) {
-      chunks.push(current.trim());
-      current = s;
-    } else {
-      current = (current + ' ' + s).trim();
-    }
+function splitLongParagraph(text, max = 280) {
+  if (text.length <= max) return [text];
+  const chunks = []; let cur = '';
+  for (const s of text.split(/(?<=[.؟!،])\s+/)) {
+    if ((cur + ' ' + s).trim().length > max && cur) { chunks.push(cur.trim()); cur = s; } else cur = (cur + ' ' + s).trim();
   }
-  if (current) chunks.push(current);
+  if (cur) chunks.push(cur);
   return chunks.length ? chunks : [text];
 }
 
 async function buildPdfBlob(rawData) {
-  const data = sanitizeFileData(rawData);
-  await document.fonts.ready;
-  const cov = cleanCoverData(data.cover);
-  const theme = getDesignTheme(data.design);
-  const { jsPDF } = window.jspdf;
+  const data = sanitizeFileData(rawData); await document.fonts.ready;
+  const cov = cleanCoverData(data.cover), theme = getDesignTheme(data.design), { jsPDF } = window.jspdf;
   const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+  const wrap = document.createElement('div'); wrap.style.cssText = 'position:absolute;top:0;left:-9999px;width:794px;background:#fff;pointer-events:none;'; document.body.appendChild(wrap);
+  const opts = { scale: 2, useCORS: true, backgroundColor: '#ffffff', width: 794, height: 1123, windowWidth: 794, windowHeight: 1123, scrollX: 0, scrollY: 0 };
+  const sheet = () => { const s = document.createElement('div'); s.dir = 'rtl'; s.style.cssText = 'width:794px;height:1123px;background:#fff;color:#181410;font-family:"Noto Kufi Arabic",Tahoma,sans-serif;padding:42px 50px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;'; wrap.innerHTML = ''; wrap.appendChild(s); return s; };
 
-  const wrapper = document.createElement('div');
-  wrapper.style.cssText = 'position:absolute; top:0; left:-9999px; width:794px; background:#fff; pointer-events:none;';
-  document.body.appendChild(wrapper);
-
-  const canvasOpts = {
-    scale: 2,
-    useCORS: true,
-    backgroundColor: '#ffffff',
-    width: 794,
-    height: 1123,
-    windowWidth: 794,
-    windowHeight: 1123,
-    scrollX: 0,
-    scrollY: 0
-  };
-
-  function createA4Sheet() {
-    const sheet = document.createElement('div');
-    sheet.dir = 'rtl';
-    sheet.style.cssText = 'width:794px; height:1123px; background:#fff; color:#181410; font-family:"Noto Kufi Arabic",Tahoma,Arial,sans-serif; padding:42px 50px; box-sizing:border-box; display:flex; flex-direction:column; justify-content:space-between; overflow:hidden;';
-    wrapper.innerHTML = '';
-    wrapper.appendChild(sheet);
-    return sheet;
-  }
-
-  const coverSheet = createA4Sheet();
-  const isDarkCover = ['111827', '0F172A', '18181B', '181410', '000000'].includes(theme.bg.toUpperCase());
-  const cText = isDarkCover ? '#FFFFFF' : `#${theme.text}`;
-
-  if (theme.style === 'modern') {
-    coverSheet.style.background = `#${theme.bg}`;
-    coverSheet.style.padding = '0';
-    coverSheet.innerHTML = `<div style="flex:1; display:flex; flex-direction:column; justify-content:space-between; border-right:24px solid #${theme.primary}; padding:55px 50px;"><div style="text-align:right;"><div style="font-size:24px; font-weight:900; color:#${theme.primary}; margin-bottom:6px;">${cov.university}</div><div style="font-size:19px; font-weight:700; color:${cText};">${cov.department}</div><div style="width:120px; height:5px; background:#${theme.accent}; margin-top:18px; border-radius:4px;"></div></div><div style="padding:32px; background:#fff; border-radius:16px; box-shadow:0 8px 24px rgba(0,0,0,0.06); border-right:6px solid #${theme.accent};"><div style="font-size:14px; color:#${theme.accent}; font-weight:800; margin-bottom:10px;">توێژینەوە و ڕاپۆرتی ئەکادیمی</div><h1 style="font-size:29px; font-weight:900; color:#181410; line-height:1.65;">${data.title}</h1></div><div style="background:#fff; border-radius:12px; padding:22px 26px; border:1px solid rgba(0,0,0,0.1); line-height:2.2; font-size:17px; color:#181410;">${cov.subject ? `<div><strong style="color:#${theme.primary};">ناوی وانە:</strong> ${cov.subject}</div>` : ''}${cov.student ? `<div><strong style="color:#${theme.primary};">ئامادەکردنی خوێندکار:</strong> ${cov.student}</div>` : ''}${cov.supervisor ? `<div><strong style="color:#${theme.primary};">سەرپەرشتیار:</strong> ${cov.supervisor}</div>` : ''}<div><strong style="color:#${theme.primary};">ساڵی خوێندن:</strong> ${cov.year}</div></div></div>`;
-  } else if (theme.style === 'bold') {
-    coverSheet.style.background = `#${theme.primary}`;
-    coverSheet.innerHTML = `<div style="flex:1; border:3px solid #${theme.accent}; border-radius:18px; padding:45px 35px; display:flex; flex-direction:column; justify-content:space-between; text-align:center; color:#fff;"><div><div style="font-size:25px; font-weight:900; color:#fff; margin-bottom:8px;">${cov.university}</div><div style="font-size:19px; font-weight:600; color:rgba(255,255,255,0.9);">${cov.department}</div><div style="width:140px; height:4px; background:#${theme.accent}; margin:20px auto;"></div></div><div style="padding:36px 24px; background:rgba(255,255,255,0.1); border-radius:16px; border:1px solid rgba(255,255,255,0.25);"><h1 style="font-size:29px; font-weight:900; color:#fff; line-height:1.65;">${data.title}</h1></div><div style="background:#fff; color:#181410; border-radius:12px; padding:22px 28px; text-align:right; line-height:2.2; font-size:17px;">${cov.subject ? `<div><strong style="color:#${theme.primary};">ناوی وانە:</strong> ${cov.subject}</div>` : ''}${cov.student ? `<div><strong style="color:#${theme.primary};">ئامادەکردنی خوێندکار:</strong> ${cov.student}</div>` : ''}${cov.supervisor ? `<div><strong style="color:#${theme.primary};">سەرپەرشتیار:</strong> ${cov.supervisor}</div>` : ''}<div><strong style="color:#${theme.primary};">ساڵی خوێندن:</strong> ${cov.year}</div></div></div>`;
-  } else {
-    coverSheet.style.background = `linear-gradient(180deg, #${theme.bg} 0%, #FFFFFF 35%, #FFFFFF 75%, #${theme.bg} 100%)`;
-    coverSheet.innerHTML = `<div style="flex:1; border:4px double #${theme.accent}; padding:45px 35px; display:flex; flex-direction:column; justify-content:space-between; text-align:center;"><div><div style="font-size:25px; font-weight:900; color:#${theme.primary}; margin-bottom:8px;">${cov.university}</div><div style="font-size:20px; font-weight:700; color:#181410;">${cov.department}</div><div style="width:140px; height:4px; background:#${theme.accent}; margin:20px auto;"></div></div><div style="padding:36px 24px; border-top:2.5px solid #${theme.primary}; border-bottom:2.5px solid #${theme.primary}; background:rgba(0,0,0,0.02);"><div style="font-size:15px; color:#5C5346; margin-bottom:12px; font-weight:700;">ڕاپۆرتی ئەکادیمی</div><h1 style="font-size:28px; font-weight:900; color:#181410; line-height:1.65;">${data.title}</h1></div><div style="background:#fff; border:2px solid #${theme.accent}; border-radius:12px; padding:22px 28px; text-align:right; line-height:2.3; font-size:17.5px;">${cov.subject ? `<div><strong style="color:#${theme.primary};">ناوی وانە:</strong> ${cov.subject}</div>` : ''}${cov.student ? `<div><strong style="color:#${theme.primary};">ئامادەکردنی خوێندکار:</strong> ${cov.student}</div>` : ''}${cov.supervisor ? `<div><strong style="color:#${theme.primary};">سەرپەرشتیار:</strong> ${cov.supervisor}</div>` : ''}<div><strong style="color:#${theme.primary};">ساڵی خوێندن:</strong> ${cov.year}</div></div></div>`;
-  }
-
-  const coverCanvas = await html2canvas(coverSheet, canvasOpts);
-  pdf.addImage(coverCanvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, 210, 297);
+  const cs = sheet(), metaHtml = `${cov.subject ? `<div><strong style="color:#${theme.primary};">ناوی وانە:</strong> ${cov.subject}</div>` : ''}${cov.student ? `<div><strong style="color:#${theme.primary};">ئامادەکردنی خوێندکار:</strong> ${cov.student}</div>` : ''}${cov.supervisor ? `<div><strong style="color:#${theme.primary};">سەرپەرشتیار:</strong> ${cov.supervisor}</div>` : ''}<div><strong style="color:#${theme.primary};">ساڵی خوێندن:</strong> ${cov.year}</div>`;
+  cs.style.background = `#${theme.bg}`; cs.style.padding = '0';
+  cs.innerHTML = `<div style="flex:1;display:flex;flex-direction:column;justify-content:space-between;border-right:24px solid #${theme.primary};padding:55px 50px;"><div><div style="font-size:24px;font-weight:900;color:#${theme.primary};margin-bottom:6px;">${cov.university}</div><div style="font-size:19px;font-weight:700;color:#${theme.text};">${cov.department}</div><div style="width:120px;height:5px;background:#${theme.accent};margin-top:18px;border-radius:4px;"></div></div><div style="padding:32px;background:#fff;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.06);border-right:6px solid #${theme.accent};"><div style="font-size:14px;color:#${theme.accent};font-weight:800;margin-bottom:10px;">توێژینەوە و ڕاپۆرتی ئەکادیمی</div><h1 style="font-size:29px;font-weight:900;color:#181410;line-height:1.65;">${data.title}</h1></div><div style="background:#fff;border-radius:12px;padding:22px 26px;border:1px solid rgba(0,0,0,.1);line-height:2.2;font-size:17px;color:#181410;">${metaHtml}</div></div>`;
+  pdf.addImage((await html2canvas(cs, opts)).toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, 210, 297);
 
   const items = [];
   (data.sections || []).forEach(sec => {
-    items.push({ type: 'heading', text: sec.heading });
-    const paras = String(sec.content || '').split('\n').filter(p => p.trim());
-    paras.forEach((p, idx) => {
-      const parsed = parseMixedLine(p, idx);
-      if (parsed.isEnglishBody) {
-        items.push({ type: 'mixedEn', prefix: parsed.prefix, body: parsed.body });
-      } else {
-        const subChunks = splitLongParagraph(p.trim(), 280);
-        subChunks.forEach(chunk => items.push({ type: 'para', text: chunk }));
-      }
+    items.push({ type: 'h', text: sec.heading });
+    String(sec.content || '').split('\n').filter(p => p.trim()).forEach((p, idx) => {
+      const pm = parseMixedLine(p, idx);
+      if (pm.isEn) items.push({ type: 'en', text: (pm.prefix ? pm.prefix + ' ' : '') + pm.body });
+      else splitLongParagraph(p.trim()).forEach(ch => items.push({ type: 'p', text: ch }));
     });
   });
 
-  function setupPage(pNum) {
-    const sheet = createA4Sheet();
-    const box = document.createElement('div');
-    box.style.cssText = 'height:985px; overflow:hidden; display:block;';
-    const foot = document.createElement('div');
-    foot.style.cssText = `height:34px; text-align:center; font-size:13px; color:#5C5346; padding-top:8px; border-top:1px solid #${theme.accent};`;
-    foot.textContent = `- ${pNum} -`;
-    sheet.append(box, foot);
-    return { sheet, box };
-  }
-
-  let pageNum = 2;
-  let { sheet: currentSheet, box: contentDiv } = setupPage(pageNum);
-  const MAX_BOX_HEIGHT = 965;
-
-  for (let i = 0; i < items.length; i++) {
-    const item = items[i];
-    const el = document.createElement(item.type === 'heading' ? 'h2' : 'p');
-
-    if (item.type === 'heading') {
-      el.style.cssText = `color:#${theme.primary}; font-size:19.5px; font-weight:800; border-bottom:2px solid #${theme.accent}; padding-bottom:5px; margin-top:14px; margin-bottom:10px;`;
-      el.textContent = item.text;
-    } else if (item.type === 'mixedEn') {
-      el.dir = 'ltr';
-      el.style.cssText = 'font-family:Arial,Helvetica,sans-serif; font-size:14.5px; line-height:1.65; text-align:left; color:#181410; margin-bottom:10px;';
-      el.textContent = (item.prefix ? item.prefix + ' ' : '') + item.body;
-    } else {
-      el.style.cssText = 'font-size:16px; line-height:1.88; text-align:justify; color:#181410; margin-bottom:10px;';
-      el.textContent = item.text;
-    }
-
-    contentDiv.appendChild(el);
-
-    const usedHeight = el.offsetTop + el.offsetHeight;
-    const isOrphanHeading = item.type === 'heading' && usedHeight > (MAX_BOX_HEIGHT - 120) && contentDiv.children.length > 1;
-
-    if ((usedHeight > MAX_BOX_HEIGHT && contentDiv.children.length > 1) || isOrphanHeading) {
-      contentDiv.removeChild(el);
-
-      const canvas = await html2canvas(currentSheet, canvasOpts);
-      pdf.addPage();
-      pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, 210, 297);
-
-      pageNum++;
-      const next = setupPage(pageNum);
-      currentSheet = next.sheet;
-      contentDiv = next.box;
-      contentDiv.appendChild(el);
+  const setupPage = n => { const s = sheet(), b = document.createElement('div'), f = document.createElement('div'); b.style.cssText = 'height:985px;overflow:hidden;'; f.style.cssText = `height:34px;text-align:center;font-size:13px;color:#5C5346;padding-top:8px;border-top:1px solid #${theme.accent};`; f.textContent = `- ${n} -`; s.append(b, f); return { s, b }; };
+  let pNum = 2, { s: curS, b: curB } = setupPage(pNum);
+  for (const it of items) {
+    const el = document.createElement(it.type === 'h' ? 'h2' : 'p');
+    el.style.cssText = it.type === 'h' ? `color:#${theme.primary};font-size:19.5px;font-weight:800;border-bottom:2px solid #${theme.accent};padding-bottom:5px;margin:14px 0 10px;` : it.type === 'en' ? 'font-family:Arial,sans-serif;font-size:14.5px;line-height:1.65;text-align:left;color:#181410;margin-bottom:10px;' : 'font-size:16px;line-height:1.88;text-align:justify;color:#181410;margin-bottom:10px;';
+    if (it.type === 'en') el.dir = 'ltr'; el.textContent = it.text; curB.appendChild(el);
+    const used = el.offsetTop + el.offsetHeight;
+    if ((used > 965 && curB.children.length > 1) || (it.type === 'h' && used > 845 && curB.children.length > 1)) {
+      curB.removeChild(el); pdf.addPage(); pdf.addImage((await html2canvas(curS, opts)).toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, 210, 297);
+      ({ s: curS, b: curB } = setupPage(++pNum)); curB.appendChild(el);
     }
   }
-
-  if (contentDiv.children.length > 0) {
-    const canvas = await html2canvas(currentSheet, canvasOpts);
-    pdf.addPage();
-    pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, 210, 297);
-  }
-
-  wrapper.remove();
-  return pdf.output('blob');
+  if (curB.children.length) { pdf.addPage(); pdf.addImage((await html2canvas(curS, opts)).toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, 210, 297); }
+  wrap.remove(); return pdf.output('blob');
 }
 
-async function copyFileText(fileId, btn) {
-  const data = generatedFiles[fileId];
-  if (!data) return;
-
-  let fullText = `${data.title}\n\n`;
-  if (data.fileType === 'word' || data.fileType === 'pdf') {
-    (data.sections || []).forEach(s => {
-      fullText += `${s.heading}\n${s.content}\n\n`;
-    });
-  } else {
-    (data.slides || []).forEach((s, i) => {
-      fullText += `سلایدی ${i + 1}: ${s.title}\n`;
-      if (s.layout === 'comparison') {
-        fullText += `${s.rightTitle}:\n` + (s.rightPoints || []).map(b => `- ${b}`).join('\n') + `\n${s.leftTitle}:\n` + (s.leftPoints || []).map(b => `- ${b}`).join('\n') + '\n\n';
-      } else {
-        fullText += (s.bullets || []).map(b => `- ${b}`).join('\n') + '\n\n';
-      }
-    });
-  }
-
-  const oldText = btn.innerHTML;
-  try {
-    await navigator.clipboard.writeText(fullText.trim());
-    btn.innerHTML = '✅ کۆپی کرا';
-  } catch (e) {
-    prompt('دەقەکە کۆپی بکە:', fullText.trim());
-  }
-  setTimeout(() => { btn.innerHTML = oldText; }, 2000);
+async function copyFileText(id, btn) {
+  const d = generatedFiles[id]; if (!d) return;
+  const txt = `${d.title}\n\n` + (d.sections ? d.sections.map(s => `${s.heading}\n${s.content}`).join('\n\n') : (d.slides || []).map((s, i) => `سلایدی ${i+1}: ${s.title}\n${(s.bullets || s.rightPoints || []).map(b => '- ' + b).join('\n')}`).join('\n\n'));
+  const old = btn.innerHTML;
+  try { await navigator.clipboard.writeText(txt.trim()); btn.innerHTML = '✅ کۆپی کرا'; } catch { prompt('کۆپی بکە:', txt.trim()); }
+  setTimeout(() => btn.innerHTML = old, 2000);
 }
 
 async function triggerNativeFileOpen(ready) {
-  if (navigator.share) {
-    try {
-      await navigator.share({
-        files: [ready.file],
-        title: ready.fileName
-      });
-      return;
-    } catch (err) {
-      if (err && err.name === 'AbortError') return;
-    }
-  }
-
-  const url = URL.createObjectURL(ready.blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = ready.fileName;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  if (navigator.share) { try { await navigator.share({ files: [ready.file], title: ready.fileName }); return; } catch (e) { if (e?.name === 'AbortError') return; } }
+  const url = URL.createObjectURL(ready.blob), a = document.createElement('a'); a.href = url; a.download = ready.fileName; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 
-async function openOrDownloadFile(fileId, btn) {
-  const data = generatedFiles[fileId];
-  if (!data) return;
-
-  let ready = prebuiltFiles[fileId];
+async function openOrDownloadFile(id, btn) {
+  const d = generatedFiles[id]; if (!d) return;
+  let ready = prebuiltFiles[id];
   if (!ready) {
-    const oldTxt = btn.innerHTML;
-    btn.innerHTML = '⏳ ئامادەکردن...';
-    btn.disabled = true;
-    try {
-      ready = await prepareFileObject(fileId, data);
-    } catch (err) {
-      btn.innerHTML = oldTxt;
-      btn.disabled = false;
-      alert('کێشە لە دروستکردنی فایلەکە: ' + err.message);
-      return;
-    }
-    btn.innerHTML = oldTxt;
-    btn.disabled = false;
+    const old = btn.innerHTML; btn.innerHTML = '⏳ ئامادەکردن...'; btn.disabled = true;
+    try { ready = await prepareFileObject(id, d); } catch (e) { btn.innerHTML = old; btn.disabled = false; return alert('کێشە: ' + e.message); }
+    btn.innerHTML = old; btn.disabled = false;
   }
-
   await triggerNativeFileOpen(ready);
 }
 
-async function prepareFileObject(fileId, rawData) {
-  const data = sanitizeFileData(rawData);
-  let blob, ext, mime;
-  if (data.fileType === 'word') {
-    blob = await buildWordBlob(data);
-    ext = 'docx';
-    mime = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
-  } else if (data.fileType === 'ppt') {
-    blob = await buildPptBlob(data);
-    ext = 'pptx';
-    mime = 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
-  } else {
-    blob = await buildPdfBlob(data);
-    ext = 'pdf';
-    mime = 'application/pdf';
-  }
-  const safeName = (data.title || 'document').replace(/[\\/:*?"<>|]/g, '').slice(0, 45);
-  const fileName = `${safeName}.${ext}`;
-  const file = new File([blob], fileName, { type: mime });
-  const obj = { blob, file, fileName };
-  prebuiltFiles[fileId] = obj;
-  return obj;
+async function prepareFileObject(id, rawData) {
+  const d = sanitizeFileData(rawData);
+  const cfg = d.fileType === 'word' ? [buildWordBlob, 'docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'] : d.fileType === 'ppt' ? [buildPptBlob, 'pptx', 'application/vnd.openxmlformats-officedocument.presentationml.presentation'] : [buildPdfBlob, 'pdf', 'application/pdf'];
+  const blob = await cfg[0](d), fileName = `${(d.title || 'document').replace(/[\\/:*?"<>|]/g, '').slice(0, 45)}.${cfg[1]}`;
+  return prebuiltFiles[id] = { blob, file: new File([blob], fileName, { type: cfg[2] }), fileName };
 }
 
 function renderFileCard(container, rawData, isNew = false) {
-  const data = sanitizeFileData(rawData);
-  container.classList.add('card-host');
-  const fileId = 'file_' + Math.random().toString(36).slice(2, 9);
-  generatedFiles[fileId] = data;
-  const type = data.fileType;
-
-  if (isNew) {
-    saveToArchive(data);
-  }
-
-  let iconText = 'W', subText = 'فایلی Word قیاسی A4 (.docx)', btnText = '📂 کردنەوە لە Word', waitText = '⏳ ئامادەکردنی فایل...';
-  if (type === 'ppt') {
-    iconText = 'P';
-    subText = 'فایلی PowerPoint بە دیزاینی مۆدێرن و جووڵەوە (.pptx)';
-    btnText = '📊 کردنەوە لە PowerPoint';
-    waitText = '🎨 ئامادەکردنی سلاید و جووڵەکان...';
-  } else if (type === 'pdf') {
-    iconText = 'PDF';
-    subText = 'فایلی PDF قیاسی A4 (.pdf)';
-    btnText = '📕 کردنەوەی PDF';
-  }
-
-  let previewHtml = '';
-  if (type === 'word' || type === 'pdf') {
-    previewHtml = (data.sections || []).map(s => `<h4>${s.heading}</h4><p>${s.content}</p>`).join('');
-  } else {
-    previewHtml = (data.slides || []).map((s, i) => {
-      if (s.layout === 'comparison') {
-        return `<h4>سلایدی ${i + 1}: ${s.title}</h4><p><strong>${s.rightTitle}:</strong> ${(s.rightPoints || []).join('، ')}<br><strong>${s.leftTitle}:</strong> ${(s.leftPoints || []).join('، ')}</p>`;
-      }
-      return `<h4>سلایدی ${i + 1}: ${s.title}</h4><ul>${(s.bullets || []).map(b => `<li>${b}</li>`).join('')}</ul>`;
-    }).join('');
-  }
-
-  container.innerHTML = `<div class="doc-card"><div class="doc-header"><div class="doc-icon ${type}">${iconText}</div><div><div class="doc-title">${data.title}</div><div class="doc-sub">${subText}</div></div></div><div class="doc-actions"><button type="button" class="btn-open-app ${type}" id="btn_${fileId}" disabled onclick="openOrDownloadFile('${fileId}', this)">${waitText}</button><button type="button" class="btn-copy" onclick="copyFileText('${fileId}', this)">📋 کۆپی</button><button type="button" class="btn-preview" onclick="this.parentElement.nextElementSibling.classList.toggle('open')">👁️ خوێندنەوە</button></div><div class="preview-box">${previewHtml}</div></div>`;
-
-  prepareFileObject(fileId, data).then(() => {
-    const b = document.getElementById('btn_' + fileId);
-    if (b) {
-      b.innerHTML = btnText;
-      b.disabled = false;
-    }
-  }).catch((err) => {
-    const b = document.getElementById('btn_' + fileId);
-    if (b) {
-      b.innerHTML = btnText;
-      b.disabled = false;
-    }
-    console.error('File build error:', err);
-  });
+  const d = sanitizeFileData(rawData); container.classList.add('card-host');
+  const id = 'file_' + Math.random().toString(36).slice(2, 9); generatedFiles[id] = d;
+  if (isNew) saveToArchive(d);
+  const meta = d.fileType === 'ppt' ? ['P', 'فایلی PowerPoint بە دیزاینی مۆدێرن و جووڵەوە (.pptx)', '📊 کردنەوە لە PowerPoint', '🎨 ئامادەکردنی سلاید و جووڵەکان...'] : d.fileType === 'pdf' ? ['PDF', 'فایلی PDF قیاسی A4 (.pdf)', '📕 کردنەوەی PDF', '⏳ ئامادەکردنی فایل...'] : ['W', 'فایلی Word قیاسی A4 (.docx)', '📂 کردنەوە لە Word', '⏳ ئامادەکردنی فایل...'];
+  const prev = d.sections ? d.sections.map(s => `<h4>${s.heading}</h4><p>${s.content}</p>`).join('') : (d.slides || []).map((s, i) => `<h4>سلایدی ${i+1}: ${s.title}</h4><ul>${(s.bullets || s.rightPoints || []).map(b => `<li>${b}</li>`).join('')}</ul>`).join('');
+  container.innerHTML = `<div class="doc-card"><div class="doc-header"><div class="doc-icon ${d.fileType}">${meta[0]}</div><div><div class="doc-title">${d.title}</div><div class="doc-sub">${meta[1]}</div></div></div><div class="doc-actions"><button type="button" class="btn-open-app ${d.fileType}" id="btn_${id}" disabled onclick="openOrDownloadFile('${id}', this)">${meta[3]}</button><button type="button" class="btn-copy" onclick="copyFileText('${id}', this)">📋 کۆپی</button><button type="button" class="btn-preview" onclick="this.parentElement.nextElementSibling.classList.toggle('open')">👁️ خوێندنەوە</button></div><div class="preview-box">${prev}</div></div>`;
+  prepareFileObject(id, d).finally(() => { const b = document.getElementById('btn_' + id); if (b) { b.innerHTML = meta[2]; b.disabled = false; } });
 }
 
-async function saveImageToPhone(imgId, btn) {
-  const imgEl = document.getElementById(imgId);
-  if (!imgEl) return;
-  const imageUrl = imgEl.src;
-
-  const oldText = btn.textContent;
-  btn.textContent = 'خەریکی ئامادەکردنم...';
+async function saveImageToPhone(id, btn) {
+  const url = document.getElementById(id)?.src; if (!url) return;
+  const old = btn.textContent; btn.textContent = 'خەریکی ئامادەکردنم...';
   try {
-    const res = await fetch(imageUrl);
-    const blob = await res.blob();
-    const file = new File([blob], 'image.png', { type: 'image/png' });
-
-    if (navigator.share) {
-      await navigator.share({
-        files: [file],
-        title: 'وێنە'
-      });
-      btn.textContent = oldText;
-      return;
-    }
-
-    const a = document.createElement('a');
-    a.href = imageUrl;
-    a.download = 'image.png';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-  } catch (e) {
-    window.open(imageUrl, '_blank');
-  }
-  btn.textContent = oldText;
+    const file = new File([await (await fetch(url)).blob()], 'image.png', { type: 'image/png' });
+    if (navigator.share) { await navigator.share({ files: [file], title: 'وێنە' }); btn.textContent = old; return; }
+    const a = document.createElement('a'); a.href = url; a.download = 'image.png'; document.body.appendChild(a); a.click(); a.remove();
+  } catch { window.open(url, '_blank'); }
+  btn.textContent = old;
 }
-
-function renderImageCard(container, imageUrl) {
-  container.classList.add('card-host');
-  const imgId = 'img_' + Math.random().toString(36).slice(2, 9);
-  container.innerHTML = `<div class="img-wrap"><img id="${imgId}" class="ai-out" src="${imageUrl}" alt="Image"><button type="button" class="btn-save-img" onclick="saveImageToPhone('${imgId}', this)">📥 خەزنکردنی وێنە لە مۆبایلدا</button></div>`;
+function renderImageCard(container, url) {
+  container.classList.add('card-host'); const id = 'img_' + Math.random().toString(36).slice(2, 9);
+  container.innerHTML = `<div class="img-wrap"><img id="${id}" class="ai-out" src="${url}"><button type="button" class="btn-save-img" onclick="saveImageToPhone('${id}', this)">📥 خەزنکردنی وێنە لە مۆبایلدا</button></div>`;
 }
 
 f.onsubmit = async e => {
   e.preventDefault();
-  const text = q.value.trim();
-  if (!text && !currentAttachments.length) return;
+  const text = q.value.trim(); if (!text && !currentAttachments.length) return;
+  const prompt = text || 'ئەم هاوپێچانەم بۆ شی بکەرەوە', atts = [...currentAttachments], mode = selectedMode;
+  const upUrls = atts.filter(a => a.type === 'image' && a.previewUrl).map(a => a.previewUrl);
+  if (upUrls.length) lastSessionImages = upUrls;
+  extractAndSaveUserProfile(prompt);
+  q.value = ''; q.style.height = 'auto'; clearAttachment(); clearToolMode(); q.blur(); b.disabled = true;
 
-  const finalPrompt = text || 'ئەم هاوپێچانەم بۆ شی بکەرەوە';
-  const attsToSend = [...currentAttachments];
-  const modeToSend = selectedMode;
-  const uploadedPreviewUrls = attsToSend.filter(a => a.type === 'image' && a.previewUrl).map(a => a.previewUrl);
-
-  if (uploadedPreviewUrls.length > 0) {
-    lastSessionImages = uploadedPreviewUrls;
-  }
-
-  extractAndSaveUserProfile(finalPrompt);
-
-  q.value = '';
-  q.style.height = 'auto';
-  clearAttachment();
-  clearToolMode();
-  closeKeyboard();
-  b.disabled = true;
-
-  add('user', finalPrompt, attsToSend);
-  history.push({ role: 'user', text: finalPrompt });
-  saveSessions();
-
+  add('user', prompt, atts); history.push({ role: 'user', text: prompt }); saveSessions();
   const box = add('model', '...');
-  const isDocOrQuizReq = ['word', 'pdf', 'ppt', 'quiz'].includes(modeToSend) || /وۆرد|word|pdf|پی دی ئێف|پاوەرپۆینت|ppt|سڵاید|سلاید|ڕاپۆرت|توێژینەوە|سیمینار|تاقیکردنەوە|کویز|quiz/i.test(finalPrompt);
+  const isDocReq = ['word', 'pdf', 'ppt', 'quiz'].includes(mode) || /وۆرد|word|pdf|پی دی ئێف|پاوەرپۆینت|ppt|سڵاید|سلاید|ڕاپۆرت|توێژینەوە|سیمینار|تاقیکردنەوە|کویز|quiz/i.test(prompt);
 
   try {
-    if (!attsToSend.length && !isDocOrQuizReq && (modeToSend === 'image' || /وێنە|پۆستەر|لۆگۆ|image|draw|photo/i.test(finalPrompt))) {
+    if (!atts.length && !isDocReq && (mode === 'image' || /وێنە|پۆستەر|لۆگۆ|image|draw|photo/i.test(prompt))) {
       box.textContent = 'خەریکی دروستکردنی وێنەکەم...';
-      const r = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'image', activeMode: modeToSend, prompt: finalPrompt, userProfile })
-      });
-      const data = await r.json();
-      if (!r.ok || !data.image) throw new Error(data.error || 'هەڵە لە دروستکردنی وێنە');
-      
-      const finalImage = await applyKurdishTextToImage(data.image, data.overlayText);
-      renderImageCard(box, finalImage);
-      history.push({ role: 'model', text: 'وێنەیەک دروستکرا', image: finalImage });
-      saveSessions();
-      b.disabled = false;
-      return;
+      const r = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'image', activeMode: mode, prompt, userProfile }) });
+      const data = await r.json(); if (!r.ok || !data.image) throw new Error(data.error || 'هەڵە لە دروستکردنی وێنە');
+      const finalImg = await applyKurdishTextToImage(data.image, data.overlayText);
+      renderImageCard(box, finalImg); history.push({ role: 'model', text: 'وێنەیەک دروستکرا', image: finalImg }); saveSessions(); b.disabled = false; return;
     }
 
-    // ناردنی پەیامەکان لەگەڵ JSONـی فایلە دروستکراوەکانی پێشوو تا ئەگەر داوای گۆڕانکاری کرد هەمان فایل دەستکاری بکات
-    const apiMessages = history.slice(-10).map(m => {
-      if (m.fileData) {
-        const cleanJson = { ...m.fileData };
-        delete cleanJson.userImages;
-        return { role: m.role, text: JSON.stringify(cleanJson) };
-      }
-      return { role: m.role, text: m.text };
-    });
+    const apiMsgs = history.slice(-10).map(m => m.fileData ? { role: m.role, text: JSON.stringify({ ...m.fileData, userImages: undefined }) } : { role: m.role, text: m.text });
+    const r = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: apiMsgs, activeMode: mode, userProfile, attachments: atts.map(({ previewUrl, ...rest }) => rest) }) });
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || `هەڵەی سێرڤەر: ${r.status}`);
 
-    const r = await fetch('/api/chat', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        messages: apiMessages,
-        activeMode: modeToSend,
-        userProfile,
-        attachments: attsToSend.map(a => ({
-          type: a.type,
-          name: a.name,
-          mimeType: a.mimeType,
-          base64: a.base64,
-          content: a.content
-        }))
-      })
-    });
-
-    if (!r.ok) {
-      const errJson = await r.json().catch(() => ({}));
-      throw new Error(errJson.error || `هەڵەی سێرڤەر: ${r.status}`);
-    }
-
-    const reader = r.body.getReader();
-    const decoder = new TextDecoder();
-    let fullReply = '';
-    let streamBuffer = '';
-    box.textContent = '';
-
+    const reader = r.body.getReader(), dec = new TextDecoder(); let full = '', buf = ''; box.textContent = '';
     while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      streamBuffer += decoder.decode(value, { stream: true });
-      const lines = streamBuffer.split('\n');
-      streamBuffer = lines.pop() || '';
-
-      for (const line of lines) {
-        const trimmed = line.trim();
-        if (trimmed.startsWith('data: ') && trimmed !== 'data: [DONE]') {
+      const { done, value } = await reader.read(); if (done) break;
+      buf += dec.decode(value, { stream: true }); const lines = buf.split('\n'); buf = lines.pop() || '';
+      for (const ln of lines) {
+        const tr = ln.trim();
+        if (tr.startsWith('data: ') && tr !== 'data: [DONE]') {
           try {
-            const { text: t } = JSON.parse(trimmed.slice(6));
-            if (t) {
-              fullReply += t;
-              if (fullReply.includes('```') || fullReply.trim().startsWith('{') || fullReply.includes('"fileType"')) {
-                box.textContent = 'خەریکی ئامادەکردنی فایل و دیزاینەکەم...';
-              } else {
-                box.textContent = normalizeKurdishText(fullReply.replace(/\*\*/g, ''));
-              }
-              log.scrollTop = log.scrollHeight;
-            }
+            const t = JSON.parse(tr.slice(6)).text;
+            if (t) { full += t; box.textContent = (full.includes('```') || full.trim().startsWith('{') || full.includes('"fileType"')) ? 'خەریکی ئامادەکردنی فایل و دیزاینەکەم...' : norm(full.replace(/\*\*/g, '')); log.scrollTop = log.scrollHeight; }
           } catch {}
         }
       }
     }
+    if (buf.trim().startsWith('data: ') && buf.trim() !== 'data: [DONE]') try { full += JSON.parse(buf.trim().slice(6)).text || ''; } catch {}
 
-    if (streamBuffer.trim().startsWith('data: ') && streamBuffer.trim() !== 'data: [DONE]') {
-      try {
-        const { text: t } = JSON.parse(streamBuffer.trim().slice(6));
-        if (t) fullReply += t;
-      } catch {}
+    if (full.includes('"fileType"')) {
+      const fd = sanitizeFileData(safeParseJson(full));
+      if (upUrls.length) fd.userImages = upUrls;
+      else if (lastSessionImages.length && fd.fileType === 'ppt') fd.userImages = lastSessionImages;
+      fd.fileType === 'quiz' ? renderQuizCard(box, fd) : renderFileCard(box, fd, true);
+      history.push({ role: 'model', text: fd.title, fileData: fd }); saveSessions(); b.disabled = false; return;
     }
 
-    if (fullReply.includes('"fileType"')) {
-      const fileData = sanitizeFileData(safeParseJson(fullReply));
-      if (uploadedPreviewUrls.length > 0) {
-        fileData.userImages = uploadedPreviewUrls;
-      } else if (lastSessionImages.length > 0 && fileData.fileType === 'ppt') {
-        fileData.userImages = lastSessionImages;
-      }
-      if (fileData.fileType === 'quiz') {
-        renderQuizCard(box, fileData);
-      } else {
-        renderFileCard(box, fileData, true);
-      }
-      history.push({ role: 'model', text: fileData.title, fileData: fileData });
-      saveSessions();
-      b.disabled = false;
-      return;
-    }
-
-    const cleanReply = normalizeKurdishText(fullReply.replace(/\*\*/g, ''));
-    box.textContent = cleanReply;
-    attachMessageTools(box, cleanReply);
-    history.push({ role: 'model', text: cleanReply });
-    saveSessions();
-  } catch (err) {
-    box.textContent = 'کێشە: ' + err.message;
-    history.pop();
-  }
+    const clean = norm(full.replace(/\*\*/g, ''));
+    box.textContent = clean; attachMessageTools(box, clean); history.push({ role: 'model', text: clean }); saveSessions();
+  } catch (err) { box.textContent = 'کێشە: ' + err.message; history.pop(); }
   b.disabled = false;
 };
 
-updateProfileButton();
-renderArchive();
-log.innerHTML = '';
-const initialMsg = getWelcomeMessage();
-const initialBox = add('model', initialMsg);
-attachMessageTools(initialBox, initialMsg);
-renderSidebar();
+updateProfileButton(); renderArchive(); log.innerHTML = '';
+const wMsg = getWelcomeMessage(); attachMessageTools(add('model', wMsg), wMsg); renderSidebar();
 </script>
 </body>
 </html>
