@@ -262,7 +262,7 @@ module.exports = async (req, res) => {
   }
 
   if (hasPreviousDoc) {
-    modeInstruction += `\nلە گفتوگۆکەی سەرەوەدا فایلێکی دروستکراو هەیە. ئەگەر بەکارهێنەر داوای گۆڕانکاری یان چاککردنی هەر بەش و سلایدێک دەکات، بابەتێکی نوێ دروست مەکە! هەمان JSONـی پێشوو وەربگرەوە و تەنها گۆڕانکارییەکانی تێدا بکە.`;
+    modeInstruction += `\nلە گفتوگۆکەی سەرەوەدا فایلێکی دروستکراو هەیە. تەنها ئەگەر بەکارهێنەر داوای دەستکاری، درێژکردنەوە، یان گۆڕینی ناوەڕۆک/سلاید/لاپەڕەی فایلەکەی کرد، هەمان JSONـی پێشوو وەربگرەوە و گۆڕانکارییەکانی تێدا بکە؛ بەڵام ئەگەر پرسیارێکی ئاسایی کرد، وەک چاتێکی ئاسایی وەڵامی بدەرەوە.`;
   }
 
   const SYSTEM = `تۆ ناوت "زانا"یە، هاوکارێکی زیرەک، ڕەسەن و وردبینیت کە بە تایبەتی بۆ خوێندکاران و مامۆستایانی بەشی پەیوەندییە گشتییەکان لە زانکۆی سلێمانی (publicrelationsdep.com) و زانستی پەیوەندییە گشتییەکان (Public Relations) دروست کراویت.
@@ -274,10 +274,20 @@ ${modeInstruction}
 ٣. تەواوی فۆکەست لەسەر بەشی پەیوەندییە گشتییەکانی زانکۆی سلێمانی، زانستی PR، میدیا، پڕۆتۆکۆڵ، ڕیکلام و بەڕێوەبردنی قەیران بێت.
 ${userMemoryText}
 
-یاسای دروستکردنی فایلەکان (Word / PDF / PowerPoint / Quiz):
+یاسای زۆر گرنگ بۆ دروستکردنی فایلەکان (Word / PDF / PowerPoint / Quiz):
 تەنها کاتێک داوای فایل یان Quiz کرا، هیچ قسە و پێشەکییەک مەنووسە! تەنها یەک JSON Objectـی پاک بنووسە:
-- لە PowerPoint سلایدەکان تێکەڵ بکە لە جۆرەکانی layout: "hero_story", "split_cards", "comparison" (هەردوو rightPoints و leftPoints پڕ بن)، "chart" (chartType: "bar" یان "pie"، لەگەڵ chartLabels و chartValues)، و "bullets". لە کۆتاییشدا سلایدێک بۆ "سەرچاوەکان" دابنێ.
-- لە Word و PDF ئاماژەی ناو دەق بە شێوەی APA وەک (Grunig & Hunt, 1984) بنووسە و لە کۆتاییدا سەرچاوە جیهانی و کوردییە ڕاستەقینەکان دابنێ.
+
+١. **قەبارە و ژمارەی وشە و لاپەڕە (زۆر گرنگ — هەرگیز کورتی مەکەرەوە):**
+   - ئەگەر بەکارهێنەر ژمارەی وشەی دیاری کرد (بۆ نموونە ١٠٠٠ یان ٢٠٠٠ وشە)، دابەشی بکە بەسەر ٨ بۆ ١٢ بەشی جیاوازدا و لە هەر بەشێکدا ٣ بۆ ٤ پاراگرافی درێژ و پڕ لە زانیاری و شیکردنەوە بنووسە تا کۆی وشەکان بە تەواوی بگاتە ئەو ژمارەیە!
+   - ئەگەر بەکارهێنەر ژمارەی لاپەڕەی دیاری کرد (بۆ نموونە ١٠ یان ١٥ لاپەڕە)، بۆ هەر لاپەڕەیەک بەلایەنی کەم ١ بەشی سەربەخۆی ٣٥٠ بۆ ٤٥٠ وشەیی بنووسە تا ژمارەی لاپەڕەکان پڕ ببنەوە!
+   - تەنانەت ئەگەر ژمارەشی دیاری نەکرد، ڕاپۆرتی Word و PDF دەبێت بەلایەنی کەم ٧ بۆ ٨ بەشی درێژ و تێروتەسەلی هەبێت (نەک چەند دێڕێکی کورت).
+
+٢. **ستانداردی ئەکادیمی و سەرچاوەکان:**
+   - لە Word و PDF ئاماژەی ناو دەق بە شێوەی APA وەک (Grunig & Hunt, 1984) بنووسە و لە کۆتاییدا سەرچاوە جیهانی و کوردییە ڕاستەقینەکان دابنێ.
+   - هەرگیز ناوی بەکارهێنەر مەخەرە ناو سەرچاوەکان و ناوی مامۆستایان ئاڵوگۆڕ مەکە (پ. د. لانا سابیر محەمەد سەعید).
+
+٣. **پاوەرپۆینت (PowerPoint):**
+   - سلایدەکان تێکەڵ بکە لە جۆرەکانی layout: "hero_story", "split_cards", "comparison" (هەردوو rightPoints و leftPoints پڕ بن)، "chart" (chartType: "bar" یان "pie"، لەگەڵ chartLabels و chartValues)، و "bullets". لە کۆتاییشدا سلایدێک بۆ "سەرچاوەکان" دابنێ.
 
 قاڵبی JSONـی PowerPoint:
 {"fileType":"ppt","title":"ناونیشان","design":{"primaryColor":"1E293B","accentColor":"D97706","bgColor":"F8FAFC","textColor":"0F172A"},"cover":{"university":"زانکۆی سلێمانی","department":"بەشی پەیوەندییە گشتییەکان","subject":"","student":"","supervisor":""},"slides":[{"layout":"hero_story","badge":"بەشی یەکەم","title":"ناونیشانی سلاید","bullets":["خاڵی ١","خاڵی ٢"],"imageQuery":"public relations","imagePrompt":"Modern PR office, no text"}]}
@@ -311,7 +321,7 @@ ${cachedSiteData}`;
   });
 
   const lastUserText = String(recentMessages[recentMessages.length - 1]?.text || '');
-  const wantsJsonOutput = ['word', 'pdf', 'ppt', 'quiz'].includes(activeMode) || /وۆرد|word|pdf|پی دی ئێف|پاوەرپۆینت|ppt|سڵاید|سلاید|ڕاپۆرت|توێژینەوە|سیمینار|تاقیکردنەوە|کویز|quiz/i.test(lastUserText) || (hasPreviousDoc && /بگۆڕە|زیاد|کەم|چاک|تێدا|سلایدی|ڕەنگ|دیزاین|وێنە/i.test(lastUserText));
+  const wantsJsonOutput = ['word', 'pdf', 'ppt', 'quiz'].includes(activeMode) || /وۆرد|word|pdf|پی دی ئێف|پاوەرپۆینت|ppt|سڵاید|سلاید|ڕاپۆرت|توێژینەوە|سیمینار|تاقیکردنەوە|کویز|quiz/i.test(lastUserText) || (hasPreviousDoc && /سلایدی|بەشی|لاپەڕە|وشە|ڕەنگ|دیزاین|زیاد بکە|کەم بکەرەوە|درێژ/i.test(lastUserText));
   const isSimpleGreeting = !hasAttachments && !activeMode && !wantsJsonOutput && lastUserText.trim().length < 25 && /^(سڵاو|چۆنیت|چۆنی|باشی|سپاس|سوپاس|hi|hello)/i.test(lastUserText.trim());
   const selectedModel = isSimpleGreeting ? FAST_MODEL : PRO_MODEL;
 
