@@ -284,15 +284,6 @@ function editUserProfile() {
   }
   updateProfileButton(); if (!history.length) newChat();
 }
-function extractAndSaveUserProfile(text) {
-  const m1 = text.match(/(?:من\s+)?ناوم\s+([^\n،,.؟!]+?)(?:\s+ـە|\s+ە|\s+و\s+|\s+خوێندکار|$)/);
-  const m2 = text.match(/^من\s+([^\n،,.؟!]+?)(?:\s+م|\s+ـم|\s+و\s+|\s+خوێندکار|$)/);
-  let name = m1?.[1] ? m1[1].trim().replace(/(?:ـە|ە)$/, '') : (m2?.[1] && !/پرسیار|ڕاپۆرت|وێنە|سڵاو|چۆن|کێ/.test(m2[1])) ? m2[1].trim().replace(/(?:ـم|م)$/, '') : '';
-  if (name.length >= 2 && name.length <= 40) { userProfile = userProfile || {}; userProfile.name = norm(name.trim()); }
-  const st = text.match(/(قۆناغی\s+[^\n،,.؟!]+)/);
-  if (st && userProfile) userProfile.info = norm(st[1].trim());
-  if (userProfile?.name) { localStorage.setItem('pr_user_profile', JSON.stringify(userProfile)); updateProfileButton(); }
-}
 
 const getWelcomeMessage = () => userProfile?.name ? `سڵاو ${userProfile.name}! من زانام، تایبەتم بە بەشی پەیوەندییە گشتییەکان، چۆن دەتوانم یارمەتیت بدەم؟` : 'سڵاو من زانام تایبەتم بە بەشی پەیوەندییە گشتییەکان چۆن دەتوانم یارمەتیت بدەم؟';
 
@@ -794,7 +785,6 @@ f.onsubmit = async e => {
   const prompt = text || 'ئەم هاوپێچانەم بۆ شی بکەرەوە', atts = [...currentAttachments], mode = selectedMode;
   const upUrls = atts.filter(a => a.type === 'image' && a.previewUrl).map(a => a.previewUrl);
   if (upUrls.length) lastSessionImages = upUrls;
-  extractAndSaveUserProfile(prompt);
   q.value = ''; q.style.height = 'auto'; clearAttachment(); clearToolMode(); q.blur(); b.disabled = true;
 
   add('user', prompt, atts); history.push({ role: 'user', text: prompt }); saveSessions();
