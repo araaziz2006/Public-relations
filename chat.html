@@ -222,6 +222,13 @@ async function installApp() { if (!deferredPrompt) return; deferredPrompt.prompt
 let sessions = JSON.parse(localStorage.getItem('pr_chats') || '[]');
 let savedArchive = JSON.parse(localStorage.getItem('pr_files_archive') || '[]');
 let userProfile = JSON.parse(localStorage.getItem('pr_user_profile') || 'null');
+
+// پاککردنەوەی ناوی هەڵەی خەزنکراوی پێشوو
+if (userProfile && userProfile.name && (userProfile.name.includes('وشە') || userProfile.name.includes('وتم') || userProfile.name.length > 25)) {
+  userProfile = { name: 'ئارا', info: 'قۆناغی دووەم' };
+  localStorage.setItem('pr_user_profile', JSON.stringify(userProfile));
+}
+
 let currentId = Date.now(), history = [], currentAttachments = [], selectedMode = '', selectedModeLabel = '', lastSessionImages = [];
 const generatedFiles = {}, prebuiltFiles = {};
 
@@ -544,12 +551,17 @@ async function injectPowerPointMotion(rawBlob) {
   try {
     const zip = await JSZip.loadAsync(rawBlob);
     const files = Object.keys(zip.files).filter(f => /^ppt\/slides\/slide\d+\.xml$/.test(f));
-    const trans = ['<p:transition spd="med"><p:push dir="l"/></p:transition>', '<p:transition spd="med"><p:wipe dir="l"/></p:transition>', '<p:transition spd="med"><p:cover dir="l"/></p:transition>', '<p:transition spd="med"><p:fade/></p:transition>'];
+    const trans = [
+      '<p:transition spd="med"><p:push dir="l"/></p:transition>',
+      '<p:transition spd="med"><p:wipe dir="l"/></p:transition>',
+      '<p:transition spd="med"><p:cover dir="l"/></p:transition>',
+      '<p:transition spd="med"><p:fade/></p:transition>'
+    ];
     for (let i = 0; i < files.length; i++) {
       let xml = await zip.file(files[i]).async('string');
-      const ids = [...xml.matchAll(/<p:cNvPr\s+id="(\d+)"/g)].map(m => +m[1]).filter(n => n > 1);
-      const timing = (ids.length && ids.length <= 16) ? `<p:timing><p:tnLst><p:par><p:ctn id="1" dur="indefinite" restart="never" nodeType="tmRoot"><p:childTnLst><p:seq concurrent="1" nextAc="seek"><p:ctn id="2" dur="indefinite" nodeType="mainSeq"><p:childTnLst>${ids.map((spid, idx) => `<p:par><p:ctn id="${20+idx*3}" presetID="10" presetClass="entr" presetSubtype="0" fill="hold" nodeType="${idx===0?'afterEffect':'withEffect'}"><p:stCondLst><p:cond delay="${idx*140}"/></p:stCondLst><p:childTnLst><p:set><p:cBhvr><p:cTn id="${21+idx*3}" dur="1" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst></p:cTn><p:tgtEl><p:spTgt spid="${spid}"/></p:tgtEl><p:attrNameLst><p:attrName>style.visibility</p:attrName></p:attrNameLst></p:cBhvr><p:to><p:strVal val="visible"/></p:to></p:set><p:animEffect transition="in" filter="wipe(left)"><p:cBhvr><p:cTn id="${22+idx*3}" dur="450"/><p:tgtEl><p:spTgt spid="${spid}"/></p:tgtEl></p:cBhvr></p:animEffect></p:childTnLst></p:ctn></p:par>`).join('')}</p:childTnLst></p:ctn><p:prevCondLst><p:cond evt="onPrev" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:prevCondLst><p:nextCondLst><p:cond evt="onNext" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:nextCondLst></p:seq></p:childTnLst></p:ctn></p:par></p:tnLst></p:timing>` : '';
-      if (xml.includes('</p:sld>')) zip.file(files[i], xml.replace('</p:sld>', `${trans[i % trans.length]}${timing}</p:sld>`));
+      if (xml.includes('</p:sld>')) {
+        zip.file(files[i], xml.replace('</p:sld>', `${trans[i % trans.length]}</p:sld>`));
+      }
     }
     return await zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' });
   } catch { return rawBlob; }
