@@ -1,6 +1,6 @@
 const SITE_PAGES = [
-  'https://publicrelationsdep.com',
   'https://publicrelationsdep.com/staff.html',
+  'https://publicrelationsdep.com',
   'https://publicrelationsdep.com/about.html',
   'https://publicrelationsdep.com/activities.html'
 ];
@@ -10,18 +10,16 @@ const FAST_MODEL = 'gemini-3.5-flash-lite';
 
 let cachedSiteData = '';
 let lastFetchTime = 0;
-let isFetchingSite = false;
 
-function refreshSiteContentInBackground() {
+async function ensureSiteContent() {
   const ONE_HOUR = 60 * 60 * 1000;
-  if (isFetchingSite || (cachedSiteData && (Date.now() - lastFetchTime < ONE_HOUR))) return;
-  isFetchingSite = true;
+  if (cachedSiteData && (Date.now() - lastFetchTime < ONE_HOUR)) return cachedSiteData;
 
-  Promise.all(SITE_PAGES.map(async (url) => {
+  const results = await Promise.all(SITE_PAGES.map(async (url) => {
     try {
       const response = await fetch(url, {
         headers: { 'User-Agent': 'Mozilla/5.0 (compatible; PRBot/1.0)' },
-        signal: AbortSignal.timeout(2500)
+        signal: AbortSignal.timeout(5000)
       });
       if (response.ok) {
         const html = await response.text();
@@ -31,27 +29,26 @@ function refreshSiteContentInBackground() {
           .replace(/<[^>]+>/g, ' ')
           .replace(/\s+/g, ' ')
           .trim();
-        return `\n--- زانیاری لە ${url} ---\n${cleanText.slice(0, 4500)}\n`;
+        return `\n--- زانیاری لە ${url} ---\n${cleanText.slice(0, 7000)}\n`;
       }
     } catch (err) {}
     return '';
-  })).then((results) => {
-    const joined = results.join('');
-    if (joined) {
-      cachedSiteData = joined;
-      lastFetchTime = Date.now();
-    }
-  }).finally(() => {
-    isFetchingSite = false;
-  });
+  }));
+
+  const joined = results.join('');
+  if (joined) {
+    cachedSiteData = joined;
+    lastFetchTime = Date.now();
+  }
+  return cachedSiteData;
 }
 
 async function searchRealImageBase64(query) {
   try {
-    const searchUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(query + ' filetype:bitmap')}&gsrnamespace=6&gsrlimit=4&prop=imageinfo&iiprop=url&iiurlwidth=800&format=json&origin=*`;
+    const searchUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(query + ' filetype:bitmap')}&gsrnamespace=6&gsrlimit=5&prop=imageinfo&iiprop=url&iiurlwidth=800&format=json&origin=*`;
     const res = await fetch(searchUrl, {
       headers: { 'User-Agent': 'ZanaPRBot/1.0 (https://publicrelationsdep.com)' },
-      signal: AbortSignal.timeout(4500)
+      signal: AbortSignal.timeout(5000)
     });
     if (!res.ok) return null;
     const data = await res.json();
@@ -59,7 +56,7 @@ async function searchRealImageBase64(query) {
     for (const p of pages) {
       const thumbUrl = p.imageinfo?.[0]?.thumburl || p.imageinfo?.[0]?.url;
       if (thumbUrl && /\.(jpg|jpeg|png)$/i.test(thumbUrl)) {
-        const imgRes = await fetch(thumbUrl, { signal: AbortSignal.timeout(4500) });
+        const imgRes = await fetch(thumbUrl, { signal: AbortSignal.timeout(5000) });
         if (imgRes.ok) {
           const ab = await imgRes.arrayBuffer();
           if (ab.byteLength > 8000 && ab.byteLength < 3000000) {
@@ -74,16 +71,10 @@ async function searchRealImageBase64(query) {
 }
 
 const handler = async (req, res) => {
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method not allowed' });
-  }
+  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
   const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
-    return res.status(500).json({ error: 'GEMINI_API_KEY لە Vercel دانەنراوە' });
-  }
-
-  refreshSiteContentInBackground();
+  if (!apiKey) return res.status(500).json({ error: 'GEMINI_API_KEY لە Vercel دانەنراوە' });
 
   const body = req.body || {};
   const { messages = [], action = 'chat', activeMode = '', prompt = '', searchQuery = '', userProfile = null, attachments = [], audio = null } = body;
@@ -103,8 +94,7 @@ const handler = async (req, res) => {
         })
       });
       const trData = await trRes.json();
-      const transcript = trData.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
-      return res.status(200).json({ text: transcript });
+      return res.status(200).json({ text: trData.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '' });
     } catch (e) {
       return res.status(500).json({ error: 'هەڵە لە خوێندنەوەی دەنگ: ' + e.message });
     }
@@ -226,10 +216,7 @@ const handler = async (req, res) => {
         }
       }
 
-      if (!finalBase64) {
-        return res.status(502).json({ error: 'سێرڤەری وێنە لەم چرکەیەدا سەرقاڵە، تکایە دووبارە هەوڵ بدەرەوە.' });
-      }
-
+      if (!finalBase64) return res.status(502).json({ error: 'سێرڤەری وێنە لەم چرکەیەدا سەرقاڵە، تکایە دووبارە هەوڵ بدەرەوە.' });
       return res.status(200).json({ image: `data:image/jpeg;base64,${finalBase64}`, overlayText: kurdishText });
     } catch (e) {
       return res.status(500).json({ error: 'هەڵە لە دروستکردنی وێنە: ' + e.message });
@@ -237,9 +224,9 @@ const handler = async (req, res) => {
   }
 
   const recentMessages = Array.isArray(messages) ? messages.slice(-12) : [];
-  if (!recentMessages.length) {
-    return res.status(400).json({ error: 'پەیامەکە بەتاڵە' });
-  }
+  if (!recentMessages.length) return res.status(400).json({ error: 'پەیامەکە بەتاڵە' });
+
+  const siteData = await ensureSiteContent();
 
   let userMemoryText = '';
   if (userProfile && (userProfile.name || userProfile.info)) {
@@ -272,23 +259,32 @@ ${modeInstruction}
 ٣. تەواوی فۆکەست لەسەر بەشی پەیوەندییە گشتییەکانی زانکۆی سلێمانی، زانستی PR، میدیا، پڕۆتۆکۆڵ، ڕیکلام و بەڕێوەبردنی قەیران بێت.
 ${userMemoryText}
 
-یاسای زۆر گرنگ بۆ دروستکردنی فایلەکان (Word / PDF / PowerPoint / Quiz):
+یاسای زۆر گرنگ و ئەکادیمی بۆ دروستکردنی فایلەکان (Word / PDF / PowerPoint / Quiz):
 تەنها کاتێک داوای فایل یان Quiz کرا، هیچ قسە و پێشەکییەک مەنووسە! تەنها یەک JSON Objectـی پاک بنووسە:
 
-١. **قەبارە و ژمارەی وشە و لاپەڕە (زۆر گرنگ — هەرگیز کورتی مەکەرەوە):**
-   - ئەگەر بەکارهێنەر ژمارەی وشەی دیاری کرد (بۆ نموونە ١٠٠٠ یان ٢٠٠٠ وشە)، دابەشی بکە بەسەر ٨ بۆ ١٢ بەشی جیاوازدا و لە هەر بەشێکدا ٣ بۆ ٤ پاراگرافی درێژ و پڕ لە زانیاری و شیکردنەوە بنووسە تا کۆی وشەکان بە تەواوی بگاتە ئەو ژمارەیە!
-   - ئەگەر بەکارهێنەر ژمارەی لاپەڕەی دیاری کرد (بۆ نموونە ١٠ یان ١٥ لاپەڕە)، بۆ هەر لاپەڕەیەک بەلایەنی کەم ١ بەشی سەربەخۆی ٣٥٠ بۆ ٤٥٠ وشەیی بنووسە تا ژمارەی لاپەڕەکان پڕ ببنەوە!
-   - تەنانەت ئەگەر ژمارەشی دیاری نەکرد، ڕاپۆرتی Word و PDF دەبێت بەلایەنی کەم ٧ بۆ ٨ بەشی درێژ و تێروتەسەلی هەبێت (نەک چەند دێڕێکی کورت).
+١. **ناوی مامۆستای وانە / سەرپەرشتیار (\`supervisor\`) — زۆر گرنگ:**
+   - سەیری بەشی زانیارییەکانی ستاف (\`staff.html\`) لە خوارەوە بکە؛ ئەگەر ناوی مامۆستای ئەو وانە دیاریکراوەت (بۆ نموونە فۆتۆگرافی، پڕۆتۆکۆڵ، ڕیکلام...) تێدابوو، ناوی ڕاستەقینەی ئەو مامۆستایە بنووسە.
+   - ئەگەر بەکارهێنەر ناوی سەرپەرشتیاری نەنووسیبوو و لە لیستەکەدا ناوی مامۆستای ئەو وانەیەت نەدۆزییەوە، خانەی \`"supervisor"\` بە **بەتاڵی (\`""\`)** بهێڵەرەوە! **بە هیچ شێوەیەک ناوی سەرۆکی بەش (پ. د. لانا سابیر) مەخەرە جێگەی مامۆستای وانەکان!**
 
-٢. **ستانداردی ئەکادیمی و سەرچاوەکان:**
-   - لە Word و PDF ئاماژەی ناو دەق بە شێوەی APA وەک (Grunig & Hunt, 1984) بنووسە و لە کۆتاییدا سەرچاوە جیهانی و کوردییە ڕاستەقینەکان دابنێ.
-   - هەرگیز ناوی بەکارهێنەر مەخەرە ناو سەرچاوەکان و ناوی مامۆستایان ئاڵوگۆڕ مەکە (پ. د. لانا سابیر محەمەد سەعید).
+٢. **قەدەغەکردنی ناوی زانا لە ناو فایلەکاندا:**
+   - لە کۆتایی هیچ سیمینار و ڕاپۆرتێکدا هەرگیز مەنووسە «دروستکراوە لەلایەن زانا AI» یان ناوی زیرەکی دەستکرد؛ فایلەکە دەبێت وەک بەرهەمێکی ئەکادیمیی تەواو پیشەیی خوێندکار دەربکەوێت.
 
-٣. **پاوەرپۆینت (PowerPoint):**
-   - سلایدەکان تێکەڵ بکە لە جۆرەکانی layout: "hero_story", "split_cards", "comparison" (هەردوو rightPoints و leftPoints پڕ بن)، "chart" (chartType: "bar" یان "pie"، لەگەڵ chartLabels و chartValues)، و "bullets". لە کۆتاییشدا سلایدێک بۆ "سەرچاوەکان" دابنێ.
+٣. **ستانداردی سەرچاوەکان (References) بە شێوەی APA:**
+   - هەرگیز سەرچاوەی خەیاڵی و بێسەروبەر دروست مەکە! تەنها سەرچاوە زانستییە ڕاستەقینە و ناسراوەکانی بواری PR و فۆتۆگرافی و میدیا بنووسە و لە سەرەتای هەر سەرچاوەیەکدا ژمارەی ڕیزبەندی (\`1.\`, \`2.\`, \`3.\`) دابنێ، بۆ نموونە:
+     \`1. Grunig, J. E., & Hunt, T. (1984). Managing Public Relations. Holt, Rinehart and Winston.\`
+     \`2. Cutlip, S. M., Center, A. H., & Broom, G. M. (2006). Effective Public Relations (9th ed.). Pearson Prentice Hall.\`
+     \`3. Sontag, S. (1977). On Photography. Farrar, Straus and Giroux.\`
+     \`4. Rose, G. (2016). Visual Methodologies: An Introduction to Researching with Visual Materials (4th ed.). SAGE Publications.\`
+   - لە کۆتایی پاوەرپۆینتدا سلایدێکی تایبەت بە ناونیشانی **"سەرچاوەکان"** دابنێ کە ٣ بۆ ٤ سەرچاوەی ئەکادیمیی ڕاستەقینەی تێدابێت.
+
+٤. **قەبارە و ژمارەی وشە و لاپەڕە:**
+   - ئەگەر ژمارەی وشە یان لاپەڕە دیاری کرا، دابەشی بکە بەسەر ٨ بۆ ١٢ بەشدا و لە هەر بەشێکدا ٣ بۆ ٤ پاراگرافی درێژ بنووسە تا بە تەواوی پڕ ببێتەوە.
+
+٥. **پاوەرپۆینت (PowerPoint):**
+   - سلایدەکان تێکەڵ بکە لە جۆرەکانی layout: \`"hero_story"\`, \`"split_cards"\`, \`"comparison"\` (دەبێت هەردوو \`rightPoints\` و \`leftPoints\` پڕ بن), \`"chart"\` (\`chartType\`: \`"bar"\` یان \`"pie"\`, لەگەڵ \`chartLabels\` و \`chartValues\` و \`bullets\`), و \`"bullets"\`.
 
 قاڵبی JSONـی PowerPoint:
-{"fileType":"ppt","title":"ناونیشان","design":{"primaryColor":"1E293B","accentColor":"D97706","bgColor":"F8FAFC","textColor":"0F172A"},"cover":{"university":"زانکۆی سلێمانی","department":"بەشی پەیوەندییە گشتییەکان","subject":"","student":"","supervisor":""},"slides":[{"layout":"hero_story","badge":"بەشی یەکەم","title":"ناونیشانی سلاید","bullets":["خاڵی ١","خاڵی ٢"],"imageQuery":"public relations","imagePrompt":"Modern PR office, no text"}]}
+{"fileType":"ppt","title":"ناونیشان","design":{"primaryColor":"1E293B","accentColor":"D97706","bgColor":"F8FAFC","textColor":"0F172A"},"cover":{"university":"زانکۆی سلێمانی","department":"بەشی پەیوەندییە گشتییەکان","subject":"","student":"","supervisor":""},"slides":[{"layout":"hero_story","badge":"بەشی یەکەم","title":"ناونیشانی سلاید","bullets":["خاڵی ١","خاڵی ٢"],"imageQuery":"public relations photography","imagePrompt":"Modern PR photography, no text"}]}
 
 قاڵبی JSONـی Word و PDF:
 {"fileType":"pdf","title":"ناونیشان","design":{"primaryColor":"1E3A8A","accentColor":"D97706","bgColor":"F8FAFC","textColor":"1E293B","coverStyle":"modern"},"cover":{"university":"زانکۆی سلێمانی","department":"بەشی پەیوەندییە گشتییەکان","subject":"","student":"","supervisor":"","year":"٢٠٢٦"},"sections":[{"heading":"پێشەکی","content":"..."},{"heading":"سەرچاوەکان","content":"1. ..."}]}
@@ -299,7 +295,9 @@ ${userMemoryText}
 زانیاری بنەڕەتی (تەنها کاتێک پرسیار کرا کێ دروستی کردوویت بەکاری بهێنە):
 - دروستکەری سایتی بەشی پەیوەندییە گشتییەکان و زانا: ئارا عەزیز، خوێندکاری قۆناغی دووەم لە بەشی پەیوەندییە گشتییەکان لە زانکۆی سلێمانی.
 - سەرۆکی بەش: پ. د. لانا سابیر محەمەد سەعید.
-${cachedSiteData}`;
+
+زانیارییەکانی ناو سایت و ستافی بەش:
+${siteData}`;
 
   const contents = recentMessages.map((m, index) => {
     const isLast = index === recentMessages.length - 1;
