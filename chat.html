@@ -448,6 +448,7 @@ function renderQuizCard(container, rawData) {
   container.innerHTML = ''; container.append(card);
 }
 
+// پارسەری پارێزراو کە ژمارە کوردییەکان دەگۆڕێت بۆ ئینگلیزی تا هەرگیز Invalid number ڕوونەدات
 function safeParseJson(raw) {
   let clean = raw.trim();
   const bm = clean.match(/```(?:json)?\s*([\s\S]*?)\s*```/);
@@ -456,15 +457,22 @@ function safeParseJson(raw) {
     const ki = clean.indexOf('"fileType"'), st = ki !== -1 ? clean.lastIndexOf('{', ki) : clean.indexOf('{'), en = clean.lastIndexOf('}');
     if (st !== -1 && en > st) clean = clean.slice(st, en + 1);
   }
-  try { return JSON.parse(clean); } catch {
-    let inS = false, esc = false, fix = '';
-    for (const ch of clean) {
-      if (esc) { fix += ch; esc = false; continue; }
-      if (ch === '\\') { fix += ch; esc = true; continue; }
-      if (ch === '"') { inS = !inS; fix += ch; continue; }
-      fix += inS ? (ch === '\n' ? '\\n' : ch === '\r' ? '' : ch) : (/[٠-٩]/.test(ch) ? '٠١٢٣٤٥٦٧٨٩'.indexOf(ch) : ch);
+  let inS = false, escCh = false, fix = '';
+  for (const ch of clean) {
+    if (escCh) { fix += ch; escCh = false; continue; }
+    if (ch === '\\') { fix += ch; escCh = true; continue; }
+    if (ch === '"') { inS = !inS; fix += ch; continue; }
+    if (inS) {
+      fix += (ch === '\n' ? '\\n' : ch === '\r' ? '' : ch);
+    } else {
+      if (/[٠-٩]/.test(ch)) fix += '٠١٢٣٤٥٦٧٨٩'.indexOf(ch);
+      else if (/[٠-٩]/.test(ch)) fix += '٠١٢٣٤٥٦٧٨٩'.indexOf(ch);
+      else fix += ch;
     }
-    return JSON.parse(fix.replace(/,\s*([}\]])/g, '$1'));
+  }
+  fix = fix.replace(/,\s*([}\]])/g, '$1');
+  try { return JSON.parse(fix); } catch {
+    return JSON.parse(clean);
   }
 }
 
@@ -487,7 +495,7 @@ function parseMixedLine(line, idx = 0) {
 
 async function fetchSlideImageBase64(searchQuery, prompt) {
   try {
-    const ctrl = new AbortController(), tm = setTimeout(() => ctrl.abort(), 11000);
+    const ctrl = new AbortController(), tm = setTimeout(() => ctrl.abort(), 14000);
     const res = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctrl.signal, body: JSON.stringify({ action: 'slide_image', searchQuery: searchQuery || '', prompt: prompt || '' }) });
     clearTimeout(tm); return res.ok ? (await res.json()).image || null : null;
   } catch { return null; }
@@ -625,14 +633,32 @@ async function buildPptBlob(rawData) {
     }
   }
 
-  let uCur = 0, wCnt = 0;
-  const imgs = await Promise.all(slides.map(sl => {
+  // هێنانی وێنە بۆ هەموو سلایدەکانی ناوەڕۆک بەبێ جیاوازی
+  let uCur = 0;
+  const imgs = new Array(slides.length).fill(null);
+  const fetchTasks = [];
+
+  slides.forEach((sl, i) => {
     const isRef = /سەرچاوە|references/i.test(sl.title || '');
-    if (sl.layout === 'comparison' || sl.layout === 'chart' || isRef) return null;
-    if (upImgs.length > 0) return uCur < upImgs.length ? upImgs[uCur++] : null;
-    if (wCnt >= 6) return null; wCnt++;
-    return fetchSlideImageBase64(sl.imageQuery || data.title, sl.imagePrompt || `Modern editorial photography about ${sl.title}, no text`);
-  }));
+    if (sl.layout === 'comparison' || sl.layout === 'chart' || isRef) return;
+    if (upImgs.length > 0) {
+      if (uCur < upImgs.length) imgs[i] = upImgs[uCur++];
+    } else {
+      fetchTasks.push({
+        idx: i,
+        q: sl.imageQuery || `${data.title} ${sl.title}`,
+        p: sl.imagePrompt || `Modern editorial photography about ${sl.title}, high quality, no text`
+      });
+    }
+  });
+
+  // دابەشکردنی داواکارییەکانی وێنە بە گرووپی ٤ دانەیی تا هەموو سلایدەکان وێنەی خۆیان وەربگرن
+  for (let b = 0; b < fetchTasks.length; b += 4) {
+    const batch = fetchTasks.slice(b, b + 4);
+    await Promise.all(batch.map(async item => {
+      imgs[item.idx] = await fetchSlideImageBase64(item.q, item.p);
+    }));
+  }
 
   const s1 = pptx.addSlide(), cImg = imgs.find(Boolean), meta = [cov.subject && `وانە: ${cov.subject}`, cov.student && `ئامادەکردنی: ${cov.student}`, cov.supervisor && `سەرپەرشتیار: ${cov.supervisor}`].filter(Boolean);
   s1.background = { color: theme.primary };
