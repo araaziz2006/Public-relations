@@ -222,11 +222,9 @@ async function installApp() { if (!deferredPrompt) return; deferredPrompt.prompt
 let sessions = JSON.parse(localStorage.getItem('pr_chats') || '[]');
 let savedArchive = JSON.parse(localStorage.getItem('pr_files_archive') || '[]');
 let userProfile = JSON.parse(localStorage.getItem('pr_user_profile') || 'null');
-
-// پاککردنەوەی ناوی هەڵەی خەزنکراوی پێشوو
 if (userProfile && userProfile.name && (userProfile.name.includes('وشە') || userProfile.name.includes('وتم') || userProfile.name.length > 25)) {
-  userProfile = { name: 'ئارا', info: 'قۆناغی دووەم' };
-  localStorage.setItem('pr_user_profile', JSON.stringify(userProfile));
+  userProfile = null;
+  localStorage.removeItem('pr_user_profile');
 }
 
 let currentId = Date.now(), history = [], currentAttachments = [], selectedMode = '', selectedModeLabel = '', lastSessionImages = [];
@@ -488,10 +486,57 @@ function parseMixedLine(line, idx = 0) {
 
 async function fetchSlideImageBase64(searchQuery, prompt) {
   try {
-    const ctrl = new AbortController(), tm = setTimeout(() => ctrl.abort(), 9000);
+    const ctrl = new AbortController(), tm = setTimeout(() => ctrl.abort(), 11000);
     const res = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctrl.signal, body: JSON.stringify({ action: 'slide_image', searchQuery: searchQuery || '', prompt: prompt || '' }) });
     clearTimeout(tm); return res.ok ? (await res.json()).image || null : null;
   } catch { return null; }
+}
+
+// کێشانی چارت و گرافیکی ئاماری وەک وێنەی PNG تا لە هەموو مۆبایل و ئایفۆنێکدا بە ڕوونی دەربکەوێت
+function renderChartToPng(sl, theme) {
+  const labels = (sl.chartLabels || []).map(String), values = (sl.chartValues || []).map(v => +v || 0);
+  if (!labels.length || labels.length !== values.length) return null;
+  const c = document.createElement('canvas'); c.width = 760; c.height = 520;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, c.width, c.height);
+  const colors = [`#${theme.primary}`, `#${theme.accent}`, '#1C6B45', '#0284C7', '#7C3AED', '#DC2626'];
+  const total = values.reduce((a, b) => a + b, 0) || 1;
+
+  if (sl.chartType === 'pie') {
+    const cx = 230, cy = 260, r = 175; let start = -Math.PI / 2;
+    values.forEach((v, i) => {
+      const slice = (v / total) * Math.PI * 2;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r, start, start + slice); ctx.closePath();
+      ctx.fillStyle = colors[i % colors.length]; ctx.fill();
+      ctx.lineWidth = 3; ctx.strokeStyle = '#FFFFFF'; ctx.stroke();
+      start += slice;
+    });
+    labels.forEach((lbl, i) => {
+      const y = 95 + i * 68;
+      ctx.fillStyle = colors[i % colors.length]; ctx.fillRect(450, y, 26, 26);
+      ctx.fillStyle = '#0F172A'; ctx.font = 'bold 21px "Noto Kufi Arabic", sans-serif'; ctx.textAlign = 'left';
+      const pct = Math.round((values[i] / total) * 100);
+      ctx.fillText(`${lbl} (${pct}%)`, 488, y + 20, 255);
+    });
+  } else {
+    const maxV = Math.max(...values, 1), padL = 65, padR = 35, padT = 45, padB = 95;
+    const chartW = c.width - padL - padR, chartH = c.height - padT - padB;
+    ctx.strokeStyle = '#E2E8F0'; ctx.lineWidth = 2;
+    for (let g = 0; g <= 4; g++) {
+      const gy = padT + (chartH / 4) * g;
+      ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(c.width - padR, gy); ctx.stroke();
+    }
+    const barW = Math.min(85, (chartW / labels.length) * 0.55), gap = chartW / labels.length;
+    values.forEach((v, i) => {
+      const bh = (v / maxV) * (chartH - 25), bx = padL + i * gap + (gap - barW) / 2, by = padT + chartH - bh;
+      ctx.fillStyle = colors[i % colors.length]; ctx.fillRect(bx, by, barW, bh);
+      ctx.fillStyle = '#0F172A'; ctx.font = 'bold 21px "Noto Kufi Arabic", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(String(v), bx + barW / 2, by - 10);
+      ctx.font = 'bold 18px "Noto Kufi Arabic", sans-serif';
+      ctx.fillText(labels[i], bx + barW / 2, padT + chartH + 34, gap - 10);
+    });
+  }
+  return c.toDataURL('image/png');
 }
 
 async function applyKurdishTextToImage(url, txt) {
@@ -574,7 +619,7 @@ async function buildPptBlob(rawData) {
   let slides = [...(data.slides || [])], upImgs = Array.isArray(data.userImages) ? data.userImages : [];
 
   if (upImgs.length > 0) {
-    const elig = slides.filter(s => s.layout !== 'comparison' && s.layout !== 'chart').length;
+    const elig = slides.filter(s => s.layout !== 'comparison' && s.layout !== 'chart' && !/سەرچاوە/.test(s.title || '')).length;
     for (let m = 0; m < upImgs.length - elig; m++) {
       slides.splice(Math.max(0, slides.length - 1), 0, { layout: 'hero_story', badge: `دیمەنی ${elig + m + 1}`, title: `${data.title} — بەشی ${elig + m + 1}`, bullets: ['بەردەوامیی چیرۆک و ڕووداوە سەرەکییەکان', 'ڕۆڵی پەیوەندی و هاوکاری لە ژینگەی زانکۆدا'] });
     }
@@ -582,10 +627,11 @@ async function buildPptBlob(rawData) {
 
   let uCur = 0, wCnt = 0;
   const imgs = await Promise.all(slides.map(sl => {
-    if (sl.layout === 'comparison' || sl.layout === 'chart') return null;
+    const isRef = /سەرچاوە|references/i.test(sl.title || '');
+    if (sl.layout === 'comparison' || sl.layout === 'chart' || isRef) return null;
     if (upImgs.length > 0) return uCur < upImgs.length ? upImgs[uCur++] : null;
-    if (wCnt >= 3) return null; wCnt++;
-    return fetchSlideImageBase64(sl.imageQuery || data.title, sl.imagePrompt || `Modern editorial illustration about ${data.title}, no text`);
+    if (wCnt >= 6) return null; wCnt++;
+    return fetchSlideImageBase64(sl.imageQuery || data.title, sl.imagePrompt || `Modern editorial photography about ${sl.title}, no text`);
   }));
 
   const s1 = pptx.addSlide(), cImg = imgs.find(Boolean), meta = [cov.subject && `وانە: ${cov.subject}`, cov.student && `ئامادەکردنی: ${cov.student}`, cov.supervisor && `سەرپەرشتیار: ${cov.supervisor}`].filter(Boolean);
@@ -614,11 +660,22 @@ async function buildPptBlob(rawData) {
   slides.forEach((sl, idx) => {
     const slide = pptx.addSlide(); slide.background = { color: theme.bg };
     const imgData = imgs[idx], hasImg = Boolean(imgData);
+    const isRef = /سەرچاوە|references/i.test(sl.title || '');
     const isComp = sl.layout === 'comparison' && sl.rightPoints?.length && sl.leftPoints?.length;
     const isChart = sl.layout === 'chart' && sl.chartLabels?.length && sl.chartLabels.length === sl.chartValues?.length;
-    const lay = isComp ? 'comparison' : isChart ? 'chart' : (sl.layout || (idx % 3 === 0 ? 'hero_story' : idx % 3 === 1 ? 'split_cards' : 'bullets'));
+    const lay = isRef ? 'references' : isComp ? 'comparison' : isChart ? 'chart' : (sl.layout || (idx % 3 === 0 ? 'hero_story' : idx % 3 === 1 ? 'split_cards' : 'bullets'));
 
-    if (lay === 'hero_story' && hasImg) {
+    if (lay === 'references') {
+      slide.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 10, h: 0.95, fill: { color: theme.primary } });
+      slide.addText(sl.title || 'سەرچاوەکان', { x: 0.5, y: 0.18, w: 9.0, h: 0.6, fontSize: 21, bold: true, align: 'right', color: 'FFFFFF' });
+      slide.addShape(pptx.ShapeType.roundRect, { x: 0.45, y: 1.22, w: 9.1, h: 3.95, rectRadius: 0.12, fill: { color: 'FFFFFF' }, line: { color: theme.accent, width: 1.4 } });
+      const refList = (sl.bullets || sl.rightPoints || []).map((b, ri) => {
+        const cleanRef = String(b).replace(/^[٠-٩0-9]+[\.\-\)]\s*/, '').trim();
+        const isEn = /[A-Za-z]/.test(cleanRef) && !/[\u0600-\u06FF]/.test(cleanRef);
+        return { text: `${ri + 1}. ${cleanRef}`, options: { align: isEn ? 'left' : 'right', fontSize: 13.5, color: '1E293B', breakLine: true, paraSpaceAfter: 12 } };
+      });
+      slide.addText(refList, { x: 0.7, y: 1.42, w: 8.6, h: 3.55, valign: 'top' });
+    } else if (lay === 'hero_story' && hasImg) {
       slide.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 4.35, h: 5.625, fill: { color: theme.primary } });
       slide.addImage({ data: imgData, x: 0.25, y: 0.25, w: 3.85, h: 5.125, sizing: { type: 'contain', w: 3.85, h: 5.125 } });
       slide.addShape(pptx.ShapeType.roundRect, { x: 7.45, y: 0.35, w: 2.1, h: 0.38, rectRadius: 0.18, fill: { color: theme.accent } });
@@ -663,10 +720,11 @@ async function buildPptBlob(rawData) {
     } else if (lay === 'chart') {
       slide.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 10, h: 0.95, fill: { color: theme.primary } });
       slide.addText(sl.title, { x: 0.5, y: 0.18, w: 9.0, h: 0.6, fontSize: 20, bold: true, align: 'right', color: 'FFFFFF' });
+      const chartPng = renderChartToPng(sl, theme);
       slide.addShape(pptx.ShapeType.roundRect, { x: 0.45, y: 1.22, w: 5.35, h: 3.95, rectRadius: 0.12, fill: { color: 'FFFFFF' }, line: { color: 'E2E8F0', width: 1 } });
-      slide.addChart(sl.chartType === 'pie' ? pptx.ChartType.pie : pptx.ChartType.bar, [{ name: sl.title, labels: sl.chartLabels.map(String), values: sl.chartValues.map(v => +v || 0) }], { x: 0.6, y: 1.35, w: 5.05, h: 3.7, chartColors: [theme.primary, theme.accent, '1C6B45', '0284C7'], showValue: true, showLegend: sl.chartType === 'pie', legendPos: 'b' });
+      if (chartPng) slide.addImage({ data: chartPng, x: 0.55, y: 1.32, w: 5.15, h: 3.75, sizing: { type: 'contain', w: 5.15, h: 3.75 } });
       slide.addShape(pptx.ShapeType.roundRect, { x: 6.0, y: 1.22, w: 3.55, h: 3.95, rectRadius: 0.12, fill: { color: 'FFFFFF' }, line: { color: theme.accent, width: 1.2 } });
-      slide.addText((sl.bullets || []).map(b => ({ text: b, options: { bullet: { type: 'bullet', code: '25C6' }, align: 'right', fontSize: 14.5, color: '1E293B', breakLine: true, paraSpaceAfter: 10 } })), { x: 6.15, y: 1.4, w: 3.25, h: 3.6, align: 'right', valign: 'top' });
+      slide.addText((sl.bullets || ['شیکردنەوەی ئاماری و دەرەنجامەکان']).map(b => ({ text: b, options: { bullet: { type: 'bullet', code: '25C6' }, align: 'right', fontSize: 14.5, color: '1E293B', breakLine: true, paraSpaceAfter: 10 } })), { x: 6.15, y: 1.4, w: 3.25, h: 3.6, align: 'right', valign: 'top' });
     } else {
       slide.addShape(pptx.ShapeType.roundRect, { x: 0.45, y: 0.35, w: 0.55, h: 0.5, rectRadius: 0.12, fill: { color: theme.accent } });
       slide.addText(`${idx + 1}`, { x: 0.45, y: 0.35, w: 0.55, h: 0.5, fontSize: 15, bold: true, align: 'center', valign: 'middle', color: 'FFFFFF' });
@@ -770,7 +828,7 @@ function renderFileCard(container, rawData, isNew = false) {
   const d = sanitizeFileData(rawData); container.classList.add('card-host');
   const id = 'file_' + Math.random().toString(36).slice(2, 9); generatedFiles[id] = d;
   if (isNew) saveToArchive(d);
-  const meta = d.fileType === 'ppt' ? ['P', 'فایلی PowerPoint بە دیزاینی مۆدێرن و جووڵەوە (.pptx)', '📊 کردنەوە لە PowerPoint', '🎨 ئامادەکردنی سلاید و جووڵەکان...'] : d.fileType === 'pdf' ? ['PDF', 'فایلی PDF قیاسی A4 (.pdf)', '📕 کردنەوەی PDF', '⏳ ئامادەکردنی فایل...'] : ['W', 'فایلی Word قیاسی A4 (.docx)', '📂 کردنەوە لە Word', '⏳ ئامادەکردنی فایل...'];
+  const meta = d.fileType === 'ppt' ? ['P', 'فایلی PowerPoint بە دیزاینی مۆدێرن و جووڵەوە (.pptx)', '📊 کردنەوە لە PowerPoint', '🎨 ئامادەکردنی سلاید و وێنەکان...'] : d.fileType === 'pdf' ? ['PDF', 'فایلی PDF قیاسی A4 (.pdf)', '📕 کردنەوەی PDF', '⏳ ئامادەکردنی فایل...'] : ['W', 'فایلی Word قیاسی A4 (.docx)', '📂 کردنەوە لە Word', '⏳ ئامادەکردنی فایل...'];
   const prev = d.sections ? d.sections.map(s => `<h4>${s.heading}</h4><p>${s.content}</p>`).join('') : (d.slides || []).map((s, i) => `<h4>سلایدی ${i+1}: ${s.title}</h4><ul>${(s.bullets || s.rightPoints || []).map(b => `<li>${b}</li>`).join('')}</ul>`).join('');
   container.innerHTML = `<div class="doc-card"><div class="doc-header"><div class="doc-icon ${d.fileType}">${meta[0]}</div><div><div class="doc-title">${d.title}</div><div class="doc-sub">${meta[1]}</div></div></div><div class="doc-actions"><button type="button" class="btn-open-app ${d.fileType}" id="btn_${id}" disabled onclick="openOrDownloadFile('${id}', this)">${meta[3]}</button><button type="button" class="btn-copy" onclick="copyFileText('${id}', this)">📋 کۆپی</button><button type="button" class="btn-preview" onclick="this.parentElement.nextElementSibling.classList.toggle('open')">👁️ خوێندنەوە</button></div><div class="preview-box">${prev}</div></div>`;
   prepareFileObject(id, d).finally(() => { const b = document.getElementById('btn_' + id); if (b) { b.innerHTML = meta[2]; b.disabled = false; } });
