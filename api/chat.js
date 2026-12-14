@@ -138,6 +138,16 @@ const handler = async (req, res) => {
         } catch (e) {}
       }
 
+      if (!finalBase64) {
+        const seed = Math.floor(Math.random() * 999999);
+        const fallbackUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(visualPrompt)}?width=800&height=600&seed=${seed}&nologo=true&model=flux`;
+        const fbRes = await fetch(fallbackUrl, { signal: AbortSignal.timeout(7000) });
+        if (fbRes.ok) {
+          const ab = await fbRes.arrayBuffer();
+          if (ab.byteLength > 10000) finalBase64 = Buffer.from(ab).toString('base64');
+        }
+      }
+
       if (finalBase64) return res.status(200).json({ image: `data:image/jpeg;base64,${finalBase64}`, source: 'ai' });
       return res.status(404).json({ error: 'وێنە نەدۆزرایەوە' });
     } catch (e) {
@@ -260,17 +270,17 @@ ${modeInstruction}
 ${userMemoryText}
 
 یاسای زۆر گرنگ و ئەکادیمی بۆ دروستکردنی فایلەکان (Word / PDF / PowerPoint / Quiz):
-تەنها کاتێک داوای فایل یان Quiz کرا، هیچ قسە و پێشەکییەک مەنووسە! تەنها یەک JSON Objectـی پاک بنووسە:
+تەنها کاتێک داوای فایل یان Quiz کرا، هیچ قسە و پێشەکییەک مەنووسە! تەنها یەک JSON Objectـی پاک بنووسە (ژمارەکانی ناو JSON هەمیشە بە ئینگلیزی 0-9 بنووسە نەک کوردی):
 
-١. **ناوی مامۆستای وانە / سەرپەرشتیار (\`supervisor\`) — زۆر گرنگ:**
-   - سەیری بەشی زانیارییەکانی ستاف (\`staff.html\`) لە خوارەوە بکە؛ ئەگەر ناوی مامۆستای ئەو وانە دیاریکراوەت (بۆ نموونە فۆتۆگرافی، پڕۆتۆکۆڵ، ڕیکلام...) تێدابوو، ناوی ڕاستەقینەی ئەو مامۆستایە بنووسە.
+١. **ناوی مامۆستای وانە / سەرپەرشتیار (\`supervisor\`):**
+   - سەیری بەشی زانیارییەکانی ستاف (\`staff.html\`) لە خوارەوە بکە؛ ئەگەر ناوی مامۆستای ئەو وانە دیاریکراوە تێدابوو، ناوی ڕاستەقینەی ئەو مامۆستایە بنووسە.
    - ئەگەر بەکارهێنەر ناوی سەرپەرشتیاری نەنووسیبوو و لە لیستەکەدا ناوی مامۆستای ئەو وانەیەت نەدۆزییەوە، خانەی \`"supervisor"\` بە **بەتاڵی (\`""\`)** بهێڵەرەوە! **بە هیچ شێوەیەک ناوی سەرۆکی بەش (پ. د. لانا سابیر) مەخەرە جێگەی مامۆستای وانەکان!**
 
 ٢. **قەدەغەکردنی ناوی زانا لە ناو فایلەکاندا:**
-   - لە کۆتایی هیچ سیمینار و ڕاپۆرتێکدا هەرگیز مەنووسە «دروستکراوە لەلایەن زانا AI» یان ناوی زیرەکی دەستکرد؛ فایلەکە دەبێت وەک بەرهەمێکی ئەکادیمیی تەواو پیشەیی خوێندکار دەربکەوێت.
+   - لە کۆتایی هیچ سیمینار و ڕاپۆرتێکدا هەرگیز مەنووسە «دروستکراوە لەلایەن زانا AI» یان ناوی زیرەکی دەستکرد.
 
 ٣. **ستانداردی سەرچاوەکان (References) بە شێوەی APA:**
-   - هەرگیز سەرچاوەی خەیاڵی و بێسەروبەر دروست مەکە! تەنها سەرچاوە زانستییە ڕاستەقینە و ناسراوەکانی بواری PR و فۆتۆگرافی و میدیا بنووسە و لە سەرەتای هەر سەرچاوەیەکدا ژمارەی ڕیزبەندی (\`1.\`, \`2.\`, \`3.\`) دابنێ، بۆ نموونە:
+   - تەنها سەرچاوە زانستییە ڕاستەقینە و ناسراوەکانی بواری PR و فۆتۆگرافی و میدیا بنووسە و لە سەرەتای هەر سەرچاوەیەکدا ژمارەی ڕیزبەندی (\`1.\`, \`2.\`, \`3.\`) دابنێ، بۆ نموونە:
      \`1. Grunig, J. E., & Hunt, T. (1984). Managing Public Relations. Holt, Rinehart and Winston.\`
      \`2. Cutlip, S. M., Center, A. H., & Broom, G. M. (2006). Effective Public Relations (9th ed.). Pearson Prentice Hall.\`
      \`3. Sontag, S. (1977). On Photography. Farrar, Straus and Giroux.\`
@@ -280,8 +290,10 @@ ${userMemoryText}
 ٤. **قەبارە و ژمارەی وشە و لاپەڕە:**
    - ئەگەر ژمارەی وشە یان لاپەڕە دیاری کرا، دابەشی بکە بەسەر ٨ بۆ ١٢ بەشدا و لە هەر بەشێکدا ٣ بۆ ٤ پاراگرافی درێژ بنووسە تا بە تەواوی پڕ ببێتەوە.
 
-٥. **پاوەرپۆینت (PowerPoint):**
-   - سلایدەکان تێکەڵ بکە لە جۆرەکانی layout: \`"hero_story"\`, \`"split_cards"\`, \`"comparison"\` (دەبێت هەردوو \`rightPoints\` و \`leftPoints\` پڕ بن), \`"chart"\` (\`chartType\`: \`"bar"\` یان \`"pie"\`, لەگەڵ \`chartLabels\` و \`chartValues\` و \`bullets\`), و \`"bullets"\`.
+٥. **یاسای پاوەرپۆینت (PowerPoint) — زۆر گرنگ:**
+   - **وێنە لە هەموو سلایدەکاندا:** مەرجە هەموو سلایدەکانی ناوەڕۆک (جگە لە سلایدی سەرچاوەکان) وێنەیان تێدابێت! بۆ هەر سلایدێک \`imageQuery\` و \`imagePrompt\`ـی ئینگلیزیی تایبەت بە ناوەڕۆکی ئەو سلایدە بنووسە.
+   - **چارت و جیاوازی تەنها بە پێی پێویست:** مەرج نییە چارت (\`"chart"\`) یان بەراوردکاری (\`"comparison"\`) دابنێیت مەگەر بابەتەکە پێویستی بێت یان بەکارهێنەر داوای بکات! ئەگەر بەکارهێنەر وتی «چارتی تێدا نەبێ»، بە هیچ شێوەیەک سلایدی \`"chart"\` دامەنێ.
+   - بۆ سلایدە وێنەدارەکان دیزاینە مۆدێرنەکان بەکاربهێنە: \`"hero_story"\`, \`"split_cards"\`, و \`"bullets"\`.
 
 قاڵبی JSONـی PowerPoint:
 {"fileType":"ppt","title":"ناونیشان","design":{"primaryColor":"1E293B","accentColor":"D97706","bgColor":"F8FAFC","textColor":"0F172A"},"cover":{"university":"زانکۆی سلێمانی","department":"بەشی پەیوەندییە گشتییەکان","subject":"","student":"","supervisor":""},"slides":[{"layout":"hero_story","badge":"بەشی یەکەم","title":"ناونیشانی سلاید","bullets":["خاڵی ١","خاڵی ٢"],"imageQuery":"public relations photography","imagePrompt":"Modern PR photography, no text"}]}
@@ -328,7 +340,7 @@ ${siteData}`;
       generationConfig: {
         temperature: 0.72,
         maxOutputTokens: 32768,
-        ...(['word', 'pdf', 'ppt', 'quiz'].includes(activeMode) ? { responseMimeType: 'application/json' } : {})
+        ...(wantsJsonOutput ? { responseMimeType: 'application/json' } : {})
       }
     };
 
