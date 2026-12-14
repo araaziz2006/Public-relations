@@ -197,6 +197,7 @@ body.kb-open .footer-note{display:none;}
 <script>
 if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm = s => !s ? '' : String(s).replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/ھ/g,'ه').replace(/ة/g,'ە').replace(/([ئابپتجچحخدرڕزژسشعغفڤقکگلڵمنوۆهەیێ])ه(?=\s|[،.؟!:\)\]]|$)/g,'$1ە').replace(/\s+([،.؟!:])/g,'$1');
 
 function sanitizeFileData(d) {
@@ -240,7 +241,7 @@ function renderStatusChips() {
   statusChipsBar.innerHTML = '';
   if (!selectedMode && !currentAttachments.length) { statusChipsBar.classList.remove('show'); return; }
   statusChipsBar.classList.add('show');
-  if (selectedMode) statusChipsBar.innerHTML += `<span class="active-pill"><span>${selectedModeLabel}</span><button type="button" onclick="clearToolMode()">✕</button></span>`;
+  if (selectedMode) statusChipsBar.innerHTML += `<span class="active-pill"><span>${esc(selectedModeLabel)}</span><button type="button" onclick="clearToolMode()">✕</button></span>`;
   if (currentAttachments.length) {
     const ic = currentAttachments.filter(a => a.type === 'image').length, dc = currentAttachments.filter(a => a.type === 'text').length;
     const txt = (ic && !dc) ? `🖼️ ${ic} وێنە` : (dc && !ic) ? `📎 ${dc} فایل` : `📎 ${currentAttachments.length} هاوپێچ`;
@@ -274,7 +275,7 @@ function renderArchive() {
   fileCount.textContent = savedArchive.length;
   archiveList.innerHTML = savedArchive.length ? savedArchive.map(it => {
     const tl = it.data.fileType === 'word' ? 'Word (.docx)' : it.data.fileType === 'ppt' ? 'PowerPoint (.pptx)' : 'PDF (.pdf)';
-    return `<div class="arch-item"><div class="arch-top"><div><div class="arch-title">${it.data.title}</div><div class="arch-meta">${tl} • ${it.date}</div></div><button class="del-btn" onclick="deleteArchiveItem(${it.id})">✕</button></div><button class="arch-open" onclick="openArchivedFile(${it.id}, this)">📂 کردنەوە / دابەزاندن</button></div>`;
+    return `<div class="arch-item"><div class="arch-top"><div><div class="arch-title">${esc(it.data.title)}</div><div class="arch-meta">${tl} • ${it.date}</div></div><button class="del-btn" onclick="deleteArchiveItem(${it.id})">✕</button></div><button class="arch-open" onclick="openArchivedFile(${it.id}, this)">📂 کردنەوە / دابەزاندن</button></div>`;
   }).join('') : '<div style="text-align:center;color:var(--ink-soft);font-size:12px;padding:20px;">هێشتا هیچ فایلێکت دروست نەکردووە.</div>';
 }
 
@@ -394,7 +395,7 @@ function saveSessions() {
   renderSidebar();
 }
 function renderSidebar() {
-  historyList.innerHTML = sessions.map(s => `<div class="h-item ${s.id === currentId ? 'active' : ''}"><span onclick="loadChat(${s.id})">${s.title}</span><button class="del-btn" onclick="delChat(${s.id})">✕</button></div>`).join('');
+  historyList.innerHTML = sessions.map(s => `<div class="h-item ${s.id === currentId ? 'active' : ''}"><span onclick="loadChat(${s.id})">${esc(s.title)}</span><button class="del-btn" onclick="delChat(${s.id})">✕</button></div>`).join('');
 }
 function newChat() {
   currentId = Date.now(); history = []; lastSessionImages = []; clearAttachment(); clearToolMode(); log.innerHTML = '';
@@ -416,7 +417,7 @@ function add(role, text, atts = []) {
   const d = document.createElement('div'); d.className = 'm ' + role;
   if (atts.length) {
     const imgs = atts.filter(a => a.type === 'image' && a.previewUrl), docs = atts.filter(a => a.type === 'text');
-    d.innerHTML = (imgs.length ? `<div class="user-thumbs-grid">${imgs.map(im => `<img src="${im.previewUrl}" class="user-thumb">`).join('')}</div>` : '') + docs.map(dc => `<div class="user-file-badge">📎 ${dc.name}</div> `).join('') + `<div class="u-txt"></div>`;
+    d.innerHTML = (imgs.length ? `<div class="user-thumbs-grid">${imgs.map(im => `<img src="${im.previewUrl}" class="user-thumb">`).join('')}</div>` : '') + docs.map(dc => `<div class="user-file-badge">📎 ${esc(dc.name)}</div> `).join('') + `<div class="u-txt"></div>`;
     d.querySelector('.u-txt').textContent = text;
   } else d.textContent = text;
   log.append(d); log.scrollTop = log.scrollHeight; return d;
@@ -426,11 +427,11 @@ function renderQuizCard(container, rawData) {
   const data = sanitizeFileData(rawData); container.classList.add('card-host');
   const qs = data.questions || []; let score = 0;
   const card = document.createElement('div'); card.className = 'quiz-card';
-  card.innerHTML = `<div class="quiz-header"><div class="quiz-title">📝 ${data.title || 'تاقیکردنەوە'}</div><div class="quiz-score">نمرە: <span class="sc-val">0</span> / ${qs.length}</div></div>`;
+  card.innerHTML = `<div class="quiz-header"><div class="quiz-title">📝 ${esc(data.title || 'تاقیکردنەوە')}</div><div class="quiz-score">نمرە: <span class="sc-val">0</span> / ${qs.length}</div></div>`;
   const scSpan = card.querySelector('.sc-val');
   qs.forEach((it, qi) => {
     const qd = document.createElement('div'); qd.className = 'q-item';
-    qd.innerHTML = `<div class="q-text">${qi + 1}. ${it.q}</div><div class="q-opts"></div><div class="q-exp">💡 ${it.explanation || ''}</div>`;
+    qd.innerHTML = `<div class="q-text">${qi + 1}. ${esc(it.q)}</div><div class="q-opts"></div><div class="q-exp">💡 ${esc(it.explanation || '')}</div>`;
     const od = qd.querySelector('.q-opts'), ed = qd.querySelector('.q-exp'); let ans = false;
     (it.options || []).forEach((ot, oi) => {
       const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'q-opt'; btn.textContent = ot;
@@ -492,7 +493,6 @@ async function fetchSlideImageBase64(searchQuery, prompt) {
   } catch { return null; }
 }
 
-// کێشانی چارت و گرافیکی ئاماری وەک وێنەی PNG تا لە هەموو مۆبایل و ئایفۆنێکدا بە ڕوونی دەربکەوێت
 function renderChartToPng(sl, theme) {
   const labels = (sl.chartLabels || []).map(String), values = (sl.chartValues || []).map(v => +v || 0);
   if (!labels.length || labels.length !== values.length) return null;
@@ -762,9 +762,9 @@ async function buildPdfBlob(rawData) {
   const opts = { scale: 2, useCORS: true, backgroundColor: '#ffffff', width: 794, height: 1123, windowWidth: 794, windowHeight: 1123, scrollX: 0, scrollY: 0 };
   const sheet = () => { const s = document.createElement('div'); s.dir = 'rtl'; s.style.cssText = 'width:794px;height:1123px;background:#fff;color:#181410;font-family:"Noto Kufi Arabic",Tahoma,sans-serif;padding:42px 50px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;'; wrap.innerHTML = ''; wrap.appendChild(s); return s; };
 
-  const cs = sheet(), metaHtml = `${cov.subject ? `<div><strong style="color:#${theme.primary};">ناوی وانە:</strong> ${cov.subject}</div>` : ''}${cov.student ? `<div><strong style="color:#${theme.primary};">ئامادەکردنی خوێندکار:</strong> ${cov.student}</div>` : ''}${cov.supervisor ? `<div><strong style="color:#${theme.primary};">سەرپەرشتیار:</strong> ${cov.supervisor}</div>` : ''}<div><strong style="color:#${theme.primary};">ساڵی خوێندن:</strong> ${cov.year}</div>`;
+  const cs = sheet(), metaHtml = `${cov.subject ? `<div><strong style="color:#${theme.primary};">ناوی وانە:</strong> ${esc(cov.subject)}</div>` : ''}${cov.student ? `<div><strong style="color:#${theme.primary};">ئامادەکردنی خوێندکار:</strong> ${esc(cov.student)}</div>` : ''}${cov.supervisor ? `<div><strong style="color:#${theme.primary};">سەرپەرشتیار:</strong> ${esc(cov.supervisor)}</div>` : ''}<div><strong style="color:#${theme.primary};">ساڵی خوێندن:</strong> ${esc(cov.year)}</div>`;
   cs.style.background = `#${theme.bg}`; cs.style.padding = '0';
-  cs.innerHTML = `<div style="flex:1;display:flex;flex-direction:column;justify-content:space-between;border-right:24px solid #${theme.primary};padding:55px 50px;"><div><div style="font-size:24px;font-weight:900;color:#${theme.primary};margin-bottom:6px;">${cov.university}</div><div style="font-size:19px;font-weight:700;color:#${theme.text};">${cov.department}</div><div style="width:120px;height:5px;background:#${theme.accent};margin-top:18px;border-radius:4px;"></div></div><div style="padding:32px;background:#fff;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.06);border-right:6px solid #${theme.accent};"><div style="font-size:14px;color:#${theme.accent};font-weight:800;margin-bottom:10px;">توێژینەوە و ڕاپۆرتی ئەکادیمی</div><h1 style="font-size:29px;font-weight:900;color:#181410;line-height:1.65;">${data.title}</h1></div><div style="background:#fff;border-radius:12px;padding:22px 26px;border:1px solid rgba(0,0,0,.1);line-height:2.2;font-size:17px;color:#181410;">${metaHtml}</div></div>`;
+  cs.innerHTML = `<div style="flex:1;display:flex;flex-direction:column;justify-content:space-between;border-right:24px solid #${theme.primary};padding:55px 50px;"><div><div style="font-size:24px;font-weight:900;color:#${theme.primary};margin-bottom:6px;">${esc(cov.university)}</div><div style="font-size:19px;font-weight:700;color:#${theme.text};">${esc(cov.department)}</div><div style="width:120px;height:5px;background:#${theme.accent};margin-top:18px;border-radius:4px;"></div></div><div style="padding:32px;background:#fff;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.06);border-right:6px solid #${theme.accent};"><div style="font-size:14px;color:#${theme.accent};font-weight:800;margin-bottom:10px;">توێژینەوە و ڕاپۆرتی ئەکادیمی</div><h1 style="font-size:29px;font-weight:900;color:#181410;line-height:1.65;">${esc(data.title)}</h1></div><div style="background:#fff;border-radius:12px;padding:22px 26px;border:1px solid rgba(0,0,0,.1);line-height:2.2;font-size:17px;color:#181410;">${metaHtml}</div></div>`;
   pdf.addImage((await html2canvas(cs, opts)).toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, 210, 297);
 
   const items = [];
@@ -829,8 +829,8 @@ function renderFileCard(container, rawData, isNew = false) {
   const id = 'file_' + Math.random().toString(36).slice(2, 9); generatedFiles[id] = d;
   if (isNew) saveToArchive(d);
   const meta = d.fileType === 'ppt' ? ['P', 'فایلی PowerPoint بە دیزاینی مۆدێرن و جووڵەوە (.pptx)', '📊 کردنەوە لە PowerPoint', '🎨 ئامادەکردنی سلاید و وێنەکان...'] : d.fileType === 'pdf' ? ['PDF', 'فایلی PDF قیاسی A4 (.pdf)', '📕 کردنەوەی PDF', '⏳ ئامادەکردنی فایل...'] : ['W', 'فایلی Word قیاسی A4 (.docx)', '📂 کردنەوە لە Word', '⏳ ئامادەکردنی فایل...'];
-  const prev = d.sections ? d.sections.map(s => `<h4>${s.heading}</h4><p>${s.content}</p>`).join('') : (d.slides || []).map((s, i) => `<h4>سلایدی ${i+1}: ${s.title}</h4><ul>${(s.bullets || s.rightPoints || []).map(b => `<li>${b}</li>`).join('')}</ul>`).join('');
-  container.innerHTML = `<div class="doc-card"><div class="doc-header"><div class="doc-icon ${d.fileType}">${meta[0]}</div><div><div class="doc-title">${d.title}</div><div class="doc-sub">${meta[1]}</div></div></div><div class="doc-actions"><button type="button" class="btn-open-app ${d.fileType}" id="btn_${id}" disabled onclick="openOrDownloadFile('${id}', this)">${meta[3]}</button><button type="button" class="btn-copy" onclick="copyFileText('${id}', this)">📋 کۆپی</button><button type="button" class="btn-preview" onclick="this.parentElement.nextElementSibling.classList.toggle('open')">👁️ خوێندنەوە</button></div><div class="preview-box">${prev}</div></div>`;
+  const prev = d.sections ? d.sections.map(s => `<h4>${esc(s.heading)}</h4><p>${esc(s.content)}</p>`).join('') : (d.slides || []).map((s, i) => `<h4>سلایدی ${i+1}: ${esc(s.title)}</h4><ul>${(s.bullets || s.rightPoints || []).map(b => `<li>${esc(b)}</li>`).join('')}</ul>`).join('');
+  container.innerHTML = `<div class="doc-card"><div class="doc-header"><div class="doc-icon ${d.fileType}">${meta[0]}</div><div><div class="doc-title">${esc(d.title)}</div><div class="doc-sub">${meta[1]}</div></div></div><div class="doc-actions"><button type="button" class="btn-open-app ${d.fileType}" id="btn_${id}" disabled onclick="openOrDownloadFile('${id}', this)">${meta[3]}</button><button type="button" class="btn-copy" onclick="copyFileText('${id}', this)">📋 کۆپی</button><button type="button" class="btn-preview" onclick="this.parentElement.nextElementSibling.classList.toggle('open')">👁️ خوێندنەوە</button></div><div class="preview-box">${prev}</div></div>`;
   prepareFileObject(id, d).finally(() => { const b = document.getElementById('btn_' + id); if (b) { b.innerHTML = meta[2]; b.disabled = false; } });
 }
 
@@ -862,7 +862,7 @@ f.onsubmit = async e => {
   const isDocReq = ['word', 'pdf', 'ppt', 'quiz'].includes(mode) || /وۆرد|word|pdf|پی دی ئێف|پاوەرپۆینت|ppt|سڵاید|سلاید|ڕاپۆرت|توێژینەوە|سیمینار|تاقیکردنەوە|کویز|quiz/i.test(prompt);
 
   try {
-    if (!atts.length && !isDocReq && (mode === 'image' || /وێنە|پۆستەر|لۆگۆ|image|draw|photo/i.test(prompt))) {
+    if (!atts.length && !isDocReq && (mode === 'image' || /(وێنە|پۆستەر|لۆگۆ)[^؟?\n]{0,30}(دروست بکە|بکێشە|دیزاین بکە)/.test(prompt))) {
       box.textContent = 'خەریکی دروستکردنی وێنەکەم...';
       const r = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'image', activeMode: mode, prompt, userProfile }) });
       const data = await r.json(); if (!r.ok || !data.image) throw new Error(data.error || 'هەڵە لە دروستکردنی وێنە');
