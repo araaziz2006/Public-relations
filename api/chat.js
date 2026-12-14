@@ -149,7 +149,7 @@ const handler = async (req, res) => {
   const uploadedImageCount = hasAttachments ? attachments.filter(a => a.type === 'image').length : 0;
   const isDocOrQuizRequest = ['word', 'pdf', 'ppt', 'quiz'].includes(activeMode) || /وۆرد|word|pdf|پی دی ئێف|پاوەرپۆینت|ppt|سڵاید|سلاید|ڕاپۆرت|توێژینەوە|سیمینار|تاقیکردنەوە|کویز|quiz/i.test(prompt);
 
-  if (!hasAttachments && !isDocOrQuizRequest && (action === 'image' || activeMode === 'image' || (prompt && /وێنە|پۆستەر|لۆگۆ|image|draw|photo|design|logo/i.test(prompt)))) {
+  if (!hasAttachments && !isDocOrQuizRequest && (action === 'image' || activeMode === 'image')) {
     try {
       const prepRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${FAST_MODEL}:generateContent`, {
         method: 'POST',
@@ -325,7 +325,11 @@ ${siteData}`;
     const basePayload = {
       systemInstruction: { parts: [{ text: SYSTEM }] },
       contents,
-      generationConfig: { temperature: 0.72, maxOutputTokens: 32768 }
+      generationConfig: {
+        temperature: 0.72,
+        maxOutputTokens: 32768,
+        ...(['word', 'pdf', 'ppt', 'quiz'].includes(activeMode) ? { responseMimeType: 'application/json' } : {})
+      }
     };
 
     const requestPayload = !wantsJsonOutput ? { ...basePayload, tools: [{ googleSearch: {} }] } : basePayload;
