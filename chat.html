@@ -24,7 +24,10 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 html,body{height:100%;width:100%;overflow:hidden;background:var(--paper);}
 body{display:flex;flex-direction:column;max-width:900px;margin:0 auto;color:var(--ink);font-family:'Noto Kufi Arabic','Inter',sans-serif;line-height:1.8;position:fixed;inset:0;padding-top:env(safe-area-inset-top,0px);border-left:1px solid var(--line);border-right:1px solid var(--line);}
-header{background:var(--paper);padding:10px 12px;border-bottom:2px solid var(--gold);display:flex;justify-content:space-between;align-items:center;gap:6px;flex-shrink:0;}
+header{background:var(--paper);padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-shrink:0;}
+.kurdish-border{height:5px;width:100%;background:repeating-linear-gradient(-45deg,var(--red),var(--red) 10px,var(--gold) 10px,var(--gold) 14px,var(--green) 14px,var(--green) 24px,var(--paper) 24px,var(--paper) 28px);opacity:0.9;flex-shrink:0;}
+.holiday-banner{background:linear-gradient(90deg,var(--red),var(--gold),var(--green));color:#fff;text-align:center;padding:6px 12px;font-size:12px;font-weight:800;display:none;flex-shrink:0;}
+.holiday-banner.show{display:block;}
 .brand{display:flex;align-items:center;gap:8px;min-width:0;}
 .dept-logo{width:34px;height:34px;border-radius:50%;object-fit:cover;border:1.5px solid var(--red);background:#fff;flex-shrink:0;}
 .header-title{font-weight:800;font-size:13.5px;color:var(--black);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
@@ -177,6 +180,8 @@ body.kb-open .footer-note{display:none;}
     <button class="menu-btn" onclick="toggleMenu()">☰ مینیۆ</button>
   </div>
 </header>
+<div id="holidayBanner" class="holiday-banner"></div>
+<div class="kurdish-border"></div>
 
 <div id="log" aria-live="polite" onclick="q.blur()"></div>
 
@@ -938,6 +943,21 @@ f.onsubmit = async e => {
   b.disabled = false;
 };
 
+function checkKurdishHoliday() {
+  const now = new Date();
+  const m = now.getMonth() + 1;
+  const d = now.getDate();
+  let msg = '';
+  if (m === 3 && d >= 20 && d <= 23) msg = '🔥 نەورۆزتان پیرۆز بێت — بەهیوای ساڵێکی پڕ لە خێر و خۆشی و سەرکەوتن';
+  else if (m === 2 && d === 21) msg = '📚 ڕۆژی جیهانیی زمانی دایک پیرۆز بێت';
+  else if (m === 12 && d === 17) msg = '🚩 ڕۆژی ئاڵای کوردستان پیرۆز بێت';
+  if (msg) {
+    const banner = document.getElementById('holidayBanner');
+    if (banner) { banner.textContent = msg; banner.classList.add('show'); }
+  }
+}
+
+checkKurdishHoliday();
 updateProfileButton(); renderArchive(); log.innerHTML = '';
 const wMsg = getWelcomeMessage(); attachMessageTools(add('model', wMsg), wMsg); renderSidebar();
 </script>
