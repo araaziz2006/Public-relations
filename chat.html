@@ -450,8 +450,7 @@ function renderQuizCard(container, rawData) {
 
 function safeParseJson(raw) {
   let clean = raw.trim();
-  const bm = clean.match(/
-```(?:json)?\s*([\s\S]*?)\s*```/);
+  const bm = clean.match(/\x60\x60\x60(?:json)?\s*([\s\S]*?)\s*\x60\x60\x60/);
   if (bm) clean = bm[1].trim();
   else {
     const ki = clean.indexOf('"fileType"'), st = ki !== -1 ? clean.lastIndexOf('{', ki) : clean.indexOf('{'), en = clean.lastIndexOf('}');
@@ -657,7 +656,6 @@ async function buildPptBlob(rawData) {
     }));
   }
 
-  // تەنها سلایدی بەرگ زیاد دەکات ئەگەر includeCover بە ڕوونی false نەبێت و ژمارەی سلایدەکان لە ٣ زیاتر بێت
   const shouldIncludeCover = data.includeCover !== false && slides.length > 3;
 
   if (shouldIncludeCover) {
@@ -919,8 +917,7 @@ f.onsubmit = async e => {
         if (tr.startsWith('data: ') && tr !== 'data: [DONE]') {
           try {
             const t = JSON.parse(tr.slice(6)).text;
-            if (t) { full += t; box.textContent = (full.includes('
-```') || full.trim().startsWith('{') || full.includes('"fileType"')) ? 'خەریکی ئامادەکردنی فایل و دیزاینەکەم...' : norm(full.replace(/\*\*/g, '')); log.scrollTop = log.scrollHeight; }
+            if (t) { full += t; box.textContent = (full.includes('\x60\x60\x60') || full.trim().startsWith('{') || full.includes('"fileType"')) ? 'خەریکی ئامادەکردنی فایل و دیزاینەکەم...' : norm(full.replace(/\*\*/g, '')); log.scrollTop = log.scrollHeight; }
           } catch {}
         }
       }
