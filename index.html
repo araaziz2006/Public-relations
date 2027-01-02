@@ -49,7 +49,17 @@ body.lang-en { font-family:'Inter', Arial, sans-serif; }
 a{color:inherit;}
 
 /* Header / Nav */
-header{background:var(--paper); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:100;}
+header{background:var(--paper); position:sticky; top:0; z-index:100;}
+.kurdish-border{
+  height:5px; width:100%;
+  background:repeating-linear-gradient(-45deg,var(--red),var(--red) 10px,var(--gold) 10px,var(--gold) 14px,var(--green) 14px,var(--green) 24px,var(--paper) 24px,var(--paper) 28px);
+  opacity:0.9;
+}
+.holiday-banner{
+  background:linear-gradient(90deg,var(--red),var(--gold),var(--green));
+  color:#fff; text-align:center; padding:6px 12px; font-size:12px; font-weight:800; display:none;
+}
+.holiday-banner.show{display:block;}
 nav{max-width:1180px; margin:0 auto; padding:14px 24px; display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap;}
 .brand{display:flex; align-items:center; gap:10px; font-weight:700; font-size:15px;}
 .dept-logo{width:38px; height:38px; border-radius:50%; object-fit:cover; border:1px solid var(--line);}
@@ -92,14 +102,39 @@ section{max-width:1180px; margin:0 auto; padding:45px 24px;}
 .linkbox{display:block; text-decoration:none; padding:24px; background:#fff; border-radius:10px; border:1px solid var(--line); transition:all .2s;}
 .linkbox:hover{transform:translateY(-3px); border-color:var(--black); box-shadow:0 10px 20px rgba(0,0,0,0.05);}
 .linkbox.ai-card{border:1.5px solid var(--gold); background:linear-gradient(180deg, #fff 0%, #fcf8ee 100%);}
-.linkbox.ai-card .lb-icon{background:var(--black);}
-.linkbox.ai-card .lb-icon svg{fill:var(--gold);}
+.linkbox.ai-card .lb-icon{width:54px; height:54px; border-radius:50%; background:var(--paper-2); border:2px solid var(--gold); overflow:hidden; padding:0;}
+.linkbox.ai-card .lb-icon img{width:100%; height:100%; object-fit:cover;}
 .lb-icon{width:36px; height:36px; border-radius:8px; background:var(--paper-2); display:flex; align-items:center; justify-content:center; margin-bottom:16px;}
 .lb-icon svg{width:20px; height:20px; fill:var(--black);}
 .linkbox h3{font-size:16px; font-weight:700; margin-bottom:6px; color:var(--ink);}
 .linkbox p{font-size:13px; color:var(--ink-soft); line-height:1.6;}
 
-footer{border-top:1px solid var(--line); padding:30px 24px; text-align:center; font-size:12.5px; color:var(--ink-soft); max-width:1180px; margin:0 auto; line-height:1.8;}
+.zana-floating-btn {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  border: 2.5px solid var(--gold);
+  box-shadow: 0 6px 20px rgba(24, 20, 16, 0.25);
+  overflow: hidden;
+  z-index: 999;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  background: var(--paper);
+  display: block;
+}
+.zana-floating-btn:hover {
+  transform: scale(1.08);
+  box-shadow: 0 8px 25px rgba(168, 40, 35, 0.35);
+}
+.zana-floating-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+footer{border-top:1px solid var(--line); padding:30px 24px 100px; text-align:center; font-size:12.5px; color:var(--ink-soft); max-width:1180px; margin:0 auto; line-height:1.8;}
 footer .creator-footer{display:block; font-weight:800; color:var(--black); font-size:14px; margin-bottom:6px;}
 footer .thanks{display:block; margin-top:12px; font-size:11.5px;}
 
@@ -132,6 +167,8 @@ footer .thanks{display:block; margin-top:12px; font-size:11.5px;}
       <button type="button" class="lang-btn share-btn" onclick="shareWebsite()">🔗 <span data-i18n="btn_share">هاوبەشکردن</span></button>
     </div>
   </nav>
+  <div id="holidayBanner" class="holiday-banner"></div>
+  <div class="kurdish-border"></div>
 </header>
 
 <div class="hero-wrap">
@@ -165,7 +202,7 @@ footer .thanks{display:block; margin-top:12px; font-size:11.5px;}
   <h2 class="title" data-i18n="title_nav">بۆ زانیاری زیاتر سەردانی ئەم لاپەڕانە بکە</h2>
   <div class="linkbox-grid">
     <a class="linkbox ai-card" href="chat.html">
-      <div class="lb-icon"><svg viewBox="0 0 24 24"><path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1H2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2M7.5 13A2.5 2.5 0 0 0 5 15.5 2.5 2.5 0 0 0 7.5 18a2.5 2.5 0 0 0 2.5-2.5A2.5 2.5 0 0 0 7.5 13m9 0a2.5 2.5 0 0 0-2.5 2.5 2.5 2.5 0 0 0 2.5 2.5 2.5 2.5 0 0 0 2.5-2.5 2.5 2.5 0 0 0-2.5-2.5Z"/></svg></div>
+      <div class="lb-icon"><img src="Zana.ai.PNG" alt="زانا AI"></div>
       <h3 data-i18n="box_ai_h">یاریدەدەری ژیریی دەستکرد (AI)</h3>
       <p data-i18n="box_ai_p">پرسیار بکە لەسەر بەش و مامۆستایان، یان ڕاپۆرتی Word و سیمیناری PowerPoint و وێنە دروست بکە</p>
     </a>
@@ -187,13 +224,32 @@ footer .thanks{display:block; margin-top:12px; font-size:11.5px;}
   </div>
 </section>
 
+<a href="chat.html" class="zana-floating-btn" title="قسەکردن لەگەڵ زانا AI">
+  <img src="Zana.ai.PNG" alt="زانا AI">
+</a>
+
 <footer>
   <span class="creator-footer" data-i18n="footer_creator">دروستکەری سایت: ئارا عەزیز — خوێندکاری قۆناغی دووەم</span>
-  <span data-i18n="footer_copy">© ٢٠٢٦ بەشی پەیوەندییە گشتییەکان — زانکۆی سلێمانی</span>
+  <span data-i18n="footer_copy">© ٢٠٢٧ بەشی پەیوەندییە گشتییەکان — زانکۆی سلێمانی</span>
   <span class="thanks" data-i18n="footer_thanks">شایەنی باسە دەمەوێ پێزانین و دەسخۆشی خۆم ئاڕاستەی تەواوی ستافی بەش و مامۆستا ماندوونەناسەکانمان بە گشتی، و دکتۆرە لانەی سەرۆک بەش و مامۆستا شۆخان بڕیاردەری بەشەکەمان و مامۆستا ئاڤێستا مامۆستا لە بەشەکەمان بە تایبەتی بکەم. هەروەها دەسخۆشی لە دژوار عادل هاوڕێ و نوێنەری قۆناغی دووەم و تەواوی ئەو خوێندکارانەی کە فیدباکیان ئەنجام دا بۆ سایتەکەم بکەم، کە هاوکاری تەواویان کردم لە باشترکردنی ئەم سایتە بۆ خوێندکاران.</span>
 </footer>
 
 <script>
+  function checkKurdishHoliday() {
+    const now = new Date();
+    const m = now.getMonth() + 1;
+    const d = now.getDate();
+    let msg = '';
+    if (m === 3 && d >= 20 && d <= 23) msg = '🔥 نەورۆزتان پیرۆز بێت — بەهیوای ساڵێکی پڕ لە خێر و خۆشی و سەرکەوتن';
+    else if (m === 2 && d === 21) msg = '📚 ڕۆژی جیهانیی زمانی دایک پیرۆز بێت';
+    else if (m === 12 && d === 17) msg = '🚩 ڕۆژی ئاڵای کوردستان پیرۆز بێت';
+    if (msg) {
+      const banner = document.getElementById('holidayBanner');
+      if (banner) { banner.textContent = msg; banner.classList.add('show'); }
+    }
+  }
+  checkKurdishHoliday();
+
   const translations = {
     "ckb": {
       "lang_btn": "English",
@@ -222,7 +278,7 @@ footer .thanks{display:block; margin-top:12px; font-size:11.5px;}
       "box_act_h": "چالاکی و ژیانی خوێندکار",
       "box_act_p": "تۆماری ڕووداو و چالاکییە ڕۆژانەکانی بەش",
       "footer_creator": "دروستکەری سایت: ئارا عەزیز — خوێندکاری قۆناغی دووەم",
-      "footer_copy": "© ٢٠٢٦ بەشی پەیوەندییە گشتییەکان — زانکۆی سلێمانی",
+      "footer_copy": "© ٢٠٢٧ بەشی پەیوەندییە گشتییەکان — زانکۆی سلێمانی",
       "footer_thanks": "شایەنی باسە دەمەوێ پێزانین و دەسخۆشی خۆم ئاڕاستەی تەواوی ستافی بەش و مامۆستا ماندوونەناسەکانمان بە گشتی، و دکتۆرە لانەی سەرۆک بەش و مامۆستا شۆخان بڕیاردەری بەشەکەمان و مامۆستا ئاڤێستا مامۆستا لە بەشەکەمان بە تایبەتی بکەم. هەروەها دەسخۆشی لە دژوار عادل هاوڕێ و نوێنەری قۆناغی دووەم و تەواوی ئەو خوێندکارانەی کە فیدباکیان ئەنجام دا بۆ سایتەکەم بکەم، کە هاوکاری تەواویان کردم لە باشترکردنی ئەم سایتە بۆ خوێندکاران."
     },
     "en": {
@@ -252,7 +308,7 @@ footer .thanks{display:block; margin-top:12px; font-size:11.5px;}
       "box_act_h": "Activities & Student Life",
       "box_act_p": "Record of daily events and activities in the department",
       "footer_creator": "Created by: Ara Aziz — 2nd Year Student",
-      "footer_copy": "© 2026 Department of Public Relations — University of Sulaimani",
+      "footer_copy": "© 2027 Department of Public Relations — University of Sulaimani",
       "footer_thanks": "It is worth mentioning that I would like to express my gratitude to all our department staff and tireless lecturers in general, and specifically to Dr. Lana, Head of Department, Lecturer Shokhan, Department Representative, and Lecturer Avesta. I also thank Dzhwar Adil, the 2nd-year representative, and all students who provided feedback for this website, as they fully assisted me in improving this site for students."
     }
   };
