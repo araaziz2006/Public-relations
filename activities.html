@@ -15,7 +15,17 @@
 body{font-family:'Noto Kufi Arabic','Inter',Arial,sans-serif; background:var(--paper); color:var(--ink);}
 body.lang-en { font-family:'Inter', Arial, sans-serif; }
 a{color:inherit;}
-header{background:var(--paper); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:100;}
+header{background:var(--paper); position:sticky; top:0; z-index:100;}
+.kurdish-border{
+  height:5px; width:100%;
+  background:repeating-linear-gradient(-45deg,var(--red),var(--red) 10px,var(--gold) 10px,var(--gold) 14px,var(--green) 14px,var(--green) 24px,var(--paper) 24px,var(--paper) 28px);
+  opacity:0.9;
+}
+.holiday-banner{
+  background:linear-gradient(90deg,var(--red),var(--gold),var(--green));
+  color:#fff; text-align:center; padding:6px 12px; font-size:12px; font-weight:800; display:none;
+}
+.holiday-banner.show{display:block;}
 nav{max-width:1180px; margin:0 auto; padding:14px 20px; display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;}
 .brand{display:flex; align-items:center; gap:10px; font-weight:700; font-size:15px;}
 .dept-logo{width:38px; height:38px; border-radius:50%; object-fit:cover; border:1px solid var(--line);}
@@ -78,6 +88,8 @@ footer{border-top:1px solid var(--line); padding:30px 24px; text-align:center; f
       <button class="lang-btn share-btn" onclick="shareWebsite()">🔗 <span data-i18n="btn_share">هاوبەشکردن</span></button>
     </div>
   </nav>
+  <div id="holidayBanner" class="holiday-banner"></div>
+  <div class="kurdish-border"></div>
 </header>
 
 <section>
@@ -108,12 +120,12 @@ footer{border-top:1px solid var(--line); padding:30px 24px; text-align:center; f
 </section>
 
 <footer>
-  <span data-i18n="footer_copy">© ٢٠٢٦ بەشی پەیوەندییە گشتییەکان — زانکۆی سلێمانی</span>
+  <span data-i18n="footer_copy">© ٢٠٢٧ بەشی پەیوەندییە گشتییەکان — زانکۆی سلێمانی</span>
 </footer>
 
 <script>
-  const FB_JSON_URL = 'https://rss.app/feeds/v1.1/TWc49qAiktpoLI29.json';
-  const ARCHIVE_KEY = 'pr_fb_posts_archive_v1';
+  const FB_JSON_URL = 'https://rss.app/feeds/v1.1/PDa4Kny09lfbaaep.json';
+  const ARCHIVE_KEY = 'pr_fb_posts_archive_v2';
 
   function renderArchivedPosts(posts) {
     const container = document.getElementById('fbAutoPosts');
@@ -155,6 +167,7 @@ footer{border-top:1px solid var(--line); padding:30px 24px; text-align:center; f
         img.src = post.image;
         img.alt = heading;
         img.loading = 'lazy';
+        img.onerror = () => img.remove();
         entry.appendChild(img);
       }
 
@@ -224,6 +237,21 @@ footer{border-top:1px solid var(--line); padding:30px 24px; text-align:center; f
 
   loadFacebookPosts();
 
+  function checkKurdishHoliday() {
+    const now = new Date();
+    const m = now.getMonth() + 1;
+    const d = now.getDate();
+    let msg = '';
+    if (m === 3 && d >= 20 && d <= 23) msg = '🔥 نەورۆزتان پیرۆز بێت — بەهیوای ساڵێکی پڕ لە خێر و خۆشی و سەرکەوتن';
+    else if (m === 2 && d === 21) msg = '📚 ڕۆژی جیهانیی زمانی دایک پیرۆز بێت';
+    else if (m === 12 && d === 17) msg = '🚩 ڕۆژی ئاڵای کوردستان پیرۆز بێت';
+    if (msg) {
+      const banner = document.getElementById('holidayBanner');
+      if (banner) { banner.textContent = msg; banner.classList.add('show'); }
+    }
+  }
+  checkKurdishHoliday();
+
   const translations = {
     "ckb": {
       "lang_btn": "English",
@@ -240,7 +268,7 @@ footer{border-top:1px solid var(--line); padding:30px 24px; text-align:center; f
       "c_title": "بەشداریکردنی کارا و بەرچاو لە کۆنفرانسی نێودەوڵەتی (شۆڕشی نوێ لە باشووری کوردستان)",
       "c_desc1": "لە ڕۆژانی ٢٠-٢١ی ئۆکتۆبەری ٢٠٢٦، کۆلێجی زانستە مرۆڤایەتییەکان کۆنفرانسی نێودەوڵەتی (شۆڕشی نوێ لە باشووری کوردستان) سازکرد. خوێندکارانی ئازیزمان، بە سەرپەرشتی بەڕێزان (پ.د. لانە سابیر محەمەد، سەرۆکی بەشی پەیوەندییە گشتییەکان، و م.ی. دانا سالح محەمەد، و پ.ی.د. محەممەد کەریم، مامۆستایانی بەشەکان)، توانیان وەک لیژنەی ئامادەکاری و پرۆتۆکۆڵ بەوپەڕی دڵسۆزی و خەمخۆری کارەکانیان جێبەجێ بکەن.",
       "c_desc2": "دەسخۆشی ئاڕاستەی یەک بەیەکتان دەکەین، جێگەی شانازین، هەمیشە سەرکەوتوو بن.",
-      "footer_copy": "© ٢٠٢٦ بەشی پەیوەندییە گشتییەکان — زانکۆی سلێمانی"
+      "footer_copy": "© ٢٠٢٧ بەشی پەیوەندییە گشتییەکان — زانکۆی سلێمانی"
     },
     "en": {
       "lang_btn": "کوردی",
@@ -257,7 +285,7 @@ footer{border-top:1px solid var(--line); padding:30px 24px; text-align:center; f
       "c_title": "Active and Prominent Participation in the International Conference (New Revolution in Southern Kurdistan)",
       "c_desc1": "On October 20-21, 2026, the College of Humanities organized the International Conference (New Revolution in Southern Kurdistan). Our dear students, under the supervision of Dr. Lana Sabir Mohammed (Head of Department), Lecturer Dana Salah Mohammed, and Dr. Mohammed Karim, were able to perform their duties as the preparation and protocol committee with utmost dedication and care.",
       "c_desc2": "We extend our gratitude to each one of you; you are a source of pride. May you always be successful.",
-      "footer_copy": "© 2026 Department of Public Relations — University of Sulaimani"
+      "footer_copy": "© 2027 Department of Public Relations — University of Sulaimani"
     }
   };
 
