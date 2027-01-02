@@ -197,7 +197,7 @@ footer{border-top:1px solid var(--line); padding:30px 24px; text-align:center; f
 
     try {
       const res = await fetch(FB_JSON_URL);
-      if (!res.ok) throw new Error('Network error');
+      if (!res.ok) throw new Error('HTTP ' + res.status);
       const data = await res.json();
       const freshItems = data.items || [];
 
@@ -228,9 +228,10 @@ footer{border-top:1px solid var(--line); padding:30px 24px; text-align:center; f
         if (loader) loader.remove();
       }
     } catch (e) {
-      if (savedPosts.length === 0) {
-        const loader = document.getElementById('fbLoading');
-        if (loader) loader.remove();
+      const loader = document.getElementById('fbLoading');
+      if (loader) {
+        loader.style.color = '#A82823';
+        loader.textContent = '⚠️ نەتوانرا پۆستەکان بار بکرێن: ' + e.message;
       }
     }
   }
